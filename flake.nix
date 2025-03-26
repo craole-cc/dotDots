@@ -18,8 +18,8 @@
         # secretShell.flakeModule
         treeFormatter.flakeModule
 
-        ./Modules/nixos/modules/paths.nix
-        ./Modules/nixos/modules/devshells/dots.nix
+        paths.devshells.default
+        # ./Modules/nixos/modules/devshells/dots.nix
       ];
       debug = true;
       systems = [
@@ -38,43 +38,6 @@
             pkgsUnstable = inputs'.nixosUnstable.legacyPackages;
             inherit paths;
           };
-          #   checks =
-          #     let
-          #       machinesPerSystem = {
-          #         aarch64-linux = [
-          #           "Raspi"
-          #         ];
-          #         x86_64-linux = [
-          #           "QBX"
-          #           "dbook"
-          #           "Preci"
-          #         ];
-          #       };
-
-          #       nixosMachines = lib.mapAttrs' (n: lib.nameValuePair "nixos-${n}") (
-          #         lib.genAttrs (machinesPerSystem.${system} or [ ]) (
-          #           name: self.nixosConfigurations.${name}.config.system.build.toplevel
-          #         )
-          #       );
-
-          #       blacklistPackages = [
-          #         "install-iso"
-          #         "nspawn-template"
-          #         "netboot-pixie-core"
-          #         "netboot"
-          #       ];
-
-          #       packages = lib.mapAttrs' (n: lib.nameValuePair "package-${n}") (
-          #         lib.filterAttrs (n: _v: !(builtins.elem n blacklistPackages)) self'.packages
-          #       );
-
-          #       devShells = lib.mapAttrs' (n: lib.nameValuePair "devShell-${n}") self'.devShells;
-
-          #       homeConfigurations = lib.mapAttrs' (
-          #         name: config: lib.nameValuePair "home-manager-${name}" config.activation-script
-          #       ) (self'.legacyPackages.homeConfigurations or { });
-          #     in
-          #     nixosMachines // packages // devShells // homeConfigurations;
         };
     };
 
