@@ -1,123 +1,45 @@
 {
   description = "NixOS Configuration Flake";
   outputs =
-    inputs@{ flakeParts, ... }:
+    inputs@{ self, nixPackages, ... }:
     let
       dots = import ./default.nix;
-      # pkgModule =
-      #   { config, ... }:
-      #   {
-      #     nixpkgs.config = {
-      #       packageOverrides = pkgs: {
-      #         stable = import inputs.nixosStable {
-      #           system = pkgs.system;
-      #           config = config.nixpkgs.config;
-      #         };
-      #         unstable = import inputs.nixosUnstable {
-      #           system = pkgs.system;
-      #           config = config.nixpkgs.config;
-      #         };
-      #       };
-      #     };
-      #   };
-      wslModule = {
-        imports = [
-          inputs.nixosWSL.nixosModules.default
-          { inherit (dots) wsl; }
-        ];
-      };
+      # inherit (self) outputs;
+      inherit (nixPackages) lib;
+      inherit (lib) genAttrs;
+      inherit (dots) paths;
+
+      # nixosSystems = [
+      #   "x86_64-linux"
+      #   # "x86_64-darwin"
+      #   # "aarch64-linux"
+      #   # "aarch64-darwin"
+      # ];
+      systems = genAttrs (import inputs.nixosSystems);
+      perSystem = x: systems (system: x perSystemPackages.${system});
+      perSystemPackages = systems (system: import nixPackages { inherit system; });
+
+      # wslModule = {
+      #   imports = [
+      #     inputs.nixosWSL.nixosModules.default
+      #     { inherit (dots) wsl; }
+      #   ];
+      # };
     in
-    flakeParts.lib.mkFlake { inherit inputs; } {
-      imports = with inputs; [
-        nixosHome.flakeModules.home-manager
-        configHosts.flakeModule
-        configNixos.flakeModule
-
-        developmentShell.flakeModule
-        gitHooks.flakeModule
-        # gitIgnore.flakeModule
-        secretKey.flakeModule
-        # secretShell.flakeModule
-        treeFormatter.flakeModule
-        dots.paths.modules.store
-        # ./Modules/nixos
-      ];
-      debug = true;
-      systems = [
-        "x86_64-linux"
-        # "x86_64-darwin"
-        # "aarch64-linux"
-        # "aarch64-darwin"
-      ];
-
-      perSystem =
-        { inputs', ... }:
-        {
-          _module.args = {
-            pkgs = inputs'.nixosUnstable.legacyPackages;
-            pkgsStable = inputs'.nixosStable.legacyPackages;
-            pkgsUnstable = inputs'.nixosUnstable.legacyPackages;
-            inherit dots;
-          };
-        };
-
-      flake = {
-        overlays.default = final: prev: {
-          stable = import inputs.nixosStable {
-            system = prev.system;
-            config.allowUnfree = true;
-          };
-          unstable = import inputs.nixosUnstable {
-            system = prev.system;
-            config.allowUnfree = true;
-          };
-        };
-
-        nixosConfigurations = {
-          QBXL = inputs.nixosUnstable.lib.nixosSystem {
-            modules = [
-              {
-                networking.hostName = "QBXL";
-                system.stateVersion = "24.11";
-                environment = { inherit (dots) variables; };
-              }
-              (dots.paths.hosts.QBXL.store + "/core")
-              wslModule
-              # inputs.nixosWSL.nixosModules.default
-              # inputs.nixosHome.nixosModules.home-manager
-            ];
-            system = "x86_64-linux";
-          };
-        };
-        # homeConfigurations = {
-        #   QBXL.modules = [ (flakePaths.hosts.QBXL.store + "/home") ];
-        # };
-      };
+    {
+      overlays = import paths.packages.overlays { inherit inputs; };
+      packages = perSystem (system: import paths.packages.custom nixPackages.legacyPackages.${system});
     };
 
   inputs = {
     #| NixOS
     nixPackages.url = "nixpkgs/nixos-unstable";
-    nixosStable = {
-      # url = "nixpkgs/nixos-24-11";
-      type = "github";
-      owner = "NixOS";
-      repo = "nixpkgs";
-      ref = "nixos-24.11";
-    };
-    nixosUnstable = {
-      # url = "nixpkgs/nixos-unstable";
-      type = "github";
-      owner = "NixOS";
-      repo = "nixpkgs";
-      ref = "nixos-unstable";
-    };
-    # nixosRolling={
+    nixPackagesStable.url = "nixpkgs/nixos-24.11";
 
+    # nixosRolling={
     #   type = "github";
     #   owner = "cachix";
     #   repo = "devenv";
-
     # };
     #TODO: Add vscode ext
 
@@ -135,7 +57,7 @@
       owner = "numtide";
       repo = "devshell";
       inputs = {
-        nixpkgs.follows = "nixosUnstable";
+        nixpkgs.follows = "nixPackages";
       };
     };
     gitIgnore = {
@@ -143,7 +65,7 @@
       repo = "gitignore.nix";
       type = "github";
       inputs = {
-        nixpkgs.follows = "nixosUnstable";
+        nixpkgs.follows = "nixPackages";
       };
     };
     configHosts = {
@@ -157,7 +79,7 @@
       repo = "ez-configs";
       inputs = {
         flake-parts.follows = "flakeParts";
-        nixpkgs.follows = "nixosUnstable";
+        nixpkgs.follows = "nixPackages";
       };
     };
     secretManager = {
@@ -167,7 +89,7 @@
       inputs = {
         darwin.follows = "nixosDarwin";
         home-manager.follows = "nixosHome";
-        nixpkgs.follows = "nixosUnstable";
+        nixpkgs.follows = "nixPackages";
         systems.follows = "nixosSystems";
       };
     };
@@ -177,7 +99,7 @@
       repo = "agenix-rekey";
       inputs = {
         devshell.follows = "developmentShell";
-        nixpkgs.follows = "nixosUnstable";
+        nixpkgs.follows = "nixPackages";
         flake-parts.follows = "flakeParts";
         pre-commit-hooks.follows = "gitHooks";
         treefmt-nix.follows = "treeFormatter";
@@ -192,7 +114,7 @@
         flake-root.follows = "flakeRoot";
         git-hooks-nix.follows = "gitHooks";
         nix-github-actions.follows = "githubActions";
-        nixpkgs.follows = "nixosUnstable";
+        nixpkgs.follows = "nixPackages";
         treefmt-nix.follows = "treeFormatter";
       };
     };
@@ -201,7 +123,7 @@
       owner = "numtide";
       repo = "treefmt-nix";
       inputs = {
-        nixpkgs.follows = "nixosUnstable";
+        nixpkgs.follows = "nixPackages";
       };
     };
 
@@ -216,7 +138,7 @@
     #     flake-parts.follows = "flakeParts";
     #     flake-compat.follows = "flakeCompat";
     #     git-hooks.follows = "gitHooks";
-    #     nixpkgs.follows = "nixosUnstable";
+    #     nixpkgs.follows = "nixPackages";
     #   };
     # };
     gitHooks = {
@@ -224,7 +146,7 @@
       owner = "cachix";
       repo = "git-hooks.nix";
       inputs = {
-        nixpkgs.follows = "nixosUnstable";
+        nixpkgs.follows = "nixPackages";
         gitignore.follows = "gitIgnore";
         flake-compat.follows = "flakeCompat";
       };
@@ -234,7 +156,7 @@
     #   owner = "cachix";
     #   repo = "devenv";
     #   inputs = {
-    #     nixpkgs.follows = "nixosUnstable";
+    #     nixpkgs.follows = "nixPackages";
     #     flake-compat.follows = "flakeCompat";
     #     git-hooks.follows = "gitHooks";
     #     cachix.follows = "nixCache";
@@ -266,7 +188,7 @@
       type = "github";
       owner = "lnl7";
       repo = "nix-darwin";
-      inputs.nixpkgs.follows = "nixosUnstable";
+      inputs.nixpkgs.follows = "nixPackages";
     };
     nixosSystems = {
       type = "github";
@@ -280,7 +202,7 @@
     #   owner = "nix-community";
     #   repo = "harmonia";
     #   inputs = {
-    #     nixpkgs.follows = "nixosUnstable";
+    #     nixpkgs.follows = "nixPackages";
     #     flake-parts.follows = "flakeParts";
     #     treefmt-nix.follows = "treeFormatter";
     #   };
@@ -289,13 +211,13 @@
     #   type = "github";
     #   owner = "nix-community";
     #   repo = "disko";
-    #   inputs.nixpkgs.follows = "nixosUnstable";
+    #   inputs.nixpkgs.follows = "nixPackages";
     # };
     nixosHome = {
       type = "github";
       owner = "nix-community";
       repo = "home-manager";
-      inputs.nixpkgs.follows = "nixosUnstable";
+      inputs.nixpkgs.follows = "nixPackages";
     };
     # nixImpermanence = {
     #   type = "github";
@@ -306,14 +228,14 @@
       type = "github";
       owner = "nix-community";
       repo = "nix-github-actions";
-      inputs.nixpkgs.follows = "nixosUnstable";
+      inputs.nixpkgs.follows = "nixPackages";
     };
     # nixLocate = {
     #   type = "github";
     #   owner = "nix-community";
     #   repo = "nix-index-database";
     #   inputs = {
-    #     nixpkgs.follows = "nixosUnstable";
+    #     nixpkgs.follows = "nixPackages";
     #   };
     # };
     # nixLocateLocal = {
@@ -321,7 +243,7 @@
     #   owner = "nix-community";
     #   repo = "nix-index";
     #   inputs = {
-    #     nixpkgs.follows = "nixosUnstable";
+    #     nixpkgs.follows = "nixPackages";
     #     flake-compat.follows = "flakeCompat";
     #   };
     # };
@@ -335,7 +257,7 @@
       owner = "nix-community";
       repo = "nix-unit";
       inputs = {
-        nixpkgs.follows = "nixosUnstable";
+        nixpkgs.follows = "nixPackages";
         flake-parts.follows = "flakeParts";
         treefmt-nix.follows = "treeFormatter";
         nix-github-actions.follows = "githubActions";
@@ -346,7 +268,7 @@
       owner = "nix-community";
       repo = "NixOS-WSL";
       inputs = {
-        nixpkgs.follows = "nixosUnstable";
+        nixpkgs.follows = "nixPackages";
         flake-compat.follows = "flakeCompat";
       };
     };
@@ -361,7 +283,7 @@
       type = "github";
       owner = "the-nix-way";
       repo = "dev-templates";
-      inputs.nixpkgs.follows = "nixosUnstable";
+      inputs.nixpkgs.follows = "nixPackages";
     };
 
     #TODO: Add my templates, uncouple them from NixOS and TheNixWay
@@ -381,7 +303,6 @@
     #   };
     # };
     # stylix.url = "github:danth/stylix";
-    # flake-parts.url = "github:hercules-ci/flake-parts";
     # nixos-unified.url = "github:srid/nixos-unified";
     # nuenv.url = "github:hallettj/nuenv/writeShellApplication";
 
@@ -393,10 +314,13 @@
     # };
     # omnix.url = "github:juspay/omnix";
     # hyprland.url = "github:hyprwm/Hyprland/v0.46.2";
+    hyprpanel.url = "github:Jas-SinghFSU/HyprPanel";
+    rose-pine-hyprcursor.url = "github:ndom91/rose-pine-hyprcursor";
+
     # plasmaManager = {
     #   url = "github:pjones/plasma-manager";
     #   inputs = {
-    #     nixpkgs.follows ="nixosUnstable";
+    #     nixpkgs.follows ="nixPackages";
     #     home-manager.follows = "homeManager";
     #   };
     # };
