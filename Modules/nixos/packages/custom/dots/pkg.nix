@@ -17,6 +17,7 @@ with pkgs;
   fzf
   gawk
   getent
+  gh
   gitui
   gnused
   helix
