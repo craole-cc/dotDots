@@ -70,16 +70,21 @@ in
       default = "/var/lib/dots/passwords";
       type = either str path;
     };
-    nixos = mkOption {
-      description = "Path to the nixos configuration.";
-      default = rec {
-        base = "${cfg.conf}/nixos";
-        conf = "${base}/configurations";
-        hosts = "${conf}/hosts";
-        users = "${conf}/users";
-      };
-      type = attrsOf (either str path);
+    packages = mkOption {
+      description = "Path to the packages directory.";
+      default = "${cfg.base}/Packages";
+      type = either str path;
     };
+    # nixos = mkOption {
+    #   description = "Path to the nixos configuration.";
+    #   default = rec {
+    #     base = "${cfg.conf}/nixos";
+    #     conf = "${base}/configurations";
+    #     hosts = "${conf}/hosts";
+    #     users = "${conf}/users";
+    #   };
+    #   type = attrsOf (either str path);
+    # };
     # "${sub}" = mkOption {
     #   description = "Path to the ${sub} nixos configuration.";
     #   default = rec {
