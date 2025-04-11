@@ -4,7 +4,7 @@
   ...
 }:
 let
-  dom = "dots";
+  dom = "DOTS";
   mod = "enums";
 
   inherit (lib.options) mkOption;

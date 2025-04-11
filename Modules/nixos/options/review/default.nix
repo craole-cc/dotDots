@@ -1,7 +1,7 @@
 {
   imports = [
     # ./base.nix
-    # ./enums.nix
+    ./enums.nix
     # ./sources.nix
     # ./modules.nix
     # ./users.nix
