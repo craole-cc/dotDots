@@ -3,13 +3,18 @@
   outputs =
     inputs@{ self, nixPackages, ... }:
     let
-      # dots = import ./. { inherit inputs; };
       inherit (nixPackages) lib;
-      inherit (lib.attrsets) genAttrs attrValues;
-      # inherit (dots) paths;
-
       systems = genAttrs (import inputs.nixosSystems);
-      packageOverlays = import paths.packages.overlays { inherit inputs; };
+      modules = import ./Modules {
+        inherit lib;
+        config.DOTS.paths.base = ./.;
+      };
+      # dots = import ./. { inherit inputs; };
+      inherit (modules.DOTS) paths;
+      inherit (lib.attrsets) genAttrs attrValues;
+
+
+      packageOverlays = import paths.pkgs.overlays { inherit inputs; };
       perSystemPackages = systems (
         system:
         import nixPackages {
@@ -19,43 +24,13 @@
         }
       );
       perSystem = x: systems (system: x perSystemPackages.${system});
-      packages = perSystem (pkgs: import paths.packages.custom { inherit pkgs paths; });
+      packages = perSystem (pkgs: import paths.pkgs.custom { inherit pkgs paths; });
 
       mkHost =
         name: extraArgs:
-        import paths.libraries.mkHost {
+        import (paths.lib + "./global/mkHost.nix") {
           inherit inputs paths self;
         } name extraArgs;
-
-      mkHostOld =
-        {
-          hostName,
-          system ? "x86_64-linux",
-          stateVersion ? "24.11",
-          extraModules ? [ ],
-          allowUnfree ? true,
-        }:
-        lib.nixosSystem {
-          inherit system;
-          specialArgs = {
-            inherit inputs;
-          } // dots;
-          modules = [
-            {
-              _module.args = {
-                pkgs = lib.mkForce (
-                  import nixPackages {
-                    inherit system;
-                    config.allowUnfree = allowUnfree;
-                    overlays = attrValues packageOverlays;
-                  }
-                );
-              };
-              networking.hostName = hostName;
-              system.stateVersion = stateVersion;
-            }
-          ] ++ extraModules;
-        };
     in
     {
       inherit packages lib;
@@ -85,8 +60,8 @@
           # desktop = "plasma";
           extraModules = with dots; [
             (paths.hosts + "/QBXvm")
-          #   modules.core
-          #   modules.home
+            #   modules.core
+            #   modules.home
           ];
         };
 

@@ -75,6 +75,18 @@ in
       default = "${cfg.base}/Packages";
       type = either str path;
     };
+    pkgs = mkOption {
+      description = "Path to the nixos configuration.";
+      default = rec {
+        base = cfg.packages;
+        core = "${base}/core";
+        custom = "${base}/configurations";
+        home = "${base}/home";
+        overlays = "${base}/overlays";
+        plugins = "${base}/plugins";
+      };
+      type = attrsOf (either str path);
+    };
     # nixos = mkOption {
     #   description = "Path to the nixos configuration.";
     #   default = rec {
