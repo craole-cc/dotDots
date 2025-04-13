@@ -6,7 +6,7 @@ let
 
   local = paths.local.flake;
   store = paths.store.flake;
-  inherit (local.binaries) dev eda gyt;
+  inherit (paths.local.binaries) dev eda gyt;
   variables = {
     DOTS = mkForce local;
     DOTS_STORE = mkForce store;
@@ -16,13 +16,11 @@ let
     "..." = ''cd ../.. || exit 1'';
     "...." = ''cd ../../.. || exit 1'';
     "....." = ''cd ../../../.. || exit 1'';
-    ".dots" = ''cd $DOTS || exit 1'';
-    # devdots = ''${dev} $DOTS'';
-    # vscdots = ''${eda} --dots'';
-    # hxdots = ''${eda} --dots --helix'';
-    # gyt = ''${gyt}'';
-    # eda = ''${eda}'';
-    # dev = ''${dev}'';
+    ".dots" = ''cd ${local} || exit 1'';
+    devdots = ''${dev} ${local}'';
+    vscdots = ''${eda} --dots'';
+    hxdots = ''${eda} --dots --helix'';
+    inherit dev gyt eda;
   };
 in
 {
