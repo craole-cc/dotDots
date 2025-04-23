@@ -1,6 +1,24 @@
 #!/bin/sh
 
-a_test_var=1
+dotsenv --dir DOTS_BIN_BASH "${DOTS_BIN}/bash"
+# dotsenv --dir DOTS_BIN_ZSH "${DOTS_BIN}/zsh"
+# dotsenv --dir DOTS_BIN_PWSH "${DOTS_BIN}/powershell"
+# dotsenv --dir DOTS_BIN_FISH "${DOTS_BIN}/fish"
+# dotsenv --dir DOTS_BIN_NU "${DOTS_BIN}/nushell"
+# dotsenv --dir DOTS_BIN_PY "${DOTS_BIN}/python"
+# dotsenv --dir DOTS_BIN_RS "${DOTS_BIN}/rust"
+# dotsenv --dir DOTS_BIN_RUBY "${DOTS_BIN}/ruby"
+# dotsenv --dir DOTS_BIN_SH "${DOTS_BIN}/shellscript"
+# dotsenv --dir DOTS_BIN_IN "${DOTS_BIN}/import"
+# dotsenv --dir DOTS_BIN_ZIG "${DOTS_BIN}/zig"
+# case "${DOTS_CACHE_STAGE:-}" in off)
+#   pout --trace "DOTS_CACHE_STAGE [in_bin_off]:" "${DOTS_CACHE_STAGE}"
+#   ;;
+# *)
+#   pout --trace "DOTS_CACHE_STAGE [in_bin_*]:" "${DOTS_CACHE_STAGE}"
+#   ;;
+# esac
+
 # DOTS_BIN_BASH="${DOTS_BIN_BASH:-"${DOTS_BIN}/bash"}"
 # export DOTS_BIN_BASH
 # mkdir -p "${DOTS_BIN_BASH}"
