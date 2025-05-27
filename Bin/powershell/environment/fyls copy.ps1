@@ -157,12 +157,12 @@ function Set-Defaults {
 function Parse-Arguments {
     #@ Handle help and version first
     if ($script:Help) {
-        Write-Output $script:SCR_USAGE_GUIDE
+        Write-Pretty $script:SCR_USAGE_GUIDE
         return $true
     }
 
     if ($script:Version) {
-        Write-Output $script:SCR_VERSION
+        Write-Pretty $script:SCR_VERSION
         return $true
     }
 

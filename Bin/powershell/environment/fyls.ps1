@@ -681,7 +681,7 @@ function Test-Fyls {
 
     $bestTool = Get-BestAvailableTool
     $bestToolTest = if ($bestTool.Found) { Invoke-Fyls -Tool $bestTool.Name -Long -ShowCommand } else { Write-Host "No best tool found" }
-    Write-Output -Tag "Debug" -Scope "Name" -Delimiter "`n  "`
+    Write-Pretty -Tag "Debug" -Scope "Name" -Delimiter "`n  "`
         "`n~> Simple Parameter Tests <~" `
         "Test 1 | Basic directory listing" `
         "       | $(Invoke-Fyls -ShowCommand)" `

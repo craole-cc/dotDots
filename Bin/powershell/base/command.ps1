@@ -5,7 +5,7 @@ function Invoke-Process {
 .SYNOPSIS
     Runs a command with arguments, reporting results with verbosity-aware output.
 .DESCRIPTION
-    Executes a command, measures duration, and outputs formatted results using Write-Output.
+    Executes a command, measures duration, and outputs formatted results using Write-Pretty.
 .PARAMETER Command
     The command to run (string).
 .PARAMETER Arguments
@@ -73,7 +73,7 @@ function Invoke-Process {
     $oldVerbosity = $Global:Verbosity
     $Global:Verbosity = Set-Verbosity $Verbosity
 
-    # Write-Output -Context $Context -Scope $Scope POP -Tag 'Trace'
+    # Write-Pretty -Context $Context -Scope $Scope POP -Tag 'Trace'
     Write-Host "Invoke-Process: Context:  $ctx"
 
     #@ Prepare context for output
@@ -113,8 +113,8 @@ function Invoke-Process {
         Write-Host "Invoke-Process: ResultMessage: $Message"
     # }
 
-    #@ Output result using Write-Output
-    Write-Output `
+    #@ Output result using Write-Pretty
+    Write-Pretty `
         -Verbosity $Tag `
         -Delimiter $Delimiter `
         -Duration $Runtime `
@@ -148,8 +148,8 @@ function Test-InvokeProcess {
     Write-Host "`nTest 1: Invoke-Process with Get-Date"
     Invoke-Process 'Get-Date'
 
-    Write-Host "`nTest 2: Invoke-Process with Write-Output"
-    Invoke-Process 'Write-Output' -Arguments 'Hello, world!' -Verbosity 'Debug'
+    Write-Host "`nTest 2: Invoke-Process with Write-Pretty"
+    Invoke-Process 'Write-Pretty' -Arguments 'Hello, world!' -Verbosity 'Debug'
 
     Write-Host "`nTest 3: Invoke-Process with Detailed"
     Invoke-Process 'Get-Process' -Arguments 'powershell' -Detailed

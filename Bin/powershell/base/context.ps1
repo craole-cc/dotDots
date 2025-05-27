@@ -15,10 +15,6 @@ function Get-Context {
     The verbosity level to use for default scope selection.
 .PARAMETER Duration
     Optional: Duration string to append.
-.PARAMETER TagHead
-    Optional: Tag prefix (e.g., '>>=').
-.PARAMETER TagTail
-    Optional: Tag suffix (e.g., '=<<').
 .PARAMETER Caller
     Optional: The caller object from the call stack.
 .EXAMPLE
@@ -32,8 +28,6 @@ function Get-Context {
         [string]$Scope,
         [string]$Verbosity = (Get-VerbosityDefault),
         [string]$Duration,
-        [string]$TagHead = '>>=',
-        [string]$TagTail = '=<<',
         $Caller
     )
 
@@ -91,11 +85,6 @@ function Get-Context {
         Write-Verbose "Get-Context: Appending duration: $Duration"
         $result += " 󱇻 $Duration"
         # $result += "  $Duration"
-    }
-
-    if ($TagHead -and $TagTail) {
-        Write-Verbose "Get-Context: Wrapping context with TagHead/TagTail: $TagHead ... $TagTail"
-        return "$TagHead $result $TagTail"
     }
 
     Write-Verbose "Get-Context: Final context string: $result"
