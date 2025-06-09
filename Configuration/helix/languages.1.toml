@@ -16,8 +16,8 @@ use-grammars = { only = [
   "nix",
 ] }
 
-# [[languages]]
-# name = "rust"
+[[languages]]
+name = "rust"
 
 [language-server.rust-analyzer.config]
 cargo = { buildScripts = { enable = true }, features = "all" }
