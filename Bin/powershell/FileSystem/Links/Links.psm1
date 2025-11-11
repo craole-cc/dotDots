@@ -4,26 +4,26 @@
 $ModuleRoot = $PSScriptRoot
 
 # Import private functions
-$PrivateFunctions = Get-ChildItem -Path "$ModuleRoot\Private\*.ps1" -ErrorAction SilentlyContinue
+$PrivateFunctions = Get-ChildItem -Path "$ModuleRoot\Internal\*.ps1" -ErrorAction SilentlyContinue
 foreach ($Function in $PrivateFunctions) {
   try {
     . $Function.FullName
-    Write-Verbose "Imported private function: $($Function.BaseName)"
+    Write-Pretty -NoNewLine -Tag 'Trace' "Imported private function: $($Function.BaseName)"
   }
   catch {
-    Write-Error "Failed to import private function $($Function.BaseName): $($_.Exception.Message)"
+    Write-Pretty -NoNewLine -Tag 'Error' "Failed to import private function $($Function.BaseName): $($_.Exception.Message)"
   }
 }
 
 # Import public functions
-$PublicFunctions = Get-ChildItem -Path "$ModuleRoot\Public\*.ps1" -ErrorAction SilentlyContinue
+$PublicFunctions = Get-ChildItem -Path "$ModuleRoot\External\*.ps1" -ErrorAction SilentlyContinue
 foreach ($Function in $PublicFunctions) {
   try {
     . $Function.FullName
-    Write-Verbose "Imported public function: $($Function.BaseName)"
+    Write-Pretty -NoNewLine -Tag 'Trace' "Imported public function: $($Function.BaseName)"
   }
   catch {
-    Write-Error "Failed to import public function $($Function.BaseName): $($_.Exception.Message)"
+    Write-Pretty -NoNewLine -Tag 'Error' "Failed to import public function $($Function.BaseName): $($_.Exception.Message)"
   }
 }
 
@@ -32,4 +32,4 @@ $PublicFunctionNames = $PublicFunctions | ForEach-Object { $_.BaseName }
 Export-ModuleMember -Function $PublicFunctionNames
 
 # Module initialization
-Write-Verbose 'Links module loaded successfully'
+Write-Pretty -NoNewLine -Tag 'Trace' 'Links module loaded successfully'

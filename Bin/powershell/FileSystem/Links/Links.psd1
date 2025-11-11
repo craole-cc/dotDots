@@ -36,20 +36,20 @@
   FileList          = @(
     'Links.psd1',
     'Links.psm1',
-    'Private\Resolve-TargetPath.ps1',
-    'Private\Test-CorrectLink.ps1',
-    'Public\New-Link.ps1',
-    'Public\Test-Link.ps1',
-    'Public\Get-LinkReport.ps1',
-    'Public\New-SymbolicLink.ps1',
-    'Public\Backup-Links.ps1',
-    'Public\Restore-Links.ps1',
-    'Public\Repair-BrokenLinks.ps1',
-    'Public\Remove-OrphanedLinks.ps1'
+    'Internal\Resolve-TargetPath.ps1',
+    'Internal\Test-CorrectLink.ps1',
+    'External\New-Link.ps1',
+    'External\Test-Link.ps1',
+    'External\Get-LinkReport.ps1',
+    'External\New-SymbolicLink.ps1',
+    'External\Backup-Links.ps1',
+    'External\Restore-Links.ps1',
+    'External\Repair-BrokenLinks.ps1',
+    'External\Remove-OrphanedLinks.ps1'
   )
 
-  # Private data to pass to the module specified in RootModule/ModuleToProcess
-  PrivateData       = @{
+  # Internal data to pass to the module specified in RootModule/ModuleToProcess
+  InternalData       = @{
     PSData = @{
       Tags         = @('Links', 'SymbolicLink', 'HardLink', 'FileSystem')
       ProjectUri   = ''
