@@ -293,8 +293,8 @@ in {
     fontconfig = {
       enable = true;
       hinting = {
-        enable = true;
-        style = "full";
+        enable = false;
+        style = "slight";
       };
       antialias = true;
       subpixel.rgba = "rgb";
