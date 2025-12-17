@@ -50,10 +50,25 @@
     ".old.nix"
   ],
 }: let
-  inherit (builtins) readDir attrNames;
-  inherit (lib.attrsets) mapAttrs foldlAttrs removeAttrs;
+  inherit (builtins) readDir;
+  inherit
+    (lib.attrsets)
+    attrNames
+    foldlAttrs
+    isAttrs
+    mapAttrs
+    mapAttrsRecursive
+    removeAttrs
+    ;
   inherit (lib.fixedPoints) makeExtensible;
-  inherit (lib.strings) hasPrefix hasSuffix removeSuffix;
+  inherit
+    (lib.strings)
+    hasPrefix
+    hasSuffix
+    removeSuffix
+    splitString
+    typeOf
+    ;
   inherit (lib.lists) elem filter foldl';
   inherit (builtins) trace;
   inherit (lib.trivial) isFunction;
@@ -150,30 +165,70 @@
             else {};
           rootAliases = processed.rootAliases;
         }
-        #@ Process .nix files
+        #> Process .nix files
         else if entryType == "regular" && hasSuffix ".nix" entryName && !isExcludedFile entryName
         then let
           moduleName = removeSuffix ".nix" entryName;
           rawModule = import (dir + "/${entryName}");
-
-          #@ Import module with environment
-          imported =
+          #   #> Import module with environment
+          #   imported =
+          #     if isFunction rawModule
+          #     then let
+          #       result = rawModule env;
+          #     in
+          #       if result == null || !(builtins.isAttrs result)
+          #       then throw "Module ${entryName} must return an attribute set, got ${builtins.typeOf result}"
+          #       else result
+          #     else if builtins.isAttrs rawModule
+          #     then rawModule
+          #     else throw "Module ${entryName} must be either a function or attribute set";
+          #   # Extract root aliases if present
+          #   rootAliases = imported._rootAliases or {};
+          #   #> Filter private functions based on config
+          #   allAttrs = attrNames imported;
+          #   attrsToRemove =
+          #     ["_rootAliases"]
+          #     ++ (
+          #       if exportPrivate
+          #       then []
+          #       else
+          #         filter (
+          #           name:
+          #             hasPrefix "_" name
+          #             && name != "_rootAliases"
+          #             && name != "_tests"
+          #             && name != "_doc"
+          #         )
+          #         allAttrs
+          #     )
+          #     ++ (
+          #       if !runTests
+          #       then ["_tests"] # Only remove _tests if runTests is false
+          #       else []
+          #     );
+          #   cleanModule = removeAttrs imported attrsToRemove;
+          # in {
+          #   modules = {${moduleName} = cleanModule;};
+          #   rootAliases = rootAliases;
+          # }
+          #> Import module with environment
+          importedModule =
             if isFunction rawModule
             then let
               result = rawModule env;
             in
-              if result == null || !(builtins.isAttrs result)
-              then throw "Module ${entryName} must return an attribute set, got ${builtins.typeOf result}"
+              if result == null || !(isAttrs result)
+              then throw "Module ${entryName} must return an attribute set, got ${typeOf result}"
               else result
-            else if builtins.isAttrs rawModule
+            else if isAttrs rawModule
             then rawModule
             else throw "Module ${entryName} must be either a function or attribute set";
 
           # Extract root aliases if present
-          rootAliases = imported._rootAliases or {};
+          rootAliases = importedModule._rootAliases or {};
 
-          #@ Filter private functions based on config
-          allAttrs = attrNames imported;
+          #> Filter private functions based on config
+          allAttrs = attrNames importedModule;
           attrsToRemove =
             ["_rootAliases"]
             ++ (
@@ -185,6 +240,7 @@
                     hasPrefix "_" name
                     && name != "_rootAliases"
                     && name != "_tests" # Exclude _tests from this filter
+                    && name != "__meta" # Don't remove __meta
                 )
                 allAttrs
             )
@@ -194,9 +250,22 @@
               else []
             );
 
-          cleanModule = removeAttrs imported attrsToRemove;
+          cleanModule = removeAttrs importedModule attrsToRemove;
+
+          # Add metadata to the module
+          moduleWithMeta =
+            cleanModule
+            // {
+              __meta = {
+                file = dir + "/${entryName}";
+                name = moduleName;
+                path = "${dir}/${entryName}";
+                # Store the source location for documentation
+                __toString = self: toString self.file;
+              };
+            };
         in {
-          modules = {${moduleName} = cleanModule;};
+          modules = {${moduleName} = moduleWithMeta;};
           rootAliases = rootAliases;
         }
         else scanResults;
@@ -277,11 +346,35 @@
   */
   extend = f: customLib.extend f;
 
+  # Function to expose modules with their metadata
+  exposeModules = modules: let
+    # Function to convert module path to attribute path
+    pathToAttrs = path:
+      foldl'
+      (acc: part: acc // {${part} = acc.${part} or {};})
+      {}
+      (splitString "/" (removeSuffix ".nix" (toString path)));
+
+    # Build a flat attribute set with all modules
+    flatModules =
+      mapAttrsRecursive
+      (
+        path: module:
+          if module ? __meta
+          then module
+          else module
+      )
+      modules;
+  in
+    flatModules;
+
   finalLib =
     removeAttrs customLib ["__unfix__" "unfix" "extend"]
     // {
       inherit extend lib;
       std = lib;
+      # Expose modules with their paths
+      __modules = exposeModules customLib;
     };
 in {
   ${name} = finalLib;
