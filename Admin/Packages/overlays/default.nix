@@ -5,12 +5,12 @@
     perSystem = system:
       import inputs.nixPackages {
         inherit system;
-        overlays = [
-          final.fromInputs
-          final.fromStable
-          final.fromUnstable
-          final.modifications
-          final.additions
+        overlays = with final; [
+          fromInputs
+          fromStable
+          fromUnstable
+          modifications
+          additions
         ];
       };
   };

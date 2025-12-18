@@ -6,6 +6,7 @@
     coreutils
     curl
     dust
+    eza
     fastfetch
     fd
     figlet
