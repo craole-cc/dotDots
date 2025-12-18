@@ -1,16 +1,16 @@
 {
-  lib,
   user,
-  policies,
+  lib,
   ...
-}:
-let
+}: let
   app = "bash";
-  # enable = policies.dev && lib.elem app user.shells;
-  enable = lib.elem app user.shells;
-in
-{
-  programs.${app} = {
-    inherit enable;
-  };
+  inherit (lib.lists) elem;
+  inherit (user.applications) allowed;
+  isAllowed = elem app allowed;
+in {
+  programs.${app}.enable = isAllowed;
+  imports = [
+    # ./settings.nix
+    # ./themes.nix
+  ];
 }
