@@ -583,7 +583,7 @@
   - Can chain multiple optionals: `{} // optional a "x" // optional b "y"`
   */
   optional = attrs: name:
-    if attrs ? ${name} && isNotEmpty attrs.${name}
+    if attrs ? name && isNotEmpty attrs.${name}
     then {${name} = attrs.${name};}
     else {};
 
