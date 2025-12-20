@@ -16,8 +16,8 @@ let
 
   host = lic.host {inherit nixosConfigurations system;};
 
-  inherit (lib.attrsets) attrByPath attrNames filterAttrs;
-  inherit (lib.lists) filter;
+  inherit (lib.attrsets) attrByPath attrNames attrValues filterAttrs listToAttrs mapAttrs;
+  inherit (lib.lists) length filter head;
   inherit (lib.strings) splitString;
 
   #> Helper functions for the repl
@@ -41,9 +41,6 @@ let
       host = nixosConfigurations.${name};
       cfg = host.config;
       allUsers = attrNames cfg.users.users;
-    in {
-      inherit (cfg.networking) hostName;
-      inherit (cfg.nixpkgs.hostPlatform) system;
 
       version = {
         kernel = cfg.boot.kernelPackages.kernel.version;
@@ -51,12 +48,48 @@ let
         nixos = cfg.system.nixos.version;
       };
 
-      users = {
+      userList = {
         custom = filter (u: !isSystemDefaultUser u) allUsers;
         system = filter isSystemDefaultUser allUsers;
       };
 
-      desktop = with host.config.services.desktopManager;
+      users = listToAttrs (map (user: {
+          name = user;
+          value = {
+            core = cfg.users.users.${user};
+            home = let hm = cfg.home-manager.users.${user}; in hm // hm.home;
+            api = api.users.${user};
+          };
+        })
+        userList.custom);
+
+      # Helper to safely get attributes with fallback
+      getHomeAttr = attr: user: user.home.${attr} or {};
+      getApiAttr = attr: user: user.api.${attr} or {};
+
+      # Generic config section maker with three sources
+      mkConfigSection = corePath: homeAttr: apiAttr: {
+        core = attrByPath (splitString "." corePath) {} host.config;
+        home =
+          if length (attrNames users) == 1
+          then getHomeAttr homeAttr (head (attrValues users))
+          else mapAttrs (name: user: getHomeAttr homeAttr user) users;
+        api =
+          if length (attrNames users) == 1
+          then getApiAttr apiAttr (head (attrValues users))
+          else mapAttrs (name: user: getApiAttr apiAttr user) users;
+      };
+
+      programs = mkConfigSection "programs" "programs" "programs";
+      services = mkConfigSection "services" "services" "services";
+      variables = mkConfigSection "environment.sessionVariables" "sessionVariables" "variables";
+      aliases = mkConfigSection "environment.shellAliases" "shellAliases" "aliases";
+      packages = mkConfigSection "environment.systemPackages" "packages" "packages";
+      # interface = {
+      #   desktopEnvironment = mkConfigSection "services.desktopManager" "" "interface.desktopEnvironment";
+      # };
+
+      desktopEnvironment = with cfg.services.desktopManager;
         if plasma6.enable or false
         then "plasma"
         else if gnome.enable or false
@@ -64,6 +97,20 @@ let
         else if cosmic.enable or false
         then "cosmic"
         else null;
+    in {
+      inherit
+        version
+        users
+        userList
+        desktopEnvironment
+        programs
+        services
+        variables
+        aliases
+        packages
+        ;
+      inherit (cfg.networking) hostName;
+      inherit (cfg.nixpkgs.hostPlatform) system;
     };
 
     #~@ Host comparison
@@ -97,44 +144,37 @@ let
     in
       attrNames (filterAttrs (n: v: v.enable or false) services);
   };
-in
-  {
-    inherit
-      lix
-      api
-      lib
-      builtins
-      # system
-      helpers
-      flake
-      ;
-    # pkgs = matchingHost.pkgs or pkgs;
-  }
-  // {
-    #~@ Top-level host attributes
-    inherit
-      (host)
-      config
-      options
-      # pkgs
-      ;
+in {
+  inherit
+    lix
+    api
+    lib
+    builtins
+    helpers
+    flake
+    ;
 
-    inherit (host._module) specialArgs;
-    inherit (flake) inputs;
+  #~@ Top-level host attributes
+  inherit
+    (host)
+    config
+    options
+    # pkgs
+    ;
 
-    #~@ Convenient shortcuts to config sections
-    inherit
-      (host.config)
-      boot
-      environment
-      hardware
-      home-manager
-      networking
-      programs
-      services
-      systemd
-      users
-      ;
+  inherit (host._module) specialArgs;
+  inherit (flake) inputs;
 
-    inherit pkgs system systems;
-  }
+  #~@ Convenient shortcuts to config sections
+  inherit
+    (helpers.hostInfo host.name)
+    users
+    aliases
+    packages
+    programs
+    services
+    variables
+    ;
+
+  inherit pkgs system;
+}
