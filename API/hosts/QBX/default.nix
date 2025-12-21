@@ -2,7 +2,7 @@ let
   arch = "x86_64";
   os = "linux";
 in {
-  imports = [./hardware.nix];
+  imports = [./hardware-configuration.nix];
 
   stateVersion = "25.11";
   platform = "${arch}-${os}";
@@ -158,26 +158,37 @@ in {
     ];
   };
 
-  users = {
-    craole = {
-      enable = true;
-      role = "administrator";
-      autoLogin = true;
-    };
-    cc = {
+  principals = [
+    {
+      name = "craole";
       enable = false;
-      role = "service";
-    };
-    qyatt = {
+      autoLogin = false;
+      # role = "administrator";
+    }
+    {
+      name = "cc";
+      enable = false;
+      autoLogin = false;
+      # role = "admin";
+    }
+    {
+      name = "qyatt";
       enable = false;
       autoLogin = false;
       role = "guest";
-    };
-  };
+    }
+  ];
 
   interface = {
     bootLoader = "systemd-boot";
     bootLoaderTimeout = 1;
-    desktopEnvironment = "gnome";
+    loginManager = "sddm";
+    desktopEnvironment = "plasma";
+    windowManager = "hyprland";
+    displayProtocol = "wayland";
+    keyboard = {
+      modifier = "SUPER";
+      swapCapsEscape = false;
+    };
   };
 }
