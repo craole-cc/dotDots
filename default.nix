@@ -300,14 +300,18 @@
     NIX_CONFIG = "experimental-features = nix-command flakes";
     DOTS = toString src;
     DOTS_BIN = toString (src + "/Bin");
-    HOST_NAME = hostData.name;
-    HOST_TYPE = hostData.platform;
+    # HOST_NAME = hostData.name;
+    # HOST_TYPE = hostData.platform;
   };
 
   shellHook = ''
     #> Override DOTS to point to actual repository, not Nix store
     export DOTS="$PWD"
     export DOTS_BIN="$DOTS/Bin"
+
+    #> Dynamically determine host info (will work in impure shell context)
+    export HOST_NAME="$(hostname)"
+    export HOST_TYPE="${system}"
 
     #> Set up cache directory using DOTS_CACHE or fallback to DOTS/.cache
     export DOTS_CACHE="''${DOTS_CACHE:-"$DOTS/.cache"}"
