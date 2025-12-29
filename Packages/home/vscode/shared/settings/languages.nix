@@ -1,5 +1,5 @@
 {
-  programs.vscode.profiles.default.userSettings = {
+  userSettings = {
     # Nix
     "[nix]"."editor.defaultFormatter" = "jnoortheen.nix-ide";
     "nix.serverPath" = "nixd";

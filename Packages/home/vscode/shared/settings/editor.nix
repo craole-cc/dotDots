@@ -1,7 +1,7 @@
 {lib, ...}: let
   inherit (lib.modules) mkForce;
 in {
-  programs.vscode.profiles.default.userSettings = mkForce {
+  userSettings = mkForce {
     # Editor Basics
     "editor.fontSize" = 18;
     "editor.fontFamily" = "'Maple Mono NF', 'VictorMono Nerd Font', 'Hack Nerd Font', 'monospace', monospace";

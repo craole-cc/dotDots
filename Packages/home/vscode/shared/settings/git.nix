@@ -1,5 +1,5 @@
 {
-  programs.vscode.profiles.default.userSettings = {
+  .userSettings = {
     "git.allowForcePush" = true;
     "git.autofetch" = true;
     "git.confirmForcePush" = false;

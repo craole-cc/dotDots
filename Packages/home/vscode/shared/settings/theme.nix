@@ -1,5 +1,5 @@
 {
-  programs.vscode.profiles.default.userSettings = {
+  userSettings = {
     # Window & Workbench
     "window.autoDetectColorScheme" = true;
     "window.autoDetectHighContrast" = true;

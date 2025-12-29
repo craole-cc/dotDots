@@ -1,5 +1,5 @@
 {
-  programs.vscode.profiles.default.keybindings = [
+  keybindings = [
     # Save all
     {
       key = "ctrl+shift+s";

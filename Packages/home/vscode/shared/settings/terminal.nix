@@ -1,5 +1,5 @@
 {
-  programs.vscode.profiles.default.userSettings = {
+  userSettings = {
     "terminal.integrated.fontSize" = 18;
     "terminal.integrated.fontWeight" = 500;
     "terminal.integrated.fontLigatures.enabled" = true;

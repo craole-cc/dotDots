@@ -1,5 +1,5 @@
 {
-  programs.vscode.profiles.default.userSettings = {
+  userSettings = {
     "files.autoSave" = "afterDelay";
     "files.eol" = "\n";
     "files.insertFinalNewline" = true;
