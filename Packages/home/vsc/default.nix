@@ -1,1 +1,1 @@
-{lix, ...}: {imports = lix.importAll ./.;}
+{lix, ...}: {imports = lix.filesystem.importers.importAll ./.;}
