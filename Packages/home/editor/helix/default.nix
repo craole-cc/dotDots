@@ -2,31 +2,30 @@
   lib,
   lix,
   user,
+  pkgs,
   ...
 }: let
-  app = "helix";
-  inherit (lib.attrsets) optionalAttrs;
   inherit (lib.modules) mkIf;
-  inherit (lix.lists.predicates) isIn;
+  inherit (lix.applications.generators) application program;
 
-  isPrimary = app == user.applications.editor.tty.primary or null;
-  isSecondary = app == user.applications.editor.tty.secondary or null;
-  isAllowed =
-    (isIn app (user.applications.allowed or []))
-    || isPrimary
-    || isSecondary;
-in {
-  config = mkIf isAllowed {
-    inherit (lib.modules) mkIf;
-    programs.${app} =
-      {enable = true;}
+  app = application {
+    inherit user pkgs;
+    name = "helix";
+    kind = "editor";
+    category = "tty";
+    resolutionHints = ["hx" "helix" "helix-editor"];
+  };
+
+  cfg = program {
+    inherit (app) name package sessionVariables;
+    extraConfig =
+      {defaultEditor = app.isPrimary;}
       // import ./editor.nix
       // import ./keybindings.nix
       // import ./languages.nix
-      // import ./themes.nix;
-
-    home.sessionVariables =
-      optionalAttrs isPrimary {EDITOR = "hx";}
-      // optionalAttrs isSecondary {EDITOR_ALT = "hx";};
+      // import ./themes.nix
+      // {};
   };
+in {
+  config = mkIf app.isAllowed cfg;
 }
