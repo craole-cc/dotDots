@@ -212,7 +212,12 @@
         default = "dots:API/users/${user.name}/default.nix";
       };
     };
-    exports = {inherit api avatars dots home wallpapers;};
+    exports = {
+      inherit api avatars dots home wallpapers;
+      libs = {
+        shellscript = dots + "/Bin/shellscript";
+      };
+    };
   in
     paths // exports;
 
