@@ -1,40 +1,53 @@
 {
   _,
+  __moduleRef,
   lib,
   src,
   paths,
   ...
 }: let
-  inherit (_.types.predicates) isList;
-  inherit (_.contents.empty) isNotEmpty;
-  inherit (_.contents.fallback) orDefault firstNonEmpty;
   inherit (_.attrsets.access) getIn;
+  inherit (_.content.empty) isNotEmpty;
+  inherit (_.content.fallback) orDefault firstNonEmpty;
+  inherit (_.debug.assertions) mkTest;
+  inherit (_.debug.module) mkModuleDebug;
+  inherit (_.debug.runners) runTests;
+  inherit (_.types.predicates) isList;
+  inherit (builtins) getEnv;
+  inherit (lib.asserts) assertMsg;
+  inherit (lib.attrsets) mapAttrs mapAttrsRecursive mapAttrsToList;
+  inherit (lib.filesystem) dirOf;
+  inherit (lib.lists) elemAt head toList;
   inherit
     (lib.strings)
     concatStringsSep
     hasPrefix
+    hasSuffix
     removePrefix
     removeSuffix
     splitString
     concatMapStringsSep
     ;
-  inherit (lib.asserts) assertMsg;
-  inherit (lib.attrsets) mapAttrs mapAttrsRecursive mapAttrsToList;
-  inherit (lib.filesystem) dirOf;
   inherit (lib.trivial) pathExists;
-  inherit (lib.lists) elemAt head toList;
-  inherit (lib.strings) hasSuffix;
-  inherit (builtins) getEnv;
 
-  exports = {
-    inherit
-      construct
-      mkDefault
-      getDefaults
-      flake
-      tryFlake
-      source
-      ;
+  debug = mkModuleDebug __moduleRef;
+
+  exports = rec {
+    internal = {
+      inherit
+        construct
+        mkDefault
+        getDefaults
+        flake
+        flakeOrNull
+        source
+        ;
+      flakePath = flakeOrNull;
+    };
+
+    external = {
+      inherit (internal) flakePath;
+    };
   };
 
   mkPath = {
@@ -513,7 +526,7 @@
   tryFlake :: { self? :: AttrSet, path? :: path | string } -> string | null
   ```
   */
-  tryFlake = {
+  flakeOrNull = {
     self ? {},
     path ? src,
   }: let
@@ -539,12 +552,15 @@
     self ? {},
     path ? src,
   }: let
-    result = tryFlake {inherit self path;};
+    result = flakeOrNull {inherit self path;};
   in
-    orDefault {
-      value = result;
-      default = throw "❌ '${toString path}' is not a valid flake path.";
-    };
+    if result != null
+    then result
+    else
+      throw (debug.mkError {
+        function = "flake";
+        message = "'${toString path}' is not a valid flake path";
+      });
 
   /**
   Build the `nixpkgs` source attribute set appropriate for the host class.
@@ -571,15 +587,4 @@
     then {source = resolvedRoot;}
     else {flake.source = resolvedRoot;};
 in
-  exports
-  // {
-    _rootAliases = {
-      inherit paths;
-      buildPath = construct;
-      getDefaultPaths = getDefaults;
-      mkDefaultPath = mkDefault;
-      flakePath = flake;
-      flakePathOrNull = tryFlake;
-      sourcePath = source;
-    };
-  }
+  exports.internal // {_rootAliases = exports.external;}
