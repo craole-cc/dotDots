@@ -2,6 +2,7 @@
   _,
   lib,
   src,
+  paths,
   ...
 }: let
   inherit (_.types.predicates) isList;
@@ -18,12 +19,189 @@
     concatMapStringsSep
     ;
   inherit (lib.asserts) assertMsg;
-  inherit (lib.attrsets) mapAttrs mapAttrsToList;
+  inherit (lib.attrsets) mapAttrs mapAttrsRecursive mapAttrsToList;
   inherit (lib.filesystem) dirOf;
   inherit (lib.trivial) pathExists;
   inherit (lib.lists) elemAt head toList;
   inherit (lib.strings) hasSuffix;
   inherit (builtins) getEnv;
+
+  exports = {
+    inherit
+      construct
+      mkDefault
+      getDefaults
+      flake
+      tryFlake
+      source
+      ;
+  };
+
+  mkPath = {
+    root,
+    stem,
+  }: "${root}/${
+    if isList stem
+    then concatStringsSep "/" stem
+    else stem
+  }";
+
+  concat = prefix: parts: let
+    base = toString prefix;
+  in
+    if parts == []
+    then base
+    else "${base}/${concatStringsSep "/" parts}";
+
+  mapStems = prefix:
+    mapAttrsRecursive (_: concat prefix);
+
+  stems = {
+    default = [];
+    libs = rec {
+      nix = ["Libraries" "nix"];
+      shellscript = ["Libraries" "shellscript"];
+      rust = ["Libraries" "rust"];
+      default = nix;
+    };
+
+    api = rec {
+      default = ["API" "nix"];
+      hosts = default ++ ["hosts"];
+      users = default ++ ["users"];
+    };
+
+    pkgs = rec {
+      default = ["Packages" "nix"];
+      global = default ++ ["global"];
+      core = default ++ ["core"];
+      home = default ++ ["home"];
+      overlays = default ++ ["overlays"];
+      plugins = default ++ ["plugins"];
+    };
+
+    templates = rec {
+      default = ["Templates" "nix"];
+      rust = default ++ ["rust"];
+    };
+
+    images = rec {
+      default = ["Assets" "Images"];
+      ascii = default ++ ["ascii"];
+      logo = default ++ ["logo"];
+      wallpaper = default ++ ["wallpaper"];
+    };
+  };
+
+  roots = {
+    store = builtins.path {
+      path = ./.;
+      name = "dotDots";
+    };
+    local = ./.;
+  };
+
+  resolved = {
+    store = mapStems roots.store stems;
+    local = mapStems roots.local stems;
+  };
+
+  mkPaths = root: {
+    inherit root;
+
+    default = mkPath {
+      inherit root;
+      stem = [];
+    };
+    libs = let
+      nix = mkPath {
+        inherit root;
+        stem = ["Libraries" "nix"];
+      };
+      shellscript = mkPath {
+        inherit root;
+        stem = ["Libraries" "shellscript"];
+      };
+      rust = mkPath {
+        inherit root;
+        stem = ["Libraries" "rust"];
+      };
+    in {
+      default = nix;
+      inherit nix shellscript rust;
+    };
+    api = let
+      default = mkPath {
+        inherit root;
+        stem = ["API" "nix"];
+      };
+      hosts = mkPath {
+        root = default;
+        stem = "hosts";
+      };
+      users = mkPath {
+        root = default;
+        stem = "users";
+      };
+    in {inherit default hosts users;};
+    pkgs = let
+      default = mkPath {
+        inherit root;
+        stem = ["Packages" "nix"];
+      };
+      core = mkPath {
+        root = default;
+        stem = "core";
+      };
+      global = mkPath {
+        root = default;
+        stem = "global";
+      };
+      home = mkPath {
+        root = default;
+        stem = "home";
+      };
+      overlays = mkPath {
+        root = default;
+        stem = "overlays";
+      };
+      plugins = mkPath {
+        root = default;
+        stem = "plugins";
+      };
+    in {inherit default core global home overlays plugins;};
+    templates = let
+      default = mkPath {
+        inherit root;
+        stem = ["Templates" "nix"];
+      };
+      rust = mkPath {
+        root = default;
+        stem = "rust";
+      };
+    in {inherit default rust;};
+    images = rec {
+      default = mkPath {
+        inherit root;
+        stem = ["Assets" "Images"];
+      };
+      ascii = mkPath {
+        root = default;
+        stem = "ascii";
+      };
+      logo = mkPath {
+        root = default;
+        stem = "logo";
+      };
+      wallpaper = mkPath {
+        root = default;
+        stem = "wallpaper";
+      };
+    };
+  };
+  store = mkPaths ./.;
+  local = mkPaths src;
+  mkLocal = dots: mkPaths dots;
 
   /**
   Construct a file path from a root directory and a stem.
@@ -392,21 +570,11 @@
     if (host.class or "nixos") == "darwin"
     then {source = resolvedRoot;}
     else {flake.source = resolvedRoot;};
-
-  exports = {
-    inherit
-      construct
-      mkDefault
-      getDefaults
-      flake
-      tryFlake
-      source
-      ;
-  };
 in
   exports
   // {
     _rootAliases = {
+      inherit paths;
       buildPath = construct;
       getDefaultPaths = getDefaults;
       mkDefaultPath = mkDefault;
