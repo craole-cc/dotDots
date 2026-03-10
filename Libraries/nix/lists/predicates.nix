@@ -8,10 +8,11 @@
   inherit (_.strings.transform) toLower;
   inherit (_.debug.module) mkModuleDebug;
   inherit (_.debug.format) mkExample;
-  inherit (_.debug.assertions) mkTest;
+  inherit (_.debug.assertions) mkTest mkTest';
   inherit (_.debug.runners) runTests;
-  # inherit (_.types.predicates) typeOf;
-  inherit (lib.lists) all any elem filter length;
+  inherit (lib.lists) all any elem filter foldl' head length sort tail;
+  inherit (lib.attrsets) attrValues isAttrs;
+  inherit (lib.strings) stringLength;
 
   _debug = mkModuleDebug __moduleRef;
 
@@ -240,6 +241,83 @@
       inherit check;
       exact = true;
     }) (toList value);
+
+  /**
+  Find the most frequent item in a list, with optional tie-breaking.
+
+  Returns `null` for an empty list. When multiple items share the highest
+  frequency, the tie is broken by `options.tiebreaker` (a function taking
+  two candidates and returning the preferred one) or `options.compareItems`
+  (a comparator returning -1/0/1, sorts candidates and picks the first).
+  If neither is supplied the first tied item in traversal order is returned.
+
+  # Type
+  ```nix
+  mostFrequent :: [a] -> { tiebreaker? :: (a -> a -> a), compareItems? :: (a -> a -> Int) } -> a | null
+  ```
+
+  # Examples
+  ```nix
+  mostFrequent ["a" "b" "b" "a"] {}
+  # => "a" or "b" (traversal order)
+
+  mostFrequent ["a" "b" "b" "a"] {
+    compareItems = a: b: if a < b then -1 else if a > b then 1 else 0;
+  }
+  # => "a"  (alphabetically first)
+
+  mostFrequent ["abc" "ab" "abc" "ab"] {
+    tiebreaker = a: b: if stringLength a < stringLength b then a else b;
+  }
+  # => "ab"  (shorter string preferred)
+  ```
+  */
+  mostFrequent = list: options: let
+    opts =
+      if isAttrs options
+      then options
+      else {};
+  in
+    if list == []
+    then null
+    else let
+      frequencies =
+        foldl'
+        (acc: item: let
+          key = toString item;
+          count = acc.${key}.count or 0;
+          storedItem = acc.${key}.item or item;
+        in
+          acc
+          // {
+            ${key} = {
+              item = storedItem;
+              count = count + 1;
+            };
+          })
+        {}
+        list;
+
+      itemsWithCounts = attrValues frequencies;
+
+      maxCount =
+        foldl'
+        (max: entry:
+          if entry.count > max
+          then entry.count
+          else max)
+        0
+        itemsWithCounts;
+
+      tiedItems = map (entry: entry.item) (
+        filter (entry: entry.count == maxCount) itemsWithCounts
+      );
+    in
+      if opts ? compareItems
+      then head (sort opts.compareItems tiedItems)
+      else if opts ? tiebreaker
+      then foldl' (cur: nxt: opts.tiebreaker cur nxt) (head tiedItems) (tail tiedItems)
+      else head tiedItems;
 in {
   inherit
     checkMembership
@@ -254,6 +332,7 @@ in {
     isIn
     isInExact
     isList
+    mostFrequent
     ;
 
   _rootAliases = {
@@ -547,6 +626,47 @@ in {
         desired = false;
         command = ''hasAtMostExact ["FOO"] ["foo" "bar"] 1'';
         outcome = hasAtMostExact ["FOO"] ["foo" "bar"] 1;
+      };
+    };
+
+    mostFrequent = {
+      singleWinner = mkTest {
+        desired = "b";
+        command = ''mostFrequent ["a" "b" "b"] {}'';
+        outcome = mostFrequent ["a" "b" "b"] {};
+      };
+      emptyListReturnsNull = mkTest' null (mostFrequent [] {});
+      singleElement = mkTest {
+        desired = "a";
+        command = ''mostFrequent ["a"] {}'';
+        outcome = mostFrequent ["a"] {};
+      };
+      tieBrokenByCompareItems = mkTest {
+        desired = "a";
+        command = ''mostFrequent ["a" "b" "b" "a"] { compareItems = a: b: if a < b then -1 else if a > b then 1 else 0; }'';
+        outcome = mostFrequent ["a" "b" "b" "a"] {
+          compareItems = a: b:
+            if a < b
+            then -1
+            else if a > b
+            then 1
+            else 0;
+        };
+      };
+      tieBrokenByTiebreaker = mkTest {
+        desired = "ab";
+        command = ''mostFrequent ["abc" "ab" "abc" "ab"] { tiebreaker = a: b: if stringLength a < stringLength b then a else b; }'';
+        outcome = mostFrequent ["abc" "ab" "abc" "ab"] {
+          tiebreaker = a: b:
+            if stringLength a < stringLength b
+            then a
+            else b;
+        };
+      };
+      allSameFrequency = mkTest {
+        desired = true;
+        command = ''builtins.isString (mostFrequent ["x" "y" "z"] {})'';
+        outcome = builtins.isString (mostFrequent ["x" "y" "z"] {});
       };
     };
   };
