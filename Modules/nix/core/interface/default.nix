@@ -14,12 +14,12 @@
   inherit (lib.types) nullOr str;
 in {
   imports = [
-    ./display-manager.nix
-    ./desktop
-    ./wayland.nix
-    ./window-manager
-    ./fonts.nix
-    ./style.nix
+    ./environment
+    # ./desktop
+    # ./wayland.nix
+    # ./window-manager
+    # ./fonts.nix
+    # ./style.nix
   ];
 
   options.${dom}.${mod} = {
