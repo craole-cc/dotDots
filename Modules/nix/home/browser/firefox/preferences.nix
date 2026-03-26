@@ -1,4 +1,6 @@
-{mkLockedAttrs, ...}: {
+{lix, ...}: let
+  inherit (lix.applications.firefox) mkLockedAttrs;
+in {
   Preferences = mkLockedAttrs {
     ## Browser UI and Behavior
     "browser.aboutConfig.showWarning" = false;
