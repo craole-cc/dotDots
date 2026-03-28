@@ -3,16 +3,16 @@
   lib,
   ...
 }: let
-  inherit (lib.attrsets) filterAttrs mapAttrs;
+  inherit (lib.attrsets) attrValues filterAttrs mapAttrs mergeAttrsList;
   inherit (lib.lists) elem filter;
+  inherit (_.lists.predicates) isIn;
   inherit (_.applications.enums) categories;
-  inherit (_.applications) registry;
+  nestedRegistry = _.applications.registry;
 
   __exports = {
     internal = {
       inherit
         registry
-        validated
         appsWithCategory
         lookupApp
         wmMatch
@@ -20,12 +20,14 @@
         mkApps
         ;
     };
-    external = __exports.internal;
+    external = {
+      appRegistry = registry;
+    };
   };
 
   # ── Validation ──────────────────────────────────────────────────────────────
 
-  validated =
+  registry =
     mapAttrs (
       name: app: let
         bad = filter (c: !elem c categories) app.categories;
@@ -34,15 +36,15 @@
         then throw "Unknown categories in '${name}': ${toString bad}"
         else app
     )
-    registry;
+    (mergeAttrsList (attrValues nestedRegistry));
 
   # ── Lookup ───────────────────────────────────────────────────────────────────
 
   appsWithCategory = cat:
-    filterAttrs (_: a: elem cat a.categories) validated;
+    filterAttrs (_: a: isIn cat a.categories) registry;
 
   lookupApp = name: category: let
-    app = validated.${name} or (throw "Unknown app '${name}' in registry.");
+    app = registry.${name} or (throw "Unknown app '${name}' in registry.");
   in
     if elem category app.categories
     then app
@@ -94,6 +96,6 @@
         then {version = pkg.version;}
         else {}
       ))
-    validated;
+    registry;
 in
   __exports.internal // {_rootAliases = __exports.external;}
