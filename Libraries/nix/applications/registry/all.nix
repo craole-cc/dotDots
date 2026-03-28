@@ -98,4 +98,5 @@
       ))
     registry;
 in
-  __exports.internal // {_rootAliases = __exports.external;}
+  registry
+# __exports.internal // {_rootAliases = __exports.external;}
