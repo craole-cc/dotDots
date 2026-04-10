@@ -5,45 +5,83 @@
   };
 
   inherit (_.applications.construction) mkFilters;
-  inherit (_.applications.enums) categories channels families;
   inherit (_.attrsets.access) attrByPath attrNames attrValues;
-  inherit (_.attrsets.construction) genAttrs optionalAttrs;
+  inherit (_.attrsets.construction) genAttrs listToAttrs optionalAttrs;
   inherit (_.attrsets.merging) recursiveUpdate;
+  inherit (_.attrsets.predicates) isAttrs;
   inherit (_.attrsets.transformation) filterAttrs mapAttrs setAttrByPath;
-  inherit (_.strings.transformation) toCamel;
   inherit (_.lists.access) length;
-  inherit (_.lists.predicates) isIn;
-  inherit (_.lists.transformation) unique;
+  inherit (_.lists.predicates) isIn isList;
   inherit (_.lists.reduction) concatMap;
   inherit (_.lists.selection) filter;
+  inherit (_.lists.transformation) unique;
+  inherit (_.strings.construction) concatStringsSep;
+  inherit (_.strings.transformation) splitString toPascal;
   all = _.applications.registry;
 
   #╔═══════════════════════════════════════════════════════════╗
-  #║ Checkers                                                  ║
+  #║ Primitives                                                ║
+  #╚═══════════════════════════════════════════════════════════╝
+  toPath = field:
+    if isList field
+    then field
+    else splitString "." field;
+
+  toValue = {
+    field,
+    default ? null,
+  }: app:
+    attrByPath (toPath field) default app;
+
+  toName = {
+    prefix ? "by",
+    field,
+    suffix ? "",
+  }: let
+    normalized = concatStringsSep "-" (toPath field);
+    name = toPascal normalized;
+  in
+    prefix + name + suffix;
+
+  #╔═══════════════════════════════════════════════════════════╗
+  #║ Predicates                                                ║
+  #╚═══════════════════════════════════════════════════════════╝
+  hasField = {
+    field,
+    set,
+  }:
+    filter (a: toValue {inherit field;} a != null) (attrValues set) != [];
+
+  hasListField = {
+    field,
+    set,
+  }:
+    filter (a: isList (toValue {inherit field;} a)) (attrValues set) != [];
+
+  #╔═══════════════════════════════════════════════════════════╗
+  #║ Primitive Filters                                         ║
   #╚═══════════════════════════════════════════════════════════╝
   withFlag = {
     field,
     set,
   }:
-    filterAttrs
-    (_: a: (a.${field} or false))
+    filterAttrs (_:
+      toValue {
+        inherit field;
+        default = false;
+      })
     set;
 
   withoutFlag = {
     field,
     set,
   }:
-    filterAttrs
-    (_: a: !(a.${field} or false))
-    set;
-
-  withEq = {
-    field,
-    value,
-    set,
-  }:
-    filterAttrs
-    (_: a: (a.${field} or null) == value)
+    filterAttrs (_: a:
+      !(toValue {
+          inherit field;
+          default = false;
+        }
+        a))
     set;
 
   withNeq = {
@@ -52,18 +90,7 @@
     value ? null,
     set,
   }:
-    filterAttrs
-    (_: a: (a.${field} or default) != value)
-    set;
-
-  withMember = {
-    field,
-    value,
-    set,
-  }:
-    filterAttrs
-    (_: a: isIn value (a.${field} or []))
-    set;
+    filterAttrs (_: a: toValue {inherit field default;} a != value) set;
 
   normalizeConfig = {
     set,
@@ -74,139 +101,34 @@
         cfg = attrByPath path null a;
       in
         if cfg != null && cfg.home != null && cfg.file != null
-        then
-          recursiveUpdate a (
-            setAttrByPath
-            path
-            (cfg // {path = "${cfg.home}/${cfg.file}";})
-          )
+        then recursiveUpdate a (setAttrByPath path (cfg // {path = "${cfg.home}/${cfg.file}";}))
         else a
     )
     set;
 
-  groupBy = {
-    field,
-    keys,
-    set,
-  }:
-    genAttrs keys (value:
-      withEq {inherit field set value;});
-
-  groupByMember = {
-    field,
-    keys,
-    set,
-  }:
-    genAttrs keys (value:
-      withMember {inherit field set value;});
-
   #╔═══════════════════════════════════════════════════════════╗
-  #║ Builders                                                  ║
+  #║ Field Query Builders                                      ║
   #╚═══════════════════════════════════════════════════════════╝
-  # mkCategory = {
-  #   set,
-  #   config ? {},
-  # }: let
-  #   all = set;
-  #   groups = config.groups or {};
-  #   queries = config.queries or {};
-  # in {
-  #   inherit all groups queries;
-  #   # groups =
-  #   #   groups
-  #   #   // {
-  #   #     byMaturity = mkMaturityGroup {inherit set;};
-  #   #     byProtocol = optionalAttrs (set?protocol) (mkProtocolGroup set);
-  #   #   };
-  #   # queries = queries // mkStandardQueries {inherit set;};
-  # };
-
-  #╔═══════════════════════════════════════════════════════════╗
-  #║ Group Helpers                                             ║
-  #╚═══════════════════════════════════════════════════════════╝
-  mkStandardGrouped = {
-    set,
-    fields,
-  }:
-    genAttrs fields (
-      field:
-        if field == "maturity"
-        then mkMaturityGroup {inherit set;}
-        else if field == "protocol"
-        then mkProtocolGroup {inherit set;}
-        else if field == "config"
-        then mkConfigFileGroup {inherit set;}
-        else mkMemberQueries {inherit set field;}
-    );
-
-  #> Groups shells by their config.file value (e.g. ".bashrc", ".zshrc")
-  #? Entries without a config are silently excluded.
-  mkConfigFileGroup = {set}: let
-    withCfg = filterAttrs (_: a: a.config or null != null) set;
-    keys = unique (map (a: a.config.file) (attrValues withCfg));
-  in
-    genAttrs keys (
-      k:
-        filterAttrs (_: a: (a.config or null) != null && a.config.file == k) set
-    );
-  #╔═══════════════════════════════════════════════════════════╗
-  #║ Query Helpers                                             ║
-  #╚═══════════════════════════════════════════════════════════╝
-  mkFieldQueries = {
-    set,
-    field,
-    values ? null,
-    queryType ? "eq", # "eq", "member", "flag"
-  }: let
-    mkQuery =
-      {
-        "eq" = value: withEq {inherit set field value;};
-        "member" = value: withMember {inherit set field value;};
-        "flag" = _: withFlag {inherit set field;};
-      }.${
-        queryType
-      };
-  in
-    if values == null
-    then {}
-    else genAttrs values mkQuery;
-
-  mkStandardQueries = {
-    set,
-    field ? "shells",
-  }:
-    {}
-    // mkConfigQueries {inherit set;}
-    // mkIndependenceQueries {inherit set;}
-    // mkMaturityQueries {inherit set;}
-    // mkProtocolQueries {inherit set;}
-    // optionalAttrs (set?field) (mkScopeQueries {
-      inherit set field;
-      singleKey = toCamel "single${field}";
-      multiKey = toCamel "multi${field}";
-    })
-    // {};
-
-  mkMaturityQueries = {set}: let
-    field = "maturity";
-    values = unique (
-      map (a: a.${field}) (attrValues (
-        filterAttrs (_: a: a.${field} != null) set
-      ))
-    );
-  in
-    mkFieldQueries {inherit set field values;};
-
   mkEqQueries = {
     field,
     set,
   }: let
-    keys = unique (
-      map (a: a.${field})
-      (filter (a: a ? ${field}) (attrValues set))
-    );
+    getVal = toValue {inherit field;};
+    keys = unique (filter (v: v != null) (map getVal (attrValues set)));
   in
-    groupBy {inherit field keys set;};
+    genAttrs keys (value: filterAttrs (_: a: getVal a == value) set);
+
+  mkMemberQueries = {
+    field,
+    set,
+  }: let
+    getVal = toValue {
+      inherit field;
+      default = [];
+    };
+    keys = unique (concatMap getVal (attrValues set));
+  in
+    genAttrs keys (value: filterAttrs (_: a: isIn value (getVal a)) set);
 
   mkBoolQueries = {
     field,
@@ -218,138 +140,187 @@
     ${falseKey} = withoutFlag {inherit field set;};
   };
 
-  mkMemberQueries = {
-    field,
-    set,
-  }: let
-    keys = unique (
-      concatMap
-      (a: a.${field} or [])
-      (attrValues set)
-    );
-  in
-    groupByMember {inherit field keys set;};
-
   mkLengthQueries = {
     field,
     singleKey,
     multiKey,
     set,
-  }: {
-    ${singleKey} =
-      filterAttrs
-      (_: a: length (a.${field} or []) == 1)
-      set;
-    ${multiKey} =
-      filterAttrs
-      (_: a: length (a.${field} or []) > 1)
-      set;
+  }: let
+    getVal = toValue {
+      inherit field;
+      default = [];
+    };
+  in {
+    ${singleKey} = filterAttrs (_: a: length (getVal a) == 1) set;
+    ${multiKey} = filterAttrs (_: a: length (getVal a) > 1) set;
   };
 
-  mkScopeQueries = {
+  mkLengthQueriesFor = {
     set,
     field,
-    singleKey,
-    multiKey,
   }:
-    mkLengthQueries {inherit set field singleKey multiKey;};
+    optionalAttrs (field != null)
+    (optionalAttrs (hasListField {inherit field set;})
+      (mkLengthQueries {
+        inherit set field;
+        singleKey = "single" + toPascal field;
+        multiKey = "multi" + toPascal field;
+      }));
 
-  # -- Semantic grouped helpers ─────────────────────────────────────────────────
+  mkNamedQueries = {
+    prefix,
+    set,
+    suffix ? "",
+  }:
+    listToAttrs (map (field: {
+      name = toName {inherit prefix suffix field;};
+      value = set.${field};
+    }) (attrNames set));
+
+  #╔═══════════════════════════════════════════════════════════╗
+  #║ Semantic Helpers                                          ║
+  #╚═══════════════════════════════════════════════════════════╝
   mkMaturityGroup = {set}:
     mkEqQueries {
       inherit set;
       field = "maturity";
     };
-
   mkProtocolGroup = {set}:
     mkMemberQueries {
       inherit set;
       field = "protocol";
     };
+  mkScopeGroup = {set}:
+    mkEqQueries {
+      inherit set;
+      field = "scope";
+    };
+  mkCapabilityGroup = {set}: let
+    fields = ["acceleration" "compositing" "remote" "floating"];
+  in
+    filterAttrs (_: v: v != {}) (genAttrs fields (field: withFlag {inherit field set;}));
 
-  mkCapabilityGroup = {set}: {
-    acceleration = withFlag {
-      inherit set;
-      field = "acceleration";
+  mkMaturityQueries = {set}:
+    mkNamedQueries {
+      prefix = "is";
+      set = mkMaturityGroup {inherit set;};
     };
-    compositing = withFlag {
-      inherit set;
-      field = "compositing";
+  mkProtocolQueries = {set}:
+    mkNamedQueries {
+      prefix = "for";
+      set = mkProtocolGroup {inherit set;};
     };
-    remote = withFlag {
-      inherit set;
-      field = "remote";
+  mkScopeQueries = {set}:
+    mkNamedQueries {
+      prefix = "as";
+      set = mkScopeGroup {inherit set;};
     };
-  };
+  mkCapabilityQueries = {set}:
+    mkNamedQueries {
+      prefix = "has";
+      set = mkCapabilityGroup {inherit set;};
+    };
 
-  mkIndependenceQueries = {set}:
-    mkBoolQueries {
-      inherit set;
-      field = "independent";
-      trueKey = "independent";
+  mkIndependenceQueries = {set}: let
+    field = "independent";
+  in
+    optionalAttrs (hasField {inherit field set;})
+    (mkBoolQueries {
+      inherit field set;
+      trueKey = field;
       falseKey = "integrated";
-    };
-
-  mkProtocolQueries = {set}: {
-    onWayland = withMember {
-      inherit set;
-      field = "protocol";
-      value = "wayland";
-    };
-    onKMS = withMember {
-      inherit set;
-      field = "protocol";
-      value = "kms";
-    };
-    onTTY = withMember {
-      inherit set;
-      field = "protocol";
-      value = "tty";
-    };
-    onXorg = withMember {
-      inherit set;
-      field = "protocol";
-      value = "xorg";
-    };
-  };
-
-  mkCapabilityQueries = {set}: {
-    acceleration = withFlag {
-      inherit set;
-      field = "acceleration";
-    };
-    compositing = withFlag {
-      inherit set;
-      field = "compositing";
-    };
-    remote = withFlag {
-      inherit set;
-      field = "remote";
-    };
-  };
+    });
 
   mkConfigQueries = {set}: let
-    #> Pre-filter: only attrs that actually have a config
-    withConfig = withNeq {
-      inherit set;
-      field = "config";
+    withConfig = filterAttrs (_: a: let cfg = toValue {field = "config";} a; in isAttrs cfg && cfg ? file) set;
+    profileOnly = filterAttrs (_: a: toValue {field = "config.file";} a == ".profile") withConfig;
+    isConfigurable = removeAttrs withConfig (attrNames profileOnly);
+  in
+    optionalAttrs (withConfig != {}) {inherit isConfigurable;};
+
+  mkStandardQueries = {
+    set,
+    field ? null,
+  }:
+    mkCapabilityQueries {inherit set;}
+    // mkConfigQueries {inherit set;}
+    // mkIndependenceQueries {inherit set;}
+    // mkMaturityQueries {inherit set;}
+    // mkProtocolQueries {inherit set;}
+    // mkScopeQueries {inherit set;}
+    // mkLengthQueriesFor {inherit set field;};
+
+  #╔═══════════════════════════════════════════════════════════╗
+  #║ Group Helpers                                             ║
+  #╚═══════════════════════════════════════════════════════════╝
+  mkConfigFileGroup = {set}: let
+    getVal = toValue {field = "config.file";};
+    withCfg = filterAttrs (_: a: toValue {field = "config";} a != null) set;
+    keys = unique (filter (v: v != null) (map getVal (attrValues withCfg)));
+  in
+    genAttrs keys (file: filterAttrs (_: a: getVal a == file) set);
+
+  mkStandardGrouped = {
+    set,
+    eq ? [],
+    member ? [],
+    fields ? [],
+  }: let
+    perField = {
+      maturity = mkMaturityGroup {inherit set;};
+      protocol = mkProtocolGroup {inherit set;};
+      config = mkConfigFileGroup {inherit set;};
+      capability = mkCapabilityGroup {inherit set;};
+      scope = mkScopeGroup {inherit set;};
     };
+    allFields = unique (eq ++ member ++ fields);
+  in
+    listToAttrs (map (field: {
+        name = toName {inherit field;};
+        value =
+          perField.${
+            field
+          } or (
+            if isIn field eq
+            then mkEqQueries {inherit set field;}
+            else mkMemberQueries {inherit set field;}
+          );
+      })
+      allFields);
 
-    #> Partition withConfig into profile-only vs everything else
-    profileOnly =
-      filterAttrs
-      (_: a: a.config.file == ".profile")
-      withConfig;
-
-    #> Filter our profileOnly and nulls.
-    configurable = removeAttrs withConfig (attrNames profileOnly);
-  in {inherit profileOnly configurable;};
+  # ── Section builder ──────────────────────────────────────────────────────────
+  # Eliminates the repeated skeleton across every leaf section:
+  #
+  #   let all = …; groups = mkStandardGrouped {…}; queries = mkStandardQueries {…} // extras;
+  #   in { inherit all groups queries; }
+  #
+  # `extraQueries` is a function `groups -> attrset` so callers can promote
+  # specific group keys into queries without needing a separate binding:
+  #
+  #   extraQueries = groups: { inherit (groups.byKind) history fuzzy; }
+  mkSection = {
+    set,
+    grouped ? {},
+    queryField ? null,
+    extraQueries ? (_groups: {}),
+  }: let
+    groups = mkStandardGrouped ({inherit set;} // grouped);
+  in {
+    all = set;
+    inherit groups;
+    queries =
+      mkStandardQueries {
+        inherit set;
+        field = queryField;
+      }
+      // extraQueries groups;
+  };
 
   #╔═══════════════════════════════════════════════════════════╗
   #║ Core                                                      ║
   #╚═══════════════════════════════════════════════════════════╝
   filters = mkFilters {
-    inherit all categories channels families;
+    inherit all;
     queries = {byCategory, ...}: let
       needsTerminal = withFlag {
         field = "needsTerminal";
@@ -357,359 +328,121 @@
       };
 
       shell = let
-        set = byCategory.shell;
-        all = set;
+        all = byCategory.shell;
       in {
         inherit all;
-        shells = let
+
+        shells = mkSection {
           set = normalizeConfig {
-            set = filterAttrs (_: a: (a.categories or []) == ["shell"]) byCategory.shell;
+            set = filterAttrs (_: a: (a.categories or []) == ["shell"]) all;
           };
-
-          all = set;
-
-          groups = mkStandardGrouped {
-            inherit set;
-            fields = ["engine" "config" "maturity"];
+          grouped = {
+            member = ["engine"];
+            fields = ["config" "maturity"];
           };
-
-          queries =
-            mkStandardQueries {
-              inherit set;
-              field = "shells";
-            }
-            // mkBoolQueries {
-              inherit set;
+          # posix query runs against the full shell set, not the filtered one
+          extraQueries = _:
+            mkBoolQueries {
+              set = all;
               field = "posix";
               trueKey = "posix";
               falseKey = "modern";
             };
-          # queries = mkStandardQueries {
-          #   inherit set;
-          #   field = "shells";
-          # };
-          # queried = {
-          #   system = withFlag {
-          #     inherit set;
-          #     field = "system";
-          #   };
-          #   interactive = withFlag {
-          #     inherit set;
-          #     field = "interactive";
-          #   };
-          # };
-          # };
-          # shells = let
-          #   set = mapAttrs (_: val:
-          #     val
-          #     // {fileName = val.config.file or "none";}) (
-          #     filterAttrs
-          #     (_: a: (a.categories or []) == ["shell"])
-          #     byCategory.shell
-          #   );
-          #   all = set;
-          #   groups = {
-          #     byEngine = mkMemberQueries {
-          #       inherit set;
-          #       field = "engine";
-          #     };
-          #     byMaturity = mkMaturityGroup {inherit set;};
-          #     byConfig = mkEqQueries {
-          #       inherit set;
-          #       field = "fileName";
-          #     };
-          #   };
-          #   queries = let
-          #     profileOnly = groups.byFile.".profile" or {};
-          #     configurable = removeAttrs all (attrNames profileOnly);
-          #   in
-          #     {
-          #       inherit configurable;
-          #       system = withFlag {
-          #         inherit set;
-          #         field = "system";
-          #       };
-          #       interactive = withFlag {
-          #         inherit set;
-          #         field = "interactive";
-          #       };
-          #     }
-          #     // mkMaturityQueries set
-          #     // mkBoolQueries {
-          #       inherit set;
-          #       field = "posix";
-          #       trueKey = "posix";
-          #       falseKey = "modern";
-          #     };
-        in {inherit all groups queries;};
+        };
 
-        prompts = let
+        prompts = mkSection {
           set = byCategory.prompt;
-          all = set;
-
-          groups = {
-            byShell = mkMemberQueries {
-              inherit set;
-              field = "shells";
-            };
-            byLanguage = mkEqQueries {
-              inherit set;
-              field = "language";
-            };
-            byMaturity = mkMaturityGroup {inherit set;};
+          grouped = {
+            eq = ["engine"];
+            member = ["shells"];
+            fields = ["maturity"];
           };
+          queryField = "shells";
+        };
 
-          queries = mkStandardQueries {
-            inherit set;
-            field = "shells";
-          };
-        in {inherit all groups queries;};
-
-        enhancements = let
+        enhancements = mkSection {
           set = byCategory.enhancement;
-          all = set;
-
-          groups = {
-            byKind = mkEqQueries {
-              inherit set;
-              field = "kind";
-            };
-            byShell = mkMemberQueries {
-              inherit set;
-              field = "shells";
-            };
-            byEngine = mkMemberQueries {
-              inherit set;
-              field = "engine";
-            };
-            byMaturity = mkMaturityGroup {inherit set;};
+          grouped = {
+            eq = ["kind"];
+            member = ["shells" "engine"];
+            fields = ["maturity"];
           };
+          queryField = "shells";
+          extraQueries = groups: {inherit (groups.byKind) history fuzzy navigation;};
+        };
 
-          queries =
-            {
-              history = withEq {
-                inherit set;
-                field = "kind";
-                value = "history";
-              };
-              fuzzy = withEq {
-                inherit set;
-                field = "kind";
-                value = "fuzzy";
-              };
-              navigation = withEq {
-                inherit set;
-                field = "kind";
-                value = "navigation";
-              };
-            }
-            // mkStandardQueries {
-              inherit set;
-              field = "shells";
-            };
-        in {inherit all groups queries;};
-
-        lineEditors = let
+        lineEditors = mkSection {
           set = byCategory."line-editor";
-          all = set;
-          # groups = {
-          #   byEngine = mkMemberQueries {
-          #     inherit set;
-          #     field = "engine";
-          #   };
-          #   byShell = mkMemberQueries {
-          #     inherit set;
-          #     field = "shells";
-          #   };
-          #   byMaturity = mkMaturityGroup {inherit set;};
-          # };
-          groups = mkStandardGrouped {
-            inherit set;
-            fields = ["engine" "shell" "maturity"];
+          grouped = {
+            member = ["engine" "shell"];
+            fields = ["maturity"];
           };
-          queries = mkStandardQueries {
-            inherit set;
-            field = "shells";
-          };
-        in {inherit all groups queries;};
+          queryField = "shells";
+        };
       };
 
       interface = let
-        set = byCategory.interface;
-        all = set;
-
-        compositors = let
-          set = byCategory.compositor;
-          all = set;
-          groups = {
-            byProtocol = mkProtocolGroup set;
-            byRole = mkEqQueries {
-              inherit set;
-              field = "role";
-            };
-            byMaturity = mkMaturityGroup {inherit set;};
-          };
-          queries =
-            {}
-            // (mkMaturityQueries {inherit set;})
-            // (mkProtocolQueries {inherit set;})
-            // (mkConfigQueries {inherit set;});
-        in {inherit all groups queries;};
-
-        environments = let
-          set = byCategory.environment;
-          all = set;
-
-          groups = {
-            byCompositor = mkEqQueries {
-              inherit set;
-              field = "compositor";
-            };
-            byPanel = mkMemberQueries {
-              inherit set;
-              field = "panel";
-            };
-            byScope = mkEqQueries {
-              inherit set;
-              field = "scope";
-            };
-            byLayout = mkMemberQueries {
-              inherit set;
-              field = "layouts";
-            };
-            byProtocol = mkProtocolGroup set;
-            byGreeter = mkMemberQueries {
-              inherit set;
-              field = "greeters";
-            };
-          };
-
-          queries =
-            {
-              tiling = withMember {
-                inherit set;
-                field = "layouts";
-                value = "tiling";
-              };
-              floating = withMember {
-                inherit set;
-                field = "layouts";
-                value = "floating";
-              };
-              stacking = withMember {
-                inherit set;
-                field = "layouts";
-                value = "stacking";
-              };
-            }
-            // mkProtocolQueries set
-            // mkEqQueries {
-              inherit set;
-              field = "scope";
-            };
-        in {inherit all groups queries;};
-
-        greeters = let
-          set = byCategory.greeter;
-          all = set;
-
-          groups = {
-            byKind = mkEqQueries {
-              inherit set;
-              field = "kind";
-            };
-            byToolkit = mkEqQueries {
-              inherit set;
-              field = "toolkit";
-            };
-            byProtocol = mkProtocolGroup set;
-          };
-
-          queries =
-            {}
-            // mkIndependenceQueries set
-            // mkMaturityQueries set
-            // mkEqQueries {
-              inherit set;
-              field = "toolkit";
-            }
-            // mkEqQueries {
-              inherit set;
-              field = "kind";
-            };
-        in {inherit all groups queries;};
-
-        notifiers = let
-          set = byCategory.notifier;
-          all = set;
-
-          groups = {
-            byMaturity = mkMaturityGroup {inherit set;};
-            byProtocol = mkProtocolGroup {inherit set;};
-            byConfigLanguage = mkMemberQueries {
-              inherit set;
-              field = "config.lang";
-            };
-          };
-
-          queries = mkStandardQueries {inherit set;};
-        in {inherit all groups queries;};
-
-        panels = let
-          set = byCategory.panel;
-          all = set;
-          groups = {
-            byToolkit = mkEqQueries {
-              inherit set;
-              field = "toolkit";
-            };
-            byMaturity = mkMaturityGroup {inherit set;};
-            byProtocol = mkProtocolGroup {inherit set;};
-            byConfigLanguage = mkMemberQueries {
-              inherit set;
-              field = "config.lang";
-            };
-            byEngineLanguage = mkMemberQueries {
-              inherit set;
-              field = "engine";
-            };
-          };
-          queries = mkStandardQueries {
-            inherit set;
-            field = "toolkit";
-          };
-        in {inherit all groups queries;};
-
-        protocols = let
-          set = byCategory.protocol;
-          all = set;
-          groups = {
-            byCapability = mkCapabilityGroup set;
-            bySurface = mkEqQueries {
-              inherit set;
-              field = "surface";
-            };
-            byMaturity = mkMaturityGroup {inherit set;};
-          };
-          queries =
-            {}
-            // mkCapabilityQueries set
-            // mkMaturityQueries set
-            // mkEqQueries {
-              inherit set;
-              field = "surface";
-            };
-        in {inherit all groups queries;};
+        all = byCategory.interface;
       in {
-        inherit
-          all
-          compositors
-          environments
-          greeters
-          notifiers
-          panels
-          protocols
-          ;
+        inherit all;
+
+        compositors = mkSection {
+          set = byCategory.compositor;
+          grouped = {
+            eq = ["role"];
+            fields = ["protocol" "maturity"];
+          };
+        };
+
+        environments = mkSection {
+          set = byCategory.environment;
+          grouped = {
+            eq = ["compositor" "scope"];
+            member = ["panel" "layouts" "greeters"];
+            fields = ["protocol" "maturity"];
+          };
+          extraQueries = groups:
+            {inherit (groups.byLayouts) tiling floating stacking;}
+            // groups.byScope;
+        };
+
+        greeters = mkSection {
+          set = byCategory.greeter;
+          grouped = {
+            eq = ["kind" "toolkit"];
+            fields = ["protocol"];
+          };
+          extraQueries = groups: groups.byToolkit // groups.byKind;
+        };
+
+        notifiers = mkSection {
+          set = byCategory.notifier;
+          grouped = {
+            member = ["config.lang"];
+            fields = ["maturity" "protocol"];
+          };
+        };
+
+        panels = mkSection {
+          set = byCategory.panel;
+          grouped = {
+            eq = ["toolkit"];
+            member = ["config.lang" "engine"];
+            fields = ["maturity" "protocol"];
+          };
+          queryField = "toolkit";
+        };
+
+        protocols = mkSection {
+          set = byCategory.protocol;
+          grouped = {
+            eq = ["surface"];
+            fields = ["capability" "maturity"];
+          };
+          extraQueries = groups:
+            mkCapabilityQueries {set = byCategory.protocol;}
+            // groups.bySurface;
+        };
       };
     in {inherit needsTerminal shell interface;};
   };
