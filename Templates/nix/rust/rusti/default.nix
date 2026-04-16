@@ -1,40 +1,64 @@
 {
-  lib ? {},
-  inputs ? {},
-}: let
-  paths = {
-    root = ./.;
+  description ? "Rust development environment with AI Tools",
+  paths ? {
     libraries = ./libraries;
-    devShells = ./environment;
-  };
+    environment = ./environment;
+    modules = ./modules;
+    config = ./config;
+    downloads = ./downloads;
+  },
+  lib ? null,
+  inputs ? null,
+  system ?
+    if builtins ? currentSystem
+    then builtins.currentSystem
+    else "x86_64-linux",
+  config ? {allowUnfree = true;},
+}: let
+  inherit (builtins) hasAttr head isAttrs pathExists tail;
+  findFirst = names: set:
+    if names == []
+    then null
+    else let
+      name = head names;
+    in
+      if hasAttr name set
+      then name
+      else findFirst (tail names) set;
 
-  shell = {
-    inherit paths;
-    lib = import paths.libraries {
-      lib =
-        if inputs != {}
-        then inputs.NixPackages.lib
-        else if lib != {}
-        then lib
-        else (import <nixpkgs> {}).lib;
-    };
-    # packages =
-    pkgs = shell.lib.packages.mkPkgs {inherit inputs;};
-  };
+  nixpkgs = let
+    name =
+      if isAttrs inputs
+      then
+        findFirst [
+          "NixPkgsUnstable"
+          "NixPackagesUnstable"
+          "nixpkgs-unstable"
+          "NixPackages"
+          "NixPkgs"
+          "nixpkgs-stable"
+          "nixpkgs"
+        ]
+        inputs
+      else null;
+    cfg = {inherit system config;};
+  in
+    if name != null
+    then import inputs.${name} cfg
+    else import <nixpkgs> cfg;
 
-  flake =
-    shell
-    // shell.lib.optionalAttrs (inputs != {}) {
-      inherit inputs;
-      inherit
-        (import paths.devShells {
-          inherit inputs;
-          inherit (shell) lib;
-        })
-        devShells
-        ;
-    };
-in
-  if flake != {}
-  then flake
-  else shell
+  libraries = let
+    lib' =
+      if isAttrs lib
+      then lib
+      else nixpkgs.lib;
+  in
+    if paths ? libraries && pathExists paths.libraries
+    then import paths.libraries {lib = lib';}
+    else lib';
+in {
+  inherit description system;
+  lib = libraries;
+  paths = paths // {root = ./.;};
+  pkgs = nixpkgs;
+}
