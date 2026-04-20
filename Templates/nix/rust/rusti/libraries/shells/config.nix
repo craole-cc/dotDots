@@ -1,9 +1,4 @@
-/**
-libraries/shells/config.nix
-
-Shell spec constructors for lib.shells.
-*/
-final: prev: {
+{lib}: let
   /**
   Build the Rust-focused shell specification.
 
@@ -29,7 +24,6 @@ final: prev: {
   A shell spec containing Rust packages, environment variables, and shell initialization.
   */
   mkRustSpec = {
-    lib,
     pkgs,
     mkTools,
     mkEnvironment,
@@ -154,10 +148,10 @@ final: prev: {
 
     base =
       mergeShellSpecs
-      (final.shells.mkRustSpec {
+      (mkRustSpec {
         inherit lib pkgs mkTools mkEnvironment mkTemplates mkWelcome channel;
       })
-      (final.shells.mkAiSpec {
+      (mkAiSpec {
         inherit lib pkgs;
       });
   in
@@ -172,4 +166,4 @@ final: prev: {
         shellHook = "";
       };
     };
-}
+in {inherit mkRustSpec mkAISpec mkCombinedSpec;}
