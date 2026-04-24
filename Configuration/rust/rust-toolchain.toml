@@ -2,24 +2,26 @@
 # https://rust-lang.github.io/rustup/concepts/index.html
 
 [toolchain]
-channel = "nightly"
+channel = "nightly" #? Required for Leptos macros and latest features
 
+# profile = "minimal"  #? Using explicit components instead for control
 components = [
-  "cargo",
-  "clippy",
-  "rust-analyzer",
-  # "rust-mingw",
-  "rust-src",
-  "rust-std",
-  "rustc",
-  "rustfmt",
+  "cargo",         #? Package manager and build tool
+  "clippy",        #? Linter
+  "rust-analyzer", #? Language server
+  "rust-docs",     #? Offline documentation
+  "rust-src",      #? Source code
+  "rust-std",      #? Standard library
+  "rustc",         #? Compiler
+  "rustfmt",       #? Formatter
 ]
 
-profile = "minimal"
-
 targets = [
+  #? WebAssembly
+  "wasm32-unknown-unknown",
+
   #? Windows x86_64 (Intel/AMD) - Most common Windows desktops/laptops
-  "x86_64-pc-windows-msvc",
+  # "x86_64-pc-windows-msvc",
 
   #? Windows ARM64 - Newer ARM-based Windows devices (Surface Pro X, etc)
   # "aarch64-pc-windows-msvc",
@@ -40,7 +42,4 @@ targets = [
   #? Linux ARM64 (Pi 3/4, 64-bit OS) - Raspberry Pi 3/4 running 64-bit desktop Linux
   # "aarch64-unknown-linux-gnu",
   # "aarch64-unknown-linux-musl",
-
-  #? WebAssembly
-  # "wasm32-unknown-unknown",
 ]
