@@ -26,10 +26,6 @@
       source = ./markdownlint-cli2.yaml;
       target = [".markdownlint-cli2.yaml" "markdownlint-cli2.yaml"];
     };
-    mise = {
-      source = ./mise.toml;
-      target = [".mise.toml" "mise.toml"];
-    };
     rust-analyzer = {
       source = ./rust-analyzer.toml;
       target = "rust-analyzer.toml";

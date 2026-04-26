@@ -1,6 +1,7 @@
 {lib}: let
   inherit (lib.attrsets) attrNames mapAttrsToList;
   inherit (lib.strings) concatLines escapeShellArg;
+  inherit (lib.trivial) readFile;
 
   mkEnvLines = env:
     concatLines (mapAttrsToList (name: value: "${name}=${escapeShellArg value}") env);
@@ -13,7 +14,7 @@
   }:
     pkgs.writeShellScriptBin name ''
       ${mkEnvLines env}
-      ${builtins.readFile file}
+      ${readFile file}
     '';
 
   mkAliasPackage = {
@@ -40,34 +41,34 @@
           shift
           ${commands.${name}.run}
           ;;
-      '') names
+      '')
+      names
     );
   in
     pkgs.writeShellScriptBin "mission-control" ''
-      mission_list() {
-        cat <<'EOF'
-Mission Control: ${shellName}
+            mission_list() {
+              cat <<'EOF'
+      Mission Control: ${shellName}
 
-Available commands:
-${commandList}
-EOF
-      }
+      Available commands:
+      ${commandList}
+      EOF
+            }
 
-      mission_run() {
-        cmd="''${1:-}"
+            mission_run() {
+              cmd="''${1:-}"
 
-        case "$cmd" in
-          ${commandCases}
-          *)
-            printf 'Unknown command: %s\n' "$cmd" >&2
-            mission_list >&2
-            exit 1
-            ;;
-        esac
-      }
+              case "$cmd" in
+                ${commandCases}
+                *)
+                  printf 'Unknown command: %s\n' "$cmd" >&2
+                  mission_list >&2
+                  exit 1
+                  ;;
+              esac
+            }
 
-      ${builtins.readFile ./mission-control.sh}
+            ${readFile ./mission-control.sh}
     '';
-in {
-  inherit mkAliasPackage mkMissionControl mkScriptPackage;
-}
+
+in {scripts = {inherit mkAliasPackage mkMissionControl mkScriptPackage;};}
