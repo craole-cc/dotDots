@@ -1,6 +1,6 @@
 {lib}: let
   inherit (lib.attrsets) attrValues listToAttrs;
-  inherit (lib.packages) getSystem mkTreefmt;
+  inherit (lib.packages) getSystem mkFmt mkChecks;
   inherit
     (lib.shells)
     ai
@@ -46,44 +46,46 @@
     pkgs,
     self,
   }: let
-    mkFmt = shellArgs:
-      mkTreefmt {
-        inherit inputs self;
-        includeRust = shellArgs.includeRust or false;
-        includeWeb = shellArgs.includeWeb or false;
-        includeDatabase = shellArgs.includeDatabase or false;
-      };
-
     mkVariant = {
       shellArgs ? {},
       deployArgs ? {},
     }: let
-      fmt = mkFmt shellArgs;
+      fmt = mkFmt {inherit inputs self;} shellArgs;
     in
       mkSuite {inherit pkgs fmt;} {inherit shellArgs deployArgs;};
 
-    baseArgs = {
-      minimal = {};
-      default = {includeExtras = true;};
-      stable = {
-        channel = "stable";
-        includeExtras = true;
+    base = let
+      shell = {
+        minimal = {};
+        default = {includeExtras = true;};
+        stable = {
+          channel = "stable";
+          includeExtras = true;
+        };
+        full = {
+          includeExtras = true;
+          includeWorkflow = true;
+          includeWeb = true;
+          includeDatabase = true;
+          includeRust = true;
+        };
       };
-      full = {
-        includeExtras = true;
-        includeWorkflow = true;
-        includeWeb = true;
-        includeDatabase = true;
-        includeRust = true;
+    in
+      mapAttrs (_: args: mkEnvVariant args) {
+        minimal = {};
+        default = {includeExtras = true;};
+        stable = {
+          channel = "stable";
+          includeExtras = true;
+        };
+        full = {
+          includeExtras = true;
+          includeWorkflow = true;
+          includeWeb = true;
+          includeDatabase = true;
+          includeRust = true;
+        };
       };
-    };
-
-    baseDeployArgs = {
-      minimal = {};
-      default = {};
-      stable = {};
-      full = {includeWeb = true;};
-    };
 
     baseVariants = {
       minimal = mkVariant {shellArgs = baseArgs.minimal;};
@@ -127,13 +129,11 @@
       default = variants.minimal;
       shells = namespaced // variants;
     };
-    checks = listToAttrs (
-      map (name: {
-        inherit name;
-        value = (mkFmt baseArgs.${name}).checks;
-      })
-      baseNames
-    );
+    checks = mkChecks {
+      bases = baseArgs;
+      mkFmt = mkFmt {inherit inputs self;};
+    };
+    fmt = mkFmt baseArgs.default;
   };
 in {
   inherit mkSpec mkSuite mkSuites;
