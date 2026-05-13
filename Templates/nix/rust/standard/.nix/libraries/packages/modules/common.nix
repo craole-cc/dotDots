@@ -3,7 +3,7 @@
   paths,
   ...
 }: let
-  inherit (lib.attrsets) attrValues  optionalAttrs recursiveUpdate;
+  inherit (lib.attrsets) attrValues optionalAttrs recursiveUpdate;
   inherit (lib.packages) mkBins mkBin mkPkg mkPackages;
   inherit (lib.strings) mkStyledOutput;
 in {
@@ -21,8 +21,8 @@ in {
   in
     {configuration = cfg;}
     // optionalAttrs cfg.enable (let
+      inherit (pkgs.stdenv) isLinux isDarwin;
       packages = let
-        inherit (pkgs.stdenv) isLinux isDarwin;
         common = with pkgs;
           {
             inherit

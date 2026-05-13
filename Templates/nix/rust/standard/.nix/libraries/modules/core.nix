@@ -117,12 +117,12 @@
   }: let
     collected = collectModules {
       priority = [
-        "formatting"
-        "rust"
-        "ai"
-        "web"
-        "database"
-        "extra"
+        # "formatting"
+        # "rust"
+        # "ai"
+        # "web"
+        # "database"
+        # "extra"
         "common"
       ];
       modules = {
@@ -137,7 +137,7 @@
     };
   in {
     configuration = variant;
-    modules = collected.all;
+    # modules = collected.all;
 
     packages = collectPackages {
       selector = module:
