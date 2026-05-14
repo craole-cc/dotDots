@@ -29,53 +29,62 @@
     ;
   inherit (lib.shells) testVariant toVariantJSON;
 
-  # collectPackages = {
-  #   selector,
-  #   modules,
-  # }: let
-  #   normalizeName = package:
-  #     package.pname or (package.name or (
-  #       throw "Expected derivation-like value with pname or name"
-  #     ));
-  # in
-  #   listToAttrs (
-  #     map
-  #     (package: {
-  #       name = normalizeName package;
-  #       value = package;
-  #     })
-  #     (unique (concatMap selector modules))
-  #   );
+  #╔═══════════════════════════════════════════════════════════╗
+  #║ Getters                                                   ║
+  #╚═══════════════════════════════════════════════════════════╝
+  safeGet = {
+    module,
+    keys,
+    default,
+    pred ? (_: true),
+  }: let
+    tryKey = acc: key:
+      if acc != null
+      then acc
+      else if module ? ${key} && pred module.${key}
+      then module.${key}
+      else null;
+    found = foldl' tryKey null keys;
+  in
+    if found != null
+    then found
+    else default;
 
+  #╔═══════════════════════════════════════════════════════════╗
+  #║ Collectors                                                ║
+  #╚═══════════════════════════════════════════════════════════╝
+  #? Returns an attrset of named derivations (deduped by pname/name).
   collectPackages = {
     selector,
     modules,
   }: let
-    normalizePackageName = package:
-      package.pname or (package.name or (
-        throw "Expected derivation-like value with pname or name"
+    normalizeName = pkg:
+      pkg.pname or (pkg.name or (
+        throw "collectPackages: derivation missing pname and name"
       ));
 
-    flattenToList = value:
-      if isAttrs value
-      then attrValues value
-      else toList value;
+    #? selector may return an attrset OR a list — normalise to list.
+    flatten = v:
+      if isAttrs v
+      then attrValues v
+      else toList v;
   in
     listToAttrs (
       map
-      (package: {
-        name = normalizePackageName package;
-        value = package;
+      (pkg: {
+        name = normalizeName pkg;
+        value = pkg;
       })
-      (unique (concatMap (x: flattenToList (selector x)) modules))
+      (unique (concatMap (m: flatten (selector m)) modules))
     );
 
+  # Returns an attrset, last writer wins (ordered = highest-priority module last).
   collectAttrs = {
     selector,
     modules,
   }:
     foldl'
-    (merged: module: merged // (selector module))
+    (merged: m: merged // (selector m))
     {}
     modules;
 
@@ -84,10 +93,12 @@
     modules,
   }:
     concatMap
-    (module:
-      optionals
-      ((selector module) != null)
-      (toList (selector module)))
+    (
+      msg:
+        optionals
+        ((selector msg) != null)
+        (toList (selector msg))
+    )
     modules;
 
   collectModules = {
@@ -105,10 +116,72 @@
           )
       )
       priority;
-
+    #? highest-priority module is last → wins in foldl'
     ordered = reverseList prioritized;
     all = modules;
   in {inherit all priority prioritized ordered;};
+
+  #╔═══════════════════════════════════════════════════════════╗
+  #║ Selectors                                                 ║
+  #╚═══════════════════════════════════════════════════════════╝
+  packageSelector = module: let
+    raw = safeGet {
+      inherit module;
+      keys = ["packages" "pkgs"];
+      default = [];
+      pred = _: true;
+    };
+
+    unwrap = v:
+      if isAttrs v && v ? all && isAttrs v.all
+      then v.all
+      else v;
+    normalised = unwrap raw;
+  in
+    if isAttrs normalised
+    then attrValues normalised
+    else toList normalised;
+
+  binarySelector = module: let
+    raw = safeGet {
+      inherit module;
+      keys = ["binaries" "bin" "commands"];
+      default = {};
+      pred = isAttrs;
+    };
+    isWrapped = raw ? all && isAttrs raw.all;
+  in
+    if isWrapped
+    then raw.all
+    else raw;
+
+  variableSelector = module:
+    safeGet {
+      inherit module;
+      keys = ["variables" "env" "environment"];
+      default = {};
+      pred = isAttrs;
+    };
+
+  configurationSelector = module: let
+    raw = safeGet {
+      inherit module;
+      keys = ["configuration" "cfg" "variant"];
+      default = {};
+      pred = isAttrs;
+    };
+  in
+    if raw ? final && isAttrs raw.final
+    then raw.final
+    else raw;
+
+  messageSelector = module:
+    safeGet {
+      inherit module;
+      keys = ["messages" "shellHook" "shellHookParts"];
+      default = null;
+      pred = _: true;
+    };
 
   mkModules = {
     inputs,
@@ -135,26 +208,19 @@
         # web = mkWeb {inherit pkgs variant;};
       };
     };
-  in {
-    configuration = variant;
     modules = collected.all;
-    inherit (collected.all.formatting) formatter;
 
+    #╔═══════════════════════════════════════════════════════════╗
+    #║ Derived Collections                                       ║
+    #╚═══════════════════════════════════════════════════════════╝
     packages = collectPackages {
-      selector = module:
-        module.packages.all or
-          (
-          module.pkgs or
-            (
-            module.packages or []
-          )
-        );
+      selector = packageSelector;
       modules = collected.prioritized;
     };
+    eval = attrValues packages;
 
     binaries = collectAttrs {
-      selector = module:
-        module.binaries.all or (module.bin or (module.commands or (module.binaries or {})));
+      selector = binarySelector;
       modules = collected.ordered;
     };
 
@@ -164,24 +230,33 @@
         PROJECT_NAME = project.name;
       }
       // collectAttrs {
-        selector = module:
-          module.variables or (module.env or (module.environment or {}));
+        selector = variableSelector;
         modules = collected.ordered;
       }
       // foldl'
-      (
-        merged: module:
-          merged // (toVariantJSON (module.cfg or (module.variant or {})))
-      )
+      (merged: m: merged // (toVariantJSON (configurationSelector m)))
       {}
       collected.ordered;
 
     messages = collectMessages {
-      selector = module:
-        module.messages or (module.shellHook or (module.shellHookParts or []));
+      selector = messageSelector;
       modules = collected.prioritized;
     };
-    inherit lib pkgs project;
+  in {
+    inherit
+      lib
+      pkgs
+      project
+      modules
+      packages
+      eval
+      binaries
+      variables
+      messages
+      ;
+    inherit (modules.formatting) formatter;
+    configuration = variant;
+
     legacyPackages = mkPkgsPerSystem {inherit inputs;};
   };
 in {
@@ -190,6 +265,6 @@ in {
     collectPackages
     collectAttrs
     collectMessages
-    mkModules
+    mkModules messageSelector
     ;
 }
