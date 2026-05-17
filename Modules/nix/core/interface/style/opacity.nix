@@ -17,69 +17,52 @@
   inherit (lib.types) attrsOf anything float;
   inherit (lix.modules.core.style) resolveOpacity;
 
-  user =
-    recursiveUpdate {
-      interface.style.opacity = {
-        terminal = 0.9;
-        popups = 0.95;
-        light = {};
-        dark = {};
-      };
-    }
-    (host.users.data.primary or {});
-
+  user = host.users.data.primary.interface.style.opacity or {};
   seed = let
-    o = user.interface.style.opacity;
-  in
-    resolveOpacity {
-      inherit (o) terminal popups light dark;
-    }
-    // {
-      inherit (o) terminal popups light dark;
+    default = {
+      terminal = 0.9;
+      popups = 0.95;
     };
+  in {
+    # inherit (default) terminal popups;
+    light = default;
+    dark = default;
+  };
+
+  types.opacity = submodule {
+    options = {
+      terminal = mkOption {
+        description = "Terminal background opacity (0.0-1.0)";
+        type = float;
+      };
+      popups = mkOption {
+        description = "Popup/overlay background opacity (0.0-1.0)";
+        type = float;
+      };
+    };
+  };
 in {
   options.${top}.${dom}.${mod}.${sub} = {
-    enable = mkEnableOption mod // {default = true;};
-
-    terminal = mkOption {
-      description = "Base terminal background opacity (0.0–1.0)";
-      default = seed.terminal;
-      defaultText = literalExpression ''host.users.data.primary.interface.style.opacity.terminal or 0.9'';
-      type = float;
-    };
-
-    popups = mkOption {
-      description = "Base popup/overlay background opacity (0.0–1.0)";
-      default = seed.popups;
-      defaultText = literalExpression ''host.users.data.primary.interface.style.opacity.popups or 0.95'';
-      type = float;
-    };
+    enable = mkEnableOption sub // {default = true;};
 
     light = mkOption {
-      description = "Overrides for the light-polarity opacity set (terminal, popups)";
-      default = seed.light;
-      defaultText = literalExpression ''host.users.data.primary.interface.style.opacity.light or {}'';
-      type = attrsOf anything;
+      description = "Opacity values for the light polarity";
+      default = user.light or seed.light;
+      defaultText = literalExpression ''
+        host.users.data.primary.interface.style.opacity.light or
+          { terminal = 0.9; popups = 0.95; }
+      '';
+      type = types.opacity;
     };
 
     dark = mkOption {
-      description = "Overrides for the dark-polarity opacity set (terminal, popups)";
-      default = seed.dark;
-      defaultText = literalExpression ''host.users.data.primary.interface.style.opacity.dark or {}'';
-      type = attrsOf anything;
-    };
-
-    resolved = mkOption {
-      description = "Resolved opacity attrset ({ light, dark } each with terminal, popups), derived from active options";
-      default = resolveOpacity {
-        terminal = cfg.terminal;
-        popups = cfg.popups;
-        light = cfg.light;
-        dark = cfg.dark;
-      };
-      defaultText = literalExpression "resolveOpacity { inherit terminal popups light dark; }";
-      type = attrsOf anything;
-      readOnly = true;
+      description = "Opacity values for the dark polarity";
+      default = user.dark or seed.dark;
+      defaultText = literalExpression ''
+        host.users.data.primary.interface.style.opacity.dark or
+          { terminal = 0.9; popups = 0.95; }
+      '';
+      type = types.opacity;
     };
   };
 }
