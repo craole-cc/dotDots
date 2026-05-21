@@ -12,10 +12,10 @@
     '';
     functions = {
       inherit
-        normalizeList
-        flatten
-        importRegistry
-        isRegistry
+        # normalizeList
+        # flatten
+        # importRegistry
+        # isRegistry
         lookupByCategory
         mkRegistry
         mkPolarity
@@ -23,12 +23,10 @@
         ;
     };
     exports = {
-      local = functions // {inherit raw data;};
+      local = functions // {inherit data;};
       alias = {};
     };
-  in {
-    inherit doc exports functions;
-  };
+  in {inherit doc exports functions;};
 
   inherit (_.attrsets.access) attrNames attrValues getAttr;
   inherit (_.attrsets.predicates) hasAttr;
@@ -43,66 +41,201 @@
   inherit (_.lists.predicates) isList isIn;
   inherit (_.lists.selection) filter;
   inherit (_.lists.transformation) unique;
-  inherit (_.strings.construction) concat optionalString;
+  inherit (_.strings.construction) concat optionalString toDomainName;
   inherit (_.strings.transformation) toTitleCase wrap;
   inherit (_.types.access) typeOf;
   inherit (_.types.predicates) isAttrs isFunction isString;
 
-  normalizeList = values:
-    optionals
-    (isList values)
-    (filter (value: isNotEmpty value) values);
+  data = mkData {};
 
-  flatten = registry:
-    foldl' (acc: ns: acc // registry.${ns}) {} (attrNames registry);
-
-  groupByFieldFlat = {
-    entries,
-    field,
+  mkData = {
+    owner ? "mkData",
+    path ? ./.,
+    domain ? null,
+    seed ? {},
+    entries ? null,
+    groups ? null,
+    queries ? null,
+    from ? null,
+    groupBy ? [],
+    queryBy ? [],
   }: let
-    entries' = flatten entries;
-    keys = unique (filter isString (
-      map (entry: entry.${field} or null) (attrValues entries')
-    ));
-  in
-    genAttrs keys (
-      key:
-        filterAttrs
-        (_: entry: (entry.${field} or null) == key)
-        entries'
-    );
+    source = mkSource {
+      inherit domain owner path entries groups queries from;
+    };
 
-  groupByField = field: registry: let
-    entries =
-      concatMap
-      (domain: attrValues registry.${domain})
-      (attrNames registry);
+    registry = mkRegistry {
+      inherit seed owner;
+      inherit (source) name value;
+    };
 
-    keys =
-      unique
-      (filter isString (map (entry: entry.${field} or null) entries));
-  in
-    genAttrs keys (
-      key:
-        filterAttrs
-        (_: domain: isNotEmpty domain)
-        (
-          mapAttrs
-          (
-            _: entries':
-              filterAttrs
-              (_: entry: (entry.${field} or null) == key)
-              entries'
-          )
-          registry
-        )
-    );
+    analysis = mkAnalysis {
+      inherit owner registry groupBy queryBy;
+    };
+  in {
+    inherit analysis registry seed;
+    inherit (source) path raw;
+    # inherit (registry) name entries lookup normalize;
+    # inherit (analysis) groups queries;
+  };
 
-  mkSection = {
-    set,
-    queries ? {},
-  }:
-    {all = set;} // queries;
+  mkSource = {
+    owner ? "mkSource",
+    path ? ./.,
+    domain ? null,
+    entries ? null,
+    groups ? null,
+    queries ? null,
+    from ? null,
+  }: let
+    name =
+      if isNotEmpty domain
+      then toDomainName domain
+      else baseNameOf path;
+
+    raw = importRegistry path;
+    explicit = filter isNotEmpty [entries groups queries from];
+    value =
+      if length explicit == 0
+      then
+        if isNotEmpty name && hasAttr name raw
+        then getAttr name raw
+        else raw
+      else
+        assert withContext {
+          name = owner;
+          context = concat " " ["resolving" "explicit" "source"];
+          assertion = length explicit == 1;
+          message = concat " " [
+            "expected at most one of"
+            (wrap {
+              token = "`";
+              input = ["entries" "groups" "queries" "from"];
+              sep = ", ";
+            })
+          ];
+        };
+          if isNotEmpty entries
+          then entries
+          else if isNotEmpty from
+          then from
+          else if isNotEmpty groups
+          then groups
+          else queries;
+  in {inherit name path raw value;};
+
+  mkRegistry = {
+    owner ? "mkRegistry",
+    name,
+    value,
+    seed ? {},
+  }: let
+    entries = assert withContext {
+      name = owner;
+      context = concat " " ["constructing" "registry" "for" name];
+      assertion = isAttrs value;
+      message = concat " " [
+        "expected an attrset for resolved registry value:"
+        name
+      ];
+    }; value;
+
+    lookup = key: getAttr key entries;
+  in {
+    inherit name entries lookup seed;
+
+    normalize = args @ {
+      value,
+      polarity ? null,
+      key ? null,
+      fallback ? null,
+    }: let
+      fallback' =
+        if args ? fallback
+        then fallback
+        else if isNotEmpty key && hasAttr key seed
+        then getAttr key seed
+        else null;
+
+      selected =
+        if polarity != null
+        then
+          if isEmpty value && fallback' != null
+          then fallback'
+          else
+            mkPolarity.selection {
+              inherit value polarity;
+              domain = name;
+            }
+        else if isEmpty value && fallback' != null
+        then fallback'
+        else value;
+    in
+      if isNotEmpty key && hasAttr key entries
+      then getAttr key entries
+      else if isString selected
+      then lookup selected
+      else selected;
+  };
+
+  # normalizeList = values:
+  #   optionals
+  #   (isList values)
+  #   (filter (value: isNotEmpty value) values);
+
+  # TODO: Move to registry.flatte
+  flatten = registry:
+    foldl' (
+      acc: namespace: acc // registry.${namespace}
+    ) {} (attrNames registry);
+
+  # groupByFieldFlat = {
+  #   entries,
+  #   field,
+  # }: let
+  #   entries' = flatten entries;
+  #   keys = unique (filter isString (
+  #     map (entry: entry.${field} or null) (attrValues entries')
+  #   ));
+  # in
+  #   genAttrs keys (
+  #     key:
+  #       filterAttrs
+  #       (_: entry: (entry.${field} or null) == key)
+  #       entries'
+  #   );
+
+  # groupByField = field: registry: let
+  #   entries =
+  #     concatMap
+  #     (domain: attrValues registry.${domain})
+  #     (attrNames registry);
+
+  #   keys =
+  #     unique
+  #     (filter isString (map (entry: entry.${field} or null) entries));
+  # in
+  #   genAttrs keys (
+  #     key:
+  #       filterAttrs
+  #       (_: domain: isNotEmpty domain)
+  #       (
+  #         mapAttrs
+  #         (
+  #           _: entries':
+  #             filterAttrs
+  #             (_: entry: (entry.${field} or null) == key)
+  #             entries'
+  #         )
+  #         registry
+  #       )
+  #   );
+
+  # mkSection = {
+  #   set,
+  #   queries ? {},
+  # }:
+  #   {all = set;} // queries;
 
   isRegistry = tree:
     (tree != {})
@@ -264,7 +397,7 @@
 
     entry = assert withContext {
       inherit (fn) name context;
-      assertion = hasAttr name raw;
+      assertion = hasAttr name data.raw;
       message = concat " " [
         "unknown style entry"
         (wrap {
@@ -274,11 +407,11 @@
         "in registry"
       ];
     };
-      raw.${name};
+      data.raw.${name};
   in
     assert withContext {
       inherit (fn) name context;
-      assertion = elem category (entry.categories or []);
+      assertion = isIn category (entry.categories or []);
       message = concat " " [
         wrap
         {
@@ -500,120 +633,6 @@
       value = value';
     };
 
-  mkSource = {
-    owner ? "mkSource",
-    path ? ./.,
-    name,
-    entries ? null,
-    groups ? null,
-    queries ? null,
-    from ? null,
-  }: let
-    data = importRegistry path;
-    explicit = filter isNotEmpty [entries groups queries from];
-
-    value =
-      if length explicit == 0
-      then
-        assert withContext {
-          name = owner;
-          context = concat " " ["resolving" "named" "source"];
-          assertion =
-            isNotEmpty name
-            && hasAttr name data;
-          message = concat " " [
-            "expected"
-            (wrap {
-              token = "`";
-              input = "name";
-            })
-            "to match a key in"
-            (wrap {
-              token = "`";
-              input = "importRegistry path";
-            })
-          ];
-        };
-          getAttr name data
-      else
-        assert withContext {
-          name = owner;
-          context = concat " " ["resolving" "explicit" "source"];
-          assertion = length explicit == 1;
-          message = concat " " [
-            "expected at most one of"
-            (wrap {
-              token = "`";
-              input = ["entries" "groups" "queries" "from"];
-              sep = ", ";
-            })
-          ];
-        };
-          if isNotEmpty entries
-          then entries
-          else if isNotEmpty from
-          then from
-          else if isNotEmpty groups
-          then groups
-          else queries;
-  in {
-    inherit name value;
-  };
-
-  mkRegistry = {
-    owner ? "mkRegistry",
-    name,
-    value,
-    seed ? {},
-  }: let
-    entries = assert withContext {
-      name = owner;
-      context = concat " " ["constructing" "registry" "for" name];
-      assertion = isAttrs value;
-      message = concat " " [
-        "expected an attrset for resolved registry value:"
-        name
-      ];
-    }; value;
-
-    lookup = key: getAttr key entries;
-  in {
-    inherit name entries lookup seed;
-
-    normalize = args @ {
-      value,
-      polarity ? null,
-      key ? null,
-      fallback ? null,
-    }: let
-      fallback' =
-        if args ? fallback
-        then fallback
-        else if isNotEmpty key && hasAttr key seed
-        then getAttr key seed
-        else null;
-
-      selected =
-        if polarity != null
-        then
-          if isEmpty value && fallback' != null
-          then fallback'
-          else
-            mkPolarity.selection {
-              inherit value polarity;
-              domain = name;
-            }
-        else if isEmpty value && fallback' != null
-        then fallback'
-        else value;
-    in
-      if isNotEmpty key && hasAttr key entries
-      then getAttr key entries
-      else if isString selected
-      then lookup selected
-      else selected;
-  };
-
   mkAnalysis = {
     owner ? "mkAnalysis",
     registry,
@@ -737,46 +756,6 @@
       })
     ];
   };
-
-  mkData = {
-    owner ? "mkData",
-    path ? ./.,
-    domain ? null,
-    seed ? {},
-    entries ? null,
-    groups ? null,
-    queries ? null,
-    from ? null,
-    groupBy ? [],
-    queryBy ? [],
-  }: let
-    name =
-      if isNotEmpty domain
-      then toDomainName domain
-      else baseNameOf path;
-
-    source = mkSource {
-      inherit path name entries groups queries from;
-      owner = "mkSource";
-    };
-
-    registry = mkRegistry {
-      inherit seed;
-      inherit (source) name value;
-      owner = "mkRegistry";
-    };
-
-    analysis = mkAnalysis {
-      inherit registry groupBy queryBy;
-      owner = "mkAnalysis";
-    };
-  in {
-    inherit seed source registry analysis;
-    inherit (registry) name entries lookup normalize;
-    inherit (analysis) groups queries;
-  };
-  raw = importRegistry ./.;
-  data = mkData {};
 in
   meta.exports.local
   // {
