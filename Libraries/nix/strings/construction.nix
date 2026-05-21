@@ -24,6 +24,7 @@
   inherit (_.debug.assertions) mkTest;
   inherit (_.debug.runners) runTests;
   inherit (_.lists.access) head;
+  inherit (_.lists.aggregation) concatLists;
   inherit (_.lists.selection) filter;
   inherit (_.lists.predicates) all any isIn;
   inherit (_.types.predicates) isAttrs isBool isFunction isList isString;
@@ -53,30 +54,64 @@
 
   /**
   Concatenate a list of strings, or groups of strings, with a delimiter.
+  Pass `null` as the delimiter to flatten a list of lists without joining.
+  When given a flat list, `null` behaves like `""`.
+
+  # Inputs
+  `delimiter`
+  : A string delimiter, or `null` to flatten/join without separator.
+
+  `input`
+  : A list of strings, a list of lists of strings, or `null`.
+
+  # Return
+  - If `delimiter` is a string and `input` is flat: `string`
+  - If `delimiter` is a string and `input` is nested: `[string]`
+  - If `delimiter` is `null` and `input` is nested: `[string]`
+  - If `delimiter` is `null` and `input` is flat: `string`
+  - If `input` is null or empty: `""` (or `[]` when `delimiter` is `null`)
 
   # Type
   ```nix
-  concat :: string -> [string] | [[string]] -> string | [string]
+  concat :: string | null -> [string] | [[string]] | null -> string | [string]
   ```
+
+  # Dependencies
+  - `_.strings.construction.concatStringsSep`
+  - `_.lists.access.head`
+  - `_.types.predicates.isString`
+  - `_.types.predicates.isList`
 
   # Examples
   ```nix
   concat "," ["a" "b" "c"]          # => "a,b,c"
   concat "," [["a" "b"] ["c" "d"]]  # => ["a,b" "c,d"]
+  concat null [["a" "b"] ["c" "d"]] # => ["a" "b" "c" "d"]
+  concat null ["a" "b" "c"]         # => "abc"
+  concat "," []                     # => ""
+  concat null []                    # => []
   ```
   */
   concat = delimiter: input:
-    if !(isString delimiter)
+    if !(isString delimiter || delimiter == null)
     then
       throw (
         _debug.withLoc {
           function = "concat";
-          message = "delimiter must be a string";
+          message = "delimiter must be a string or null";
           input = delimiter;
         }
       )
     else if (input == null) || (input == [])
-    then ""
+    then
+      if delimiter == null
+      then []
+      else ""
+    else if delimiter == null
+    then
+      if isList (head input)
+      then concatLists input
+      else concatStringsSep "" input
     else if isList (head input)
     then map (group: concatStringsSep delimiter group) input
     else concatStringsSep delimiter input;
@@ -87,24 +122,24 @@
 
   Accepts three calling conventions:
 
-  **Attrset (friendly):**
+  # **Attrset (friendly):**
   ```nix
-    split {
-      delimiters = "." | ["."] | (prev: curr: ...);
-      include    = false | true | "." | ["."] | (prev: curr: ...);
-      input      = "..." | ["..." "..."];
-    }
+  split {
+    delimiters = "." | ["."] | (prev: curr: ...);
+    include    = false | true | "." | ["."] | (prev: curr: ...);
+    input      = "..." | ["..." "..."];
+  }
   ```
 
-  **Shorthand string (drop-in for old API):**
+  # **Shorthand string (drop-in for old API):**
   ```nix
-    split "." "foo.bar.baz"
-    split "." ["foo.bar" "baz.qux"]
+  split "." "foo.bar.baz"
+  split "." ["foo.bar" "baz.qux"]
   ```
 
-  **Curried (raw, drop-in for `splitStringBy`):**
+  # **Curried (raw, drop-in for `splitStringBy`):**
   ```nix
-    split predicate include input
+  split predicate include input
   ```
 
   In attrset mode, `delimiters` may be a string, list of strings, or a raw
@@ -116,7 +151,6 @@
   filtered from the result.
 
   # Inputs
-
   `delimiters` (attrset) / `delimiter` (string) / `predicate` (curried)
   : 1. What to split on. One of:
        - `string` — single delimiter character or sequence
@@ -137,14 +171,12 @@
   : 3. String or list of strings. Nested lists throw an error.
 
   # Return
-
   If `input` is a string: `[string]`.
   If `input` is a list of strings: `[[string]]`.
 
   Empty strings are always filtered from each result.
 
   # Dependencies
-
   - `_.strings.construction.splitStringBy`
   - `_.types.predicates.isString`
   - `_.types.predicates.isList`
@@ -228,7 +260,7 @@
   # => [ "foo" "bar" "baz" ]
   ```
   */
-  split = let
+  split = arg: let
     mkPredicate = type: input:
       if type == "delimiters"
       #> Build a split predicate from a string or list of strings
@@ -297,62 +329,61 @@
       then map (splitOne delimiters include) input
       else splitOne delimiters include input;
   in
-    arg:
     # Attrset form
-      if isAttrs arg
-      then let
-        inherit (arg) input;
-        delimiters = arg.delimiters or ".";
-        includes = arg.include or false;
-      in
-        if (isFunction delimiters) && (isString includes || isList includes)
-        then
-          throw (_debug.withDoc {
-            function = "split";
-            message = "when `delimiters` is a function, `include` must be a bool or function, not a string or list";
-            input = includes;
-            signature = "{ delimiters :: fn; include :: bool | fn; input :: string | [string]; } -> [string] | [[string]]";
-            example = mkExample {
-              cmd = ''split { delimiters = (prev: curr: curr == "."); include = false; input = "foo.bar"; }'';
-              res = ''[ "foo" "bar" ]'';
-            };
-          })
-        else
-          process
-          (
-            if isFunction delimiters
-            then delimiters
-            else mkPredicate "delimiters" delimiters
-          )
-          (mkPredicate "includes" includes)
-          input
-      # Curried form — raw predicate, drop-in for splitStringBy
-      else if isFunction arg
+    if isAttrs arg
+    then let
+      inherit (arg) input;
+      delimiters = arg.delimiters or ".";
+      includes = arg.include or false;
+    in
+      if (isFunction delimiters) && (isString includes || isList includes)
       then
-        include: input:
-          if !(isBool include || isFunction include)
-          then
-            throw (_debug.withLoc {
-              function = "split";
-              message = "curried form: second argument (include) must be a bool or function";
-              input = include;
-            })
-          else process arg (mkPredicate "includes" include) input
-      # Shorthand string form — split "delimiter" input (include = false)
-      else if isString arg || isList arg
-      then
-        input:
-          process
-          (mkPredicate "delimiters" arg)
-          (mkPredicate "includes" false)
-          input
-      # Bad first argument
-      else
-        throw (_debug.withLoc {
+        throw (_debug.withDoc {
           function = "split";
-          message = "first argument must be an attrset { delimiters, include, input }, a predicate function, or a delimiter string";
-          input = arg;
-        });
+          message = "when `delimiters` is a function, `include` must be a bool or function, not a string or list";
+          input = includes;
+          signature = "{ delimiters :: fn; include :: bool | fn; input :: string | [string]; } -> [string] | [[string]]";
+          example = mkExample {
+            cmd = ''split { delimiters = (prev: curr: curr == "."); include = false; input = "foo.bar"; }'';
+            res = ''[ "foo" "bar" ]'';
+          };
+        })
+      else
+        process
+        (
+          if isFunction delimiters
+          then delimiters
+          else mkPredicate "delimiters" delimiters
+        )
+        (mkPredicate "includes" includes)
+        input
+    # Curried form — raw predicate, drop-in for splitStringBy
+    else if isFunction arg
+    then
+      include: input:
+        if !(isBool include || isFunction include)
+        then
+          throw (_debug.withLoc {
+            function = "split";
+            message = "curried form: second argument (include) must be a bool or function";
+            input = include;
+          })
+        else process arg (mkPredicate "includes" include) input
+    # Shorthand string form — split "delimiter" input (include = false)
+    else if isString arg || isList arg
+    then
+      input:
+        process
+        (mkPredicate "delimiters" arg)
+        (mkPredicate "includes" false)
+        input
+    # Bad first argument
+    else
+      throw (_debug.withLoc {
+        function = "split";
+        message = "first argument must be an attrset { delimiters, include, input }, a predicate function, or a delimiter string";
+        input = arg;
+      });
 
   # Internal: build a predicate that checks if any pattern matches any input value.
   mkAnyPredicate = {
