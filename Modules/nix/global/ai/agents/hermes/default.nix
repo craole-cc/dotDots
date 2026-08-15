@@ -1,4 +1,6 @@
-args: {
+args: let
+  environment = import ./environment;
+in {
   packages =
     removeAttrs
     ((args.pkgsFor {
