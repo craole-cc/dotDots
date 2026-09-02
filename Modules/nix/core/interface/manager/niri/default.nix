@@ -1,19 +1,26 @@
 {
   config,
-  lib,
-  top,
   lix,
   ...
 }: let
-  cfg = config.${top}.resolved.interface;
-  payload = {
-    programs.niri.enable = true;
-    services.iio-niri.enable = true;
+  context = mkContext {
+    inherit config;
+    dom = "interface";
+    sub = "manager";
+    mod = "niri";
   };
-  inherit (lix.modules.core.staging) mkStaged;
-in {
-  config = lib.mkMerge (mkStaged {
-    inherit top payload;
-    condition = cfg.windowManager == "niri";
-  });
-}
+  inherit (context) cfg ctx;
+
+  inherit (lix.modules.construction) mkConfig mkContext;
+  inherit (lix.options.construction) mkEnable;
+in
+  mkConfig {
+    inherit context;
+    options = {
+      enable = mkEnable {inherit context;} // ctx.wantsNiri;
+    };
+    outputs = {
+      programs.niri.enable = cfg.enable;
+      services.iio-niri.enable = cfg.enable;
+    };
+  }
