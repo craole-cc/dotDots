@@ -7,8 +7,8 @@
 }: let
   inherit (lix.attrsets.aggregation) recursiveUpdate;
   inherit (lix.strings.transformation) toUpper;
+  inherit (cfg.hindsight) image llm ports;
 
-  h = cfg.hindsight;
   target = env.name or "hindsight";
   prefix = toUpper target;
 
@@ -17,13 +17,13 @@
   get = name: vars."${prefix}_${name}";
 
   vars =
-    set "API_URL" "http://${cfg.bindAddress}:${toString h.ports.api}"
+    set "API_URL" "http://${cfg.bindAddress}:${toString ports.api}"
     // set "BIND_ADDRESS" cfg.bindAddress
-    // set "IMAGE" h.image
-    // set "LLM_BACKEND" h.llm.backend
-    // set "LLM_BASE_URL" h.llm.baseUrl
-    // set "LLM_MODEL" h.llm.model
-    // set "REFLECT_LLM_MODEL" h.llm.reflectModel
+    // set "IMAGE" image
+    // set "LLM_BACKEND" llm.backend
+    // set "LLM_BASE_URL" llm.baseUrl
+    // set "LLM_MODEL" llm.model
+    // set "REFLECT_LLM_MODEL" llm.reflectModel
     // set "COMPOSE_PROJECT" "hindsight-${cfg.instance}"
     // set "CONTAINER_NAME" "hindsight-${cfg.instance}";
 in {

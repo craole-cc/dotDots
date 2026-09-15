@@ -23,6 +23,7 @@
     writeText
     ;
   inherit (lix.filesystem.access) readFile;
+  inherit (lix.filesystem.construction) makeLibraryPath;
   inherit (lib) target tag set;
 
   runtime = cfg.hindsight.runtime or "podman";
@@ -97,15 +98,16 @@
       export HF_HOME="''${HINDSIGHT_CACHE_DIR}/huggingface"
       export SSL_CERT_FILE="${cacert}/etc/ssl/certs/ca-bundle.crt"
 
-      export LD_LIBRARY_PATH="${pkgs.lib.makeLibraryPath [
-        pkgs.stdenv.cc.cc.lib
-        pkgs.zstd
-        pkgs.lz4
-        pkgs.openssl
-        pkgs.krb5
-        pkgs.zlib
-        pkgs.xz
-      ]}''${LD_LIBRARY_PATH:+:''${LD_LIBRARY_PATH}}"
+      export LD_LIBRARY_PATH="${(with pkgs;
+        makeLibraryPath [
+          stdenv.cc.cc.lib
+          zstd
+          lz4
+          openssl
+          krb5
+          zlib
+          xz
+        ])}''${LD_LIBRARY_PATH:+:''${LD_LIBRARY_PATH}}"
 
       exec ${uv}/bin/uvx \
         --python ${python3}/bin/python \

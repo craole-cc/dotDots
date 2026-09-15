@@ -5,8 +5,7 @@
 }: let
   inherit (pkgs) coreutils curl fetchurl makeWrapper nodejs_22 stdenvNoCC tmux writeShellApplication;
 
-  h = cfg.hindsight;
-  version = h.version or "0.9.2";
+  version = cfg.hindsight.version or "0.9.2";
 
   # Upstream publishes the Control Plane as a release tarball containing the
   # already-built Next.js standalone tree. Package that immutable artifact
