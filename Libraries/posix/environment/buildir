@@ -12,29 +12,29 @@ TARGET_DIR=""
 #{ Parse options
 while [ $# -gt 0 ]; do
   case "$1" in
-  --target)
-    shift
-    TARGET_DIR="$1"
-    ;;
-  --help | -h)
-    printf 'Usage: %s [--target DIR]\n' "$0" >&2
-    printf '   or: BUILDIR_TARGET=DIR . %s\n' "$0" >&2
-    exit 0
-    ;;
-  --) # end of options
-    shift
-    break
-    ;;
-  -*)
-    printf 'Unknown option: %s\n' "$1" >&2
-    exit 1
-    ;;
-  *)
-    #? Positional argument (if not already set by --target)
-    if [ -z "${TARGET_DIR}" ]; then
+    --target)
+      shift
       TARGET_DIR="$1"
-    fi
-    ;;
+      ;;
+    --help | -h)
+      printf 'Usage: %s [--target DIR]\n' "$0" >&2
+      printf '   or: BUILDIR_TARGET=DIR . %s\n' "$0" >&2
+      exit 0
+      ;;
+    --) # end of options
+      shift
+      break
+      ;;
+    -*)
+      printf 'Unknown option: %s\n' "$1" >&2
+      exit 1
+      ;;
+    *)
+      #? Positional argument (if not already set by --target)
+      if [ -z "${TARGET_DIR}" ]; then
+        TARGET_DIR="$1"
+      fi
+      ;;
   esac
   shift
 done
@@ -46,14 +46,14 @@ if [ -z "${TARGET_DIR}" ]; then
   else
     printf 'Usage: %s [--target DIR]\n' "$0" >&2
     printf '   or: BUILDIR_TARGET=DIR . %s\n' "$0" >&2
-    return 1 2>/dev/null || exit 1
+    return 1 2> /dev/null || exit 1
   fi
 fi
 
 #{ Remove trailing slash from TARGET_DIR if present
 case "${TARGET_DIR}" in
-*/) TARGET_DIR=${TARGET_DIR%/} ;;
-*) : ;;
+  */) TARGET_DIR=${TARGET_DIR%/} ;;
+  *) : ;;
 esac
 
 #{ Function: Convert Windows path to Unix style using POSIX tools
@@ -73,15 +73,15 @@ collect_ignore_files() {
 }
 
 #{ Use fd if available for .ignore support and performance
-if command -v fd >/dev/null 2>&1; then
-  fd . "${TARGET_DIR}" --type d --absolute-path |
-    win2unix_posix |
-    awk -v t="$(printf '%s' "${TARGET_DIR}" | win2unix_posix || true)" '
+if command -v fd > /dev/null 2>&1; then
+  fd . "${TARGET_DIR}" --type d --absolute-path \
+    | win2unix_posix \
+    | awk -v t="$(printf '%s' "${TARGET_DIR}" | win2unix_posix || true)" '
             BEGIN { paths = t }
             $0 != t { paths = paths ":" $0 }
             END { printf "%s\n", paths }
         '
-  return 0 2>/dev/null || exit 0
+  return 0 2> /dev/null || exit 0
 fi
 
 #{ ---- POSIX fallback using find and .ignore (from all parent dirs) ----
@@ -94,8 +94,8 @@ for ignore in $(collect_ignore_files "${TARGET_DIR}"); do
   # shellcheck disable=SC2013
   while IFS= read -r pattern; do
     case "${pattern}" in
-    '' | \#*) continue ;;
-    *) : ;;
+      '' | \#*) continue ;;
+      *) : ;;
     esac
     pattern_no_slash=${pattern%/}
     # Use find -exec to safely gather matches
@@ -103,8 +103,8 @@ for ignore in $(collect_ignore_files "${TARGET_DIR}"); do
             for match; do
                 printf " -path '\''%s'\'' -prune -o" "$match"
             done
-        ' sh {} + >>"${TMP_PRUNE_FILE}"
-  done <"${ignore}"
+        ' sh {} + >> "${TMP_PRUNE_FILE}"
+  done < "${ignore}"
 done
 
 PRUNE_ARGS=""
@@ -118,13 +118,13 @@ trap - EXIT HUP INT TERM
 FIND_CMD="find '${TARGET_DIR}'${PRUNE_ARGS} -type d -print"
 
 #{ Evaluate the find command, convert Windows paths, and join with colons
-eval "${FIND_CMD}" |
-  win2unix_posix |
-  awk -v t="$(printf '%s' "${TARGET_DIR}" | win2unix_posix || true)" '
+eval "${FIND_CMD}" \
+  | win2unix_posix \
+  | awk -v t="$(printf '%s' "${TARGET_DIR}" | win2unix_posix || true)" '
         BEGIN { paths = t }
         $0 != t { paths = paths ":" $0 }
         END { printf "%s\n", paths }
     '
 
 #{ If sourced, do not exit the shell
-return 0 2>/dev/null || exit 0
+return 0 2> /dev/null || exit 0
