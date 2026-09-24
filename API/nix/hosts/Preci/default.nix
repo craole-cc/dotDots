@@ -2,6 +2,11 @@ let
   arch = "x86_64";
   os = "linux";
 in {
+  imports = [
+    ./hardware-configuration
+    # ./configuration/nix
+  ];
+
   stateVersion = "26.05";
   system = "${arch}-${os}";
   class = "nixos";
@@ -20,7 +25,7 @@ in {
   paths = {
     roots = {
       src = "/home/craole-cc/Projects/dotDots";
-      run = "/etc/nixos";
+      run = "/etc/nixos/configuration.nix";
     };
   };
 
@@ -90,11 +95,59 @@ in {
       };
       desktop = "plasma";
       launchers = ["vicinae"];
+      theme = {
+        autoSwitch = true;
+        polarity = "dark";
+        dark = {
+          flavor = "frappe";
+          accent = "teal";
+        };
+        light = {
+          flavor = "latte";
+          accent = "mauve";
+        };
+      };
+      icons = {
+        dark = "candy-icons";
+        light = "buuf-nestort";
+      };
+      cursors = {
+        accent = "teal";
+        dark = "material";
+        light = "material";
+      };
+      fonts = {
+        emoji = "Noto Color Emoji";
+        monospace = "Maple Mono NF";
+        sans = "Monaspace Radon Frozen";
+        serif = "Noto Serif";
+        material = "Material Symbols Sharp";
+        clock = "Rubik";
+      };
       shells = [
         "bash"
         "nushell"
         "powershell"
         "zsh"
+      ];
+      coding = [
+        "common"
+        "nix"
+        "markup"
+        "rust"
+        "python"
+        "shellscript"
+        "zig"
+      ];
+      apps = [
+        "brave"
+        "freetube"
+        "ghostty"
+        "imv"
+        "qbittorrent-enhanced"
+        "qimgv"
+        "shortwave"
+        "vscode-fhs"
       ];
     }
   ];
