@@ -4,11 +4,45 @@
   pkgs,
   ...
 }: let
-  inherit (lib.attrsets) attrNames attrValues filterAttrs getAttr isAttrs listToAttrs mapAttrs optionalAttrs recursiveUpdate;
-  inherit (lib.lists) concatMap flatten head intersectLists isList optional optionals unique;
+  inherit
+    (lib.attrsets)
+    attrNames
+    attrValues
+    filterAttrs
+    getAttr
+    isAttrs
+    listToAttrs
+    mapAttrs
+    optionalAttrs
+    recursiveUpdate
+    ;
+  inherit
+    (lib.lists)
+    concatMap
+    filter
+    flatten
+    head
+    imap0
+    intersectLists
+    isList
+    optional
+    optionals
+    unique
+    ;
   inherit (lib.modules) mkForce mkIf;
-  inherit (lib.strings) concatMapStringsSep isString readFile stringLength substring toLower toUpper trim;
-  inherit (pkgs) fetchgit writeShellApplication;
+  inherit
+    (lib.strings)
+    concatMapStringsSep
+    concatStringsSep
+    isString
+    readFile
+    stringLength
+    substring
+    toLower
+    toUpper
+    trim
+    ;
+  inherit (pkgs) writeShellApplication;
   inherit (pkgs.stdenv.hostPlatform) isLinux isDarwin;
 
   capitalize = str: toUpper (substring 0 1 str) + substring 1 (-1) str;
@@ -33,13 +67,17 @@
       users = let
         normalize = user: let
           home = "/home/${user.name}";
-          shells = user.shells or ["bash"];
+          shells = user.applications.shells or ["bash"];
+          apps =
+            (user.applications.common or [])
+            ++ (user.applications.launchers or []);
+          coding = user.applications.coding or [];
           role = user.role or "normal";
           isNormalUser = role != "service";
         in
           user
           // {
-            inherit role shells isNormalUser;
+            inherit role shells apps coding isNormalUser;
             isSystemUser = !isNormalUser;
             paths =
               user.paths or {
@@ -70,7 +108,7 @@
                 inherit value;
                 inherit (value) name;
               })
-              (src.principals or {})
+              (src.principals or [])
             )
           );
 
@@ -88,7 +126,14 @@
           (_: user: user.isNormalUser)
           normalized;
 
-        principal = enabled.${head (attrNames enabled)};
+        principal =
+          normalized.${
+            (head (
+              filter
+              (user: user.enable or false)
+              (src.principals or [])
+            )).name
+          };
 
         core =
           mapAttrs
@@ -99,7 +144,8 @@
                 inherit (user) isNormalUser isSystemUser name;
                 extraGroups =
                   optionals
-                  (user.role == "administrator") ["networkmanager" "wheel"];
+                  (user.role == "administrator")
+                  ["networkmanager" "wheel"];
                 shell = getAttr (head user.shells) pkgs;
               }
               // optionalAttrs (user ? password) {inherit (user) password;}
@@ -122,221 +168,19 @@
         };
       in {inherit enabled disabled normal principal core autoLogin;};
 
-      localization = recursiveUpdate {
-        latitude = 18.015;
-        longitude = -77.49;
-        city = "Mandeville, Jamaica";
-        timeZone = "America/Jamaica";
-        defaultLocale = "en_US.UTF-8";
-      } (src.localization or {});
-
       paths = let
         roots = {
           src = "/home/craole-cc/Projects/dotDots";
           run = "/etc/nixos";
         };
-        dots = paths.roots.src;
+        dots = roots.src;
       in
         recursiveUpdate {inherit roots dots;} (src.paths or {});
 
       inputs = src.inputs or null;
-
-      # inherit interface sources variables packages;
     };
   inherit (args) inputs id localization name paths stateVersion users;
   inherit (args.users) principal;
-
-  sources = let
-    /**
-    Pinned sources for the non-flake build.
-
-    Each entry is fetched by commit (`rev`) and verified by `sha256`, so the
-    result is reproducible. A branch name in `rev` (main, master,
-    nixos-unstable) cannot be pinned, because the tarball changes under a fixed
-    hash.
-
-    To bump an input:
-      1. Set `rev` to the new commit hash.
-      2. Set `sha256 = lib.fakeSha256;`
-      3. Rebuild. Nix fails with `specified: ... got: sha256:<hash>`.
-      4. Paste that `<hash>` into `sha256` and rebuild again.
-
-    `nixpkgs` should match the commit of the active channel, or `<nixpkgs>`
-    (used by nixos-rebuild) and `sources.nixpkgs` will disagree.
-      Get it with:
-        cat /nix/var/nix/profiles/per-user/root/channels/nixos/.git-revision
-
-    `dots` is intentionally unpinned so the local repo can move freely.
-    */
-    normalize = {
-      owner,
-      repo,
-      rev,
-      sha256 ? null,
-      type ? "github",
-    }: {
-      inherit type owner repo rev sha256;
-      url = "https://github.com/${owner}/${repo}/archive/${rev}.tar.gz";
-    };
-
-    #? Uses sha256 when provided (reproducible), or fetches raw tarball when omitted/null (unpinned)
-    fetchSrc = src:
-      if src ? sha256 && src.sha256 != null && src.sha256 != ""
-      then fetchTarball {inherit (src) url sha256;}
-      else fetchTarball src.url;
-
-    fetchMod = {
-      name,
-      path ? null,
-      default ? null,
-      enabled ? true,
-    }:
-      if !enabled
-      then {} #? Returns an empty valid module!
-      else if inputs ? ${name}
-      then inputs.${name}.nixosModules.${name} or inputs.${name}
-      else let
-        fetched = fetchSrc revision.${name};
-      in
-        if path != null
-        then import "${fetched}/${path}"
-        else default fetched;
-
-    revision = {
-      nixpkgs = normalize {
-        owner = "NixOS";
-        repo = "nixpkgs";
-        rev = "20b1ddd1aa5ace70c9468305030aa4f9ef79671b";
-        sha256 = "sha256-B44WL6h0XoLjJ41bUPJk0X5SDinLCII//6EcBLXKiJ0=";
-      };
-
-      home-manager = normalize {
-        owner = "nix-community";
-        repo = "home-manager";
-        rev = "4900baf1e219645e4a2acba35723852b2091bc20";
-        sha256 = "sha256-BOyZoliWfm/beS4m3FxFKlu5at6npZen1PsWtvzzihk=";
-      };
-
-      dots = normalize {
-        owner = "craole-cc";
-        repo = "dotDots";
-        rev = "main";
-      };
-
-      nix-index = normalize {
-        owner = "nix-community";
-        repo = "nix-index-database";
-        rev = "9ad722673ab3b3f91f02135e53775825b240b869";
-        sha256 = "sha256-Dkg4VKPmDPqTwaiw2WH5br73tXoL1qrOO0xJnR4TlcA=";
-      };
-
-      catppuccin = normalize {
-        owner = "catppuccin";
-        repo = "nix";
-        rev = "89b3eacf59d6b5eefbc2d69c3a4eb5aaf66d63bc";
-        sha256 = "sha256-W5dvgFOuVs24X3G5tUb8C2IHU7ICXNvyGPiWWFjfbuo=";
-      };
-
-      catppuccin-konsole = {
-        owner = "catppuccin";
-        repo = "konsole";
-        rev = "3b64040e3f4ae5afb2347e7be8a38bc3cd8c73a8";
-        hash = "sha256-d5+ygDrNl2qBxZ5Cn4U7d836+ZHz77m6/yxTIANd9BU=";
-      };
-
-      buuf-nestort = {
-        url = "https://git.disroot.org/eudaimon/buuf-nestort";
-        rev = "ba218523983aec90f1e9facaefeeeeecdcf6d6a5";
-        hash = "sha256-6aEM+rL7chkP83Rol6/F5jmG3mo6vALPk2pIvkUK1rU=";
-      };
-    };
-
-    packages = {
-      nixpkgs = let
-        config' = {allowUnfree = true;};
-      in
-        if inputs ? nixpkgs
-        then
-          import inputs.nixpkgs {
-            inherit (args) system;
-            config = config';
-          }
-        else import (fetchSrc revision.nixpkgs) {config = config';};
-
-      home-manager = fetchMod {
-        name = "home-manager";
-        path = "nixos";
-      };
-
-      dots =
-        inputs.dots or (fetchSrc revision.dots);
-
-      catppuccin = fetchMod {
-        name = "catppuccin";
-        path = "modules/nixos";
-      };
-
-      nix-index = fetchMod {
-        name = "nix-index";
-        path = "nixos-module.nix";
-      };
-
-      icons = let
-        papirus = with packages.nixpkgs;
-          catppuccin-papirus-folders.override {
-            inherit (aesthetics.primary.theme.dark) flavor accent;
-          };
-      in {
-        buuf-nestort = with packages.nixpkgs;
-          stdenvNoCC.mkDerivation {
-            pname = "buuf-nestort";
-            version = "2026-07-29";
-            src = fetchgit {inherit (revision.buuf-nestort) url rev hash;};
-            dontBuild = true;
-            dontFixup = true;
-            installPhase = ''
-              mkdir -p $out/share/icons/buuf-nestort
-              cp -r . $out/share/icons/buuf-nestort
-              chmod -R u+w $out/share/icons/buuf-nestort
-              sed -i 's/^Inherits=.*/Inherits=oxygen,breeze,Adwaita,hicolor/' \
-                $out/share/icons/buuf-nestort/index.theme
-            '';
-          };
-        Papirus-Dark = papirus;
-        Papirus-Light = papirus;
-      };
-
-      catppuccin-konsole = let
-        flavors = unique (
-          concatMap
-          (user: with user.theme; [dark.flavor light.flavor])
-          (attrValues aesthetics.users)
-        );
-        pname = "catppuccin-konsole";
-      in
-        with packages.nixpkgs;
-          stdenvNoCC.mkDerivation {
-            inherit pname;
-            version = "3b64040";
-            src = fetchFromGitHub {
-              inherit (revision.${pname}) owner repo rev hash;
-            };
-            dontBuild = true;
-            dontFixup = true;
-            installPhase = ''
-              mkdir -p $out/share/konsole
-              ${
-                concatMapStringsSep "\n" (flavor: ''
-                  cp "$(find . -iname '*${flavor}*.colorscheme' | head -n1)" \
-                    $out/share/konsole/Catppuccin-${capitalize flavor}.colorscheme
-                '')
-                flavors
-              }
-            '';
-          };
-    };
-  in
-    packages // {inherit revision;};
 
   interface = let
     normalized = map toLower (args.interface.desktops or []);
@@ -401,7 +245,11 @@
       isPlasma = isRequired "plasma";
       isWayland = isNotEmpty protocols.wayland;
       isX11 = isNotEmpty protocols.x11;
-      defaultSession = principal.desktop or "plasma";
+      #? `desktops` is an ordered preference list on both the host
+      #? (interface.desktops, in default.nix) and the principal
+      #? (craole.nix). The principal's preference wins; the host list and
+      #? "plasma" are the fallback chain if the principal is empty.
+      defaultSession = head (principal.desktops ++ normalized ++ ["plasma"]);
     };
 
   aesthetics = let
@@ -419,6 +267,97 @@
             flavor = "latte";
             accent = "blue";
           };
+          #? craole.nix nests the palette definitions under theme.palettes.*
+          #? rather than directly under theme.*; mirror that shape so a
+          #? principal that only overrides theme.dark/theme.light still gets
+          #? these as the default palette source.
+          palettes = {
+            frappe = {
+              #~@ Metadata
+              name = "Catppuccin Frappé";
+              slug = "catppuccin-frappe";
+              description = "Soft dark theme with muted tones";
+              variant = "dark";
+              icon = "icons/catppuccin-frappe.png";
+
+              #~@ Core Base Colors
+              base = "#303446";
+              mantle = "#292c3c";
+              crust = "#232634";
+
+              #~@ Text & Subtext
+              text = "#c6d0f5";
+              subtext1 = "#b5bfe2";
+              subtext0 = "#a5adce";
+
+              #~@ UI Surfaces & Overlays
+              surface0 = "#414559";
+              surface1 = "#51576d";
+              surface2 = "#626880";
+              overlay0 = "#737994";
+              overlay1 = "#838ba7";
+              overlay2 = "#949cbb";
+
+              #~@ Accents
+              rosewater = "#f2d5cf";
+              flamingo = "#eebebe";
+              pink = "#f4b8e4";
+              mauve = "#ca9ee6";
+              red = "#e78284";
+              maroon = "#ea999c";
+              peach = "#ef9f76";
+              yellow = "#e5c890";
+              green = "#a6d189";
+              teal = "#81c8be";
+              sky = "#99d1db";
+              sapphire = "#85c1dc";
+              blue = "#8caaee";
+              lavender = "#babbf1";
+            };
+
+            latte = {
+              #~@ Metadata
+              name = "Catppuccin Latte";
+              slug = "catppuccin-latte";
+              description = "Cozy light theme with color-rich accents";
+              variant = "light";
+              icon = "icons/catppuccin-latte.png";
+
+              #~@ Core Base Colors
+              base = "#eff1f5";
+              mantle = "#e6e9ef";
+              crust = "#dce0e8";
+
+              #~@ Text & Subtext
+              text = "#4c4f69";
+              subtext1 = "#5c5f77";
+              subtext0 = "#6c6f85";
+
+              #~@ UI Surfaces & Overlays
+              surface0 = "#ccd0da";
+              surface1 = "#bcc0cc";
+              surface2 = "#acb0be";
+              overlay0 = "#9ca0b0";
+              overlay1 = "#8c8fa1";
+              overlay2 = "#7c7f93";
+
+              #~@ Accents
+              rosewater = "#dc8a78";
+              flamingo = "#dd7878";
+              pink = "#ea76cb";
+              mauve = "#8839ef";
+              red = "#d20f39";
+              maroon = "#e64553";
+              peach = "#fe640b";
+              yellow = "#df8e1d";
+              green = "#40a02b";
+              teal = "#179299";
+              sky = "#04a5e5";
+              sapphire = "#209fb5";
+              blue = "#1e66f5";
+              lavender = "#7287fd";
+            };
+          };
         }
         (
           recursiveUpdate
@@ -429,8 +368,11 @@
       icons =
         recursiveUpdate
         {
-          dark = "Papirus-Dark";
-          light = "Papirus-Light";
+          #? craole.nix sets these per-mode under theme.dark.icons /
+          #? theme.light.icons rather than a separate top-level `icons`
+          #? attr; fall back to that, then to Papirus if neither is set.
+          dark = theme.dark.icons or "Papirus-Dark";
+          light = theme.light.icons or "Papirus-Light";
         }
         (
           recursiveUpdate
@@ -459,6 +401,22 @@
     primary = of principal;
     users = mapAttrs (_: of) users.normal;
   };
+  #? Bare `palettes` is referenced further down (vicinae themes, foot colors)
+  #? for the principal's flavor set; keep it here rather than re-deriving
+  #? aesthetics.primary.theme.palettes at each call site.
+  palettes = aesthetics.primary.theme.palettes;
+
+  #? sources.nix was split out but never actually imported: every
+  #? `sources.*` reference below (imports, sources.dots, sources.icons,
+  #? sources.catppuccin-konsole, the nixPath entry) was an undefined
+  #? variable. Depends on aesthetics (icon/konsole packages are keyed off
+  #? the configured flavor/accent per user), so it's bound after it.
+  sources = import ./sources.nix {
+    inherit pkgs inputs aesthetics;
+    system = args.system;
+    lib = recursiveUpdate lib {strings = {inherit capitalize;};};
+  };
+
   variables = let
     stems = {
       cfg = "/Configuration";
@@ -708,12 +666,12 @@
         xwayland-satellite
         foot
       ])
-      ++ optional interface.isNiri (with pkgs; [alacritty])
+      ++ optional interface.isNiri (with pkgs; [alacritty fuzzel])
       ++ optional interface.isHyprland (with pkgs; [kitty])
       ++ optionals interface.isPlasma (with pkgs.kdePackages; [
         kate
         kconfig
-        kio
+        koi
         plasma-workspace
         sources.catppuccin-konsole
         yakuake
@@ -827,6 +785,85 @@
             '';
           })
         ]
+        #? One `git-profile NAME` per identity in principal.git, in list
+        #? order (the head is also what `programs.git` applies globally).
+        #? Only sets `--local` config, so it's scoped to the repo you're in.
+        #? craole.nix's entries carry no directory, so this is a manual
+        #? switch rather than an automatic `includeIf`; add a `path` to an
+        #? entry and wire up `programs.git.includes` if you want that later.
+        ++ optionals (isNotEmpty principal.git) (let
+          #? `push.autoSetupRemote = true;` is nested-attrset sugar for
+          #? `push = { autoSetupRemote = true; };`, not a flat dotted key,
+          #? so flatten to the dotted paths `git config` actually wants.
+          flattenSettings = prefix: attrs:
+            concatMap (
+              k: let
+                v = attrs.${k};
+                path =
+                  if prefix == ""
+                  then k
+                  else "${prefix}.${k}";
+              in
+                if isAttrs v
+                then flattenSettings path v
+                else [
+                  {
+                    inherit path;
+                    value = v;
+                  }
+                ]
+            ) (attrNames attrs);
+        in [
+          (writeShellApplication {
+            name = "git-profile";
+            runtimeInputs = with pkgs; [git];
+            text = ''
+              usage() {
+                cat <<'EOF'
+              usage: git-profile [NAME]
+
+              Set user.name/user.email (and any per-profile git config) for
+              the CURRENT repository only. With no argument, lists the
+              configured profiles in priority order (first = global default).
+              EOF
+              }
+
+              list_profiles() {
+                cat <<'EOF'
+              ${concatMapStringsSep "\n" (p: "${p.name} <${p.email}>") principal.git}
+              EOF
+              }
+
+              if [ "$#" -eq 0 ]; then
+                list_profiles
+                exit 0
+              fi
+
+              case "''${1:-}" in
+                -h | --help)
+                  usage
+                  exit 0
+                  ;;
+              ${concatMapStringsSep "\n" (p: ''
+                  "${p.name}")
+                    git config user.name "${p.name}"
+                    git config user.email "${p.email}"
+                    ${concatMapStringsSep "\n" (
+                    s: ''git config "${s.path}" "${toString s.value}"''
+                  ) (flattenSettings "" (p.settings or {}))}
+                    echo "Switched to ${p.name} <${p.email}> for $(git rev-parse --show-toplevel)"
+                    ;;
+                '')
+                principal.git}
+              *)
+                echo "unknown profile: $1" >&2
+                list_profiles >&2
+                exit 1
+                ;;
+              esac
+            '';
+          })
+        ])
     );
   in {inherit forShells forCoding forInterface forSystem;};
 in {
@@ -991,14 +1028,19 @@ in {
         enablePureSSHTransfer = true;
       };
       prompt.enable = true;
-      config = {
-        user = {inherit (principal) email name;};
-        init.defaultBranch = "main";
-        safe.directory = [paths.dots];
-        url."https://github.com/".insteadOf = ["gh:" "github:"];
-        alias.project-summary = "!which onefetch && onefetch";
-        push.autoSetupRemote = true;
-      };
+      config = let
+        #? `git` is always an ordered list of identities; the head is the
+        #? identity applied globally. No principal is expected to fall back
+        # ? to a singular name/email pair anymore.
+        primary = head (principal.git);
+      in
+        {
+          user = {inherit (primary) name email;};
+          init.defaultBranch = "main";
+          safe.directory = [paths.dots];
+          url."https://github.com/".insteadOf = ["gh:" "github:"];
+        }
+        // (primary.settings or {});
     };
 
     hyprland = {
@@ -1056,7 +1098,6 @@ in {
 
     nix-index = {
       enable = true;
-      # comma.enable = true;
     };
     nix-index-database = {
       enable = true;
@@ -1182,133 +1223,460 @@ in {
     useUserPackages = true;
     extraSpecialArgs = {host = args;};
     users =
-      mapAttrs (name: user: {
+      mapAttrs (name: user: let
+        aes = aesthetics.users.${name};
+        modes = ["dark" "light"];
+
+        #? Catppuccin colors for terminals that need an explicit palette (foot).
+        #? Add macchiato/mocha here if you ever switch to those flavors.
+        palette = {
+          frappe = {
+            rosewater = "f2d5cf";
+            base = "303446";
+            text = "c6d0f5";
+            subtext0 = "a5adce";
+            subtext1 = "b5bfe2";
+            surface1 = "51576d";
+            surface2 = "626880";
+            red = "e78284";
+            green = "a6d189";
+            yellow = "e5c890";
+            blue = "8caaee";
+            pink = "f4b8e4";
+            teal = "81c8be";
+          };
+          latte = {
+            rosewater = "dc8a78";
+            base = "eff1f5";
+            text = "4c4f69";
+            subtext0 = "6c6f85";
+            subtext1 = "5c5f77";
+            surface1 = "bcc0cc";
+            surface2 = "acb0be";
+            red = "d20f39";
+            green = "40a02b";
+            yellow = "df8e1d";
+            blue = "1e66f5";
+            pink = "ea76cb";
+            teal = "179299";
+          };
+        };
+
+        footColors = flavor: let
+          p = palette.${flavor};
+        in ''
+          foreground=${p.text}
+          background=${p.base}
+          cursor=${p.base} ${p.rosewater}
+          regular0=${p.surface1}
+          regular1=${p.red}
+          regular2=${p.green}
+          regular3=${p.yellow}
+          regular4=${p.blue}
+          regular5=${p.pink}
+          regular6=${p.teal}
+          regular7=${p.subtext1}
+          bright0=${p.surface2}
+          bright1=${p.red}
+          bright2=${p.green}
+          bright3=${p.yellow}
+          bright4=${p.blue}
+          bright5=${p.pink}
+          bright6=${p.teal}
+          bright7=${p.subtext0}
+        '';
+
+        vscodeFlavor = flavor:
+          if flavor == "frappe"
+          then "Frappé"
+          else capitalize flavor;
+
+        #? One `case` arm per mode. Every per-mode value is resolved at build
+        #? time, so the script body below is identical for dark and light.
+        modeCase = mode: let
+          flavor = aes.theme.${mode}.flavor;
+          footSignal =
+            if mode == "dark"
+            then "USR1"
+            else "USR2";
+        in ''
+          ${mode})
+            kde_scheme=${aes.kdeScheme.${mode}}
+            icon=${aes.icons.${mode}}
+            gtk_theme=${variables."THEME_GTK_${toUpper mode}"}
+            konsole_name=Catppuccin-${capitalize mode}
+            vscode_theme='Catppuccin ${vscodeFlavor flavor}'
+            foot_signal=${footSignal}
+            ;;
+        '';
+
+        #? Answer to the old TODO: yes. As a writeShellApplication the tools come
+        #? from `runtimeInputs` (no `${pkgs.x}/bin/x` plumbing), shellcheck runs at
+        #? build time, and `theme-apply dark|light` works by hand too. Darkman's
+        #? scripts become one-line wrappers, so there is one implementation
+        #? instead of two near-identical mkScript outputs.
+        themeApply = pkgs.writeShellApplication {
+          name = "theme-apply";
+          runtimeInputs = with pkgs; [
+            dbus
+            dconf
+            gnugrep
+            gnused
+            procps
+            systemd
+            kdePackages.kconfig
+            kdePackages.plasma-workspace
+          ];
+          #? Best-effort: one failing step (no Yakuake running, no Plasma) must
+          #? not stop the rest, so no errexit/nounset/pipefail.
+          bashOptions = [];
+          #? SC2046: word-splitting the Yakuake terminal id list is intentional.
+          excludeShellChecks = ["SC2046"];
+          text = ''
+            case "''${1:-}" in
+            ${concatMapStringsSep "\n" modeCase modes}
+              *)
+                echo "usage: theme-apply dark|light" >&2
+                exit 2
+                ;;
+            esac
+            mode=$1
+
+            #> Konsole / Yakuake: default profile for new tabs, setProfile for open ones
+            kwriteconfig6 --file konsolerc --group "Desktop Entry" --key DefaultProfile "$konsole_name.profile"
+            kwriteconfig6 --file yakuakerc --group "Desktop Entry" --key DefaultProfile "$konsole_name.profile"
+            for terminal in $(busctl --user call org.kde.yakuake /yakuake/sessions org.kde.yakuake terminalIdList 2>/dev/null | sed 's/^s "//; s/"$//; s/,/ /g'); do
+              busctl --user call org.kde.yakuake "/Sessions/$((terminal + 1))" org.kde.konsole.Session setProfile s "$konsole_name" >/dev/null 2>&1 || true
+            done
+
+            #> Plasma color scheme: only when a Plasma session is actually running
+            if systemctl --user is-active --quiet plasma-plasmashell.service; then
+              plasma-apply-colorscheme "$kde_scheme"
+            fi
+
+            #> Icons: --notify tells running apps (panel included) the value changed
+            kwriteconfig6 --notify --file kdeglobals --group Icons --key Theme "$icon"
+            for group in 0 1 2 3 4 5; do
+              dbus-send --session --type=signal /KIconLoader org.kde.KIconLoader.iconChanged "int32:$group"
+            done
+
+            #> GTK / libadwaita / Electron (also what ghostty follows)
+            base=/org/gnome/desktop/interface
+            dconf write "$base/color-scheme" "'prefer-$mode'"
+            dconf write "$base/gtk-theme" "'$gtk_theme'"
+            dconf write "$base/icon-theme" "'$icon'"
+
+            #> foot: USR1 forces the [colors-dark] section, USR2 [colors-light]
+            pkill -"$foot_signal" -x foot || true
+
+            #> ghostty follows color-scheme by itself via `theme = dark:...,light:...`.
+            #> Only if it does not, uncomment (needs a ghostty that reloads on
+            #> SIGUSR2; older ones exit on it, so test with nothing open first):
+            # pkill -USR2 -x ghostty || true
+
+            #> VS Code: push the theme into settings.json (Electron does not
+            #> re-read the OS scheme reliably at runtime). sed instead of jq
+            #> because settings.json is JSONC (comments, trailing commas).
+            for dir in ".config/Code/User" ".config/Code - Insiders/User" ".config/VSCodium/User"; do
+              settings="$HOME/$dir/settings.json"
+              [ -f "$settings" ] || continue
+              if grep -q '"workbench.colorTheme"' "$settings"; then
+                sed -i -E "s|(\"workbench.colorTheme\"[[:space:]]*:[[:space:]]*)\"[^\"]*\"|\1\"$vscode_theme\"|" "$settings"
+              else
+                sed -i "0,/{/s|{|{\n  \"workbench.colorTheme\": \"$vscode_theme\",|" "$settings"
+              fi
+              sed -i -E 's|("window.autoDetectColorScheme"[[:space:]]*:[[:space:]]*)true|\1false|' "$settings"
+            done
+
+            #> Panel: deliberately NOT restarting plasmashell (slow). If the panel
+            #> ever sticks on the old icons again, add:
+            #>   systemctl --user try-restart plasma-plasmashell.service
+          '';
+        };
+
+        #? Wires `user.keyboard.bindings` (craole.nix: an attrset of ordered
+        #? variant-lists per action, e.g. `terminal = [scratchpad primary
+        #? secondary]`) into real KDE global shortcuts.
+        #?
+        #? Mechanism (verified real KDE behaviour, not plasma-manager):
+        #?   1. Each binding gets a `~/.local/share/applications/<id>.desktop`
+        #?      "Exec=" entry -- this is literally what KDE's own System
+        #?      Settings > Shortcuts > "Add Command..." button creates.
+        #?   2. `kglobalshortcutsrc` gets one `[<id>.desktop]` group pointing
+        #?      the key sequence at that .desktop file.
+        #? We write (2) via `kwriteconfig6` in `home.activation` -- the same
+        #? tool already used for the theme scripts above -- rather than
+        #? `xdg.configFile`, because `kglobalshortcutsrc` is mutated live by
+        #? KDE itself; letting home-manager symlink/own the whole file would
+        #? either collide or wipe out shortcuts set outside this config.
+        #?
+        #? Every binding is dispatched through ONE writeShellApplication
+        #? (`dots-keybind`) so the mapping from binding -> real command lives
+        #? in one place and is testable by hand (`dots-keybind <id>`).
+        #?
+        #? ASSUMPTIONS TO VERIFY -- the craole.nix binding data names
+        #? *what* a shortcut is for, but not always *which app/action*:
+        #?   - launcher/terminal/browser/editor variants are guessed from
+        #?     the single matching package in `applications.common`
+        #?     (vicinae, ghostty, brave, vscode-fhs); `foot` and `hx`
+        #?     (helix's binary name) fill the "secondary" slots.
+        #?   - `explorer` and `agent` have no matching package anywhere in
+        #?     this config, so they dispatch to a notify-send placeholder
+        #?     instead of a guessed command.
+        #?   - `close`/`lock`/`window`/`workspaceNext`/`workspacePrev` are
+        #?     wired via `qdbus6 org.kde.kglobalaccel invokeShortcut
+        #?     "<Name>"`, which replays an EXISTING KWin global shortcut by
+        #?     name (see kwinActionNames below) rather than reimplementing
+        #?     it -- safe if the name is wrong (no-op), but the exact names
+        #?     should be checked against `qdbus6 org.kde.kglobalaccel
+        #?     org.kde.kglobalaccel.allActionsForComponent kwin` on the
+        #?     target machine.
+        keybindings = let
+          bindings = user.keyboard.bindings or {};
+
+          flattened =
+            concatMap
+            (action:
+              imap0
+              (index: variant: variant // {inherit action index;})
+              bindings.${action})
+            (attrNames bindings);
+
+          id = b: "dots-${b.action}-${toString b.index}";
+
+          qdbusInvoke = actionName: ''qdbus6 org.kde.kglobalaccel /component/kwin org.kde.kglobalaccel.Component.invokeShortcut "${actionName}"'';
+
+          #? Best-effort KWin default global-shortcut names; verify on target.
+          kwinActionNames = {
+            "close-0" = "Window Close";
+            "close-1" = "Log Out";
+            "close-2" = "Shut Down";
+            "lock-0" = "Lock Session";
+            "lock-1" = "Lock Session";
+            "window-0" = "Window Fullscreen";
+            "window-1" = "Window Toggle Floating";
+            "workspaceNext-0" = "Switch Window Right";
+            "workspaceNext-2" = "Switch to Next Desktop";
+            "workspacePrev-0" = "Switch Window Left";
+            "workspacePrev-2" = "Switch to Previous Desktop";
+          };
+
+          notConfigured = b: ''${pkgs.libnotify}/bin/notify-send "Keybind not configured" "${b.description}"'';
+
+          #? action-index -> real shell command. Anything not listed here
+          #? falls through to `notConfigured`.
+          commands = {
+            "launcher-0" = "vicinae toggle";
+            "launcher-1" = "vicinae toggle --extension clipboard"; # ASSUMPTION
+            "launcher-2" = "vicinae toggle --extension files"; # ASSUMPTION
+            "terminal-0" = "ghostty --class=scratchpad --title=scratchpad";
+            "terminal-1" = "ghostty";
+            "terminal-2" = "foot";
+            "browser-0" = "brave --new-window";
+            "browser-1" = "brave";
+            "browser-2" = "brave --incognito";
+            "editor-0" = "code --new-window";
+            "editor-1" = "code";
+            "editor-2" = "ghostty -e hx";
+            "volumeUp-0" = "wpctl set-volume -l 1.5 @DEFAULT_AUDIO_SINK@ 5%+";
+            "volumeUp-1" = "wpctl set-volume -l 1.5 @DEFAULT_AUDIO_SINK@ 1%+";
+            "volumeUp-2" = "wpctl set-volume -l 1.5 @DEFAULT_AUDIO_SINK@ 15%+";
+            "volumeDown-0" = "wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-";
+            "volumeDown-1" = "wpctl set-volume @DEFAULT_AUDIO_SINK@ 1%-";
+            "volumeDown-2" = "wpctl set-volume @DEFAULT_AUDIO_SINK@ 15%-";
+            "volumeMute-0" = "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle";
+            "brightnessUp-0" = "brightnessctl set 5%+";
+            "brightnessUp-1" = "brightnessctl set 1%+";
+            "brightnessUp-2" = "brightnessctl set 15%+";
+            "brightnessDown-0" = "brightnessctl set 5%-";
+            "brightnessDown-1" = "brightnessctl set 1%-";
+            "brightnessDown-2" = "brightnessctl set 15%-";
+          };
+
+          commandFor = b: let
+            key = "${b.action}-${toString b.index}";
+          in
+            if commands ? ${key}
+            then commands.${key}
+            else if kwinActionNames ? ${key}
+            then qdbusInvoke kwinActionNames.${key}
+            else notConfigured b;
+
+          keySequence = b:
+            concatStringsSep "+" (
+              (map (m:
+                if m == "SUPER"
+                then "Meta"
+                else m) (b.modifier or []))
+              ++ [b.key]
+            );
+
+          dispatcher = pkgs.writeShellApplication {
+            name = "dots-keybind";
+            runtimeInputs = with pkgs; [
+              brave
+              brightnessctl
+              foot
+              ghostty
+              helix
+              kdePackages.qttools
+              libnotify
+              vicinae
+              vscode-fhs
+              wireplumber
+            ];
+            text = ''
+              case "''${1:-}" in
+              ${concatMapStringsSep "\n" (b: ''
+                  "${id b}")
+                    ${commandFor b}
+                    ;;
+                '')
+                flattened}
+                *)
+                  echo "usage: dots-keybind <id>" >&2
+                  exit 2
+                  ;;
+              esac
+            '';
+          };
+        in {
+          desktopEntries = listToAttrs (map (b: {
+              name = "applications/${id b}.desktop";
+              value.text = ''
+                [Desktop Entry]
+                Type=Application
+                Name=${b.description}
+                Exec=${dispatcher}/bin/dots-keybind ${id b}
+                NoDisplay=true
+              '';
+            })
+            flattened);
+
+          activation =
+            concatMapStringsSep "\n" (b: ''
+              ${pkgs.kdePackages.kconfig}/bin/kwriteconfig6 --file kglobalshortcutsrc --group "${id b}.desktop" --key "_k_friendly_name" "${b.description}"
+              ${pkgs.kdePackages.kconfig}/bin/kwriteconfig6 --file kglobalshortcutsrc --group "${id b}.desktop" --key "_launch" "${keySequence b},none,${b.description}"
+            '')
+            flattened;
+        };
+      in {
         home = {
           inherit stateVersion;
           username = user.name;
           homeDirectory = user.paths.home;
           #~@ Shell/dev tooling lives in the user's own profile, opted into
-          #~@ via `shells`/`codes` in default.nix, rather than system-wide.
+          #~@ via `shells`/`coding` in default.nix, rather than system-wide.
           packages = flatten (with packages; (
             forInterface
-            ++ (map (app: pkgs.${app}) (user.apps or []))
+            ++ (map (app: pkgs.${app}) user.apps)
             ++ (map (env: forShells.${env} or []) user.shells)
-            ++ (map (dev: forCoding.${dev} or []) (user.coding or []))
+            ++ (map (dev: forCoding.${dev} or []) user.coding)
+            ++ [themeApply]
           ));
+
+          #? Guarded rather than unconditional: `mapAttrs ... users.normal`
+          #? runs for every normal user regardless of desktop, so this stays
+          #? a no-op on a host where Plasma (and kglobalshortcutsrc) isn't
+          #? actually in use.
+          activation.dotsKeybindings = lib.hm.dag.entryAfter ["writeBoundary"] (
+            if interface.isPlasma
+            then keybindings.activation
+            else ""
+          );
         };
-        services = {
-          darkman = let
-            # TODO: Should we make this a writeShellApplication
-            inherit (aesthetics.users.${name}) icons kdeScheme;
-            inherit (pkgs) dbus glib gnused procps systemd;
-            inherit (pkgs.kdePackages) kconfig plasma-workspace;
-            gds = pkgs.gsettings-desktop-schemas;
-            konf = "${kconfig}/bin/kwriteconfig6";
-            pkill = "${procps}/bin/pkill";
-            # jq = "${pkgs.jq}/bin/jq";
-            busctl = "${systemd}/bin/busctl";
-            sed = "${gnused}/bin/sed";
-            pac = "${plasma-workspace}/bin/plasma-apply-colorscheme";
-            # gic = "${glib}/bin/gsettings set org.gnome.desktop.interface";
-            donf = "${pkgs.dconf}/bin/dconf write /org/gnome/desktop/interface";
-            dbusSend = "${dbus}/bin/dbus-send";
-            mkScript = mode: let
-              MODE = toUpper mode;
-              theme = {
-                kde = kdeScheme.${mode};
-                gtk = variables."THEME_GTK_${MODE}";
-              };
-              icon = icons.${mode};
 
-              konsole = {
-                name = "Catppuccin-${capitalize mode}";
-                file = "Catppuccin-${capitalize mode}.profile";
+        programs = {
+          vicinae = let
+            mkTheme = palette: {
+              meta = {
+                version = 1;
+                inherit (palette) name description variant icon;
+                inherits =
+                  if palette.variant == "light"
+                  then "vicinae-light"
+                  else "vicinae-dark";
               };
 
-              foot = {
-                signal =
-                  if mode == "dark"
-                  then "USR1"
-                  else "USR2";
+              colors = with palette; {
+                core = {
+                  background = base;
+                  foreground = text;
+                  secondary_background = mantle;
+                  border = surface1;
+                  accent = blue; # TODO This should come from interface.${mode}.accent
+                };
+                accents = {
+                  inherit blue green yellow;
+                  magenta = pink;
+                  orange = peach;
+                  purple = mauve;
+                  red = red;
+                  cyan = teal;
+                };
               };
-
-              vscode = {
-                theme =
-                  if mode == "dark"
-                  then "Catppuccin Frappé"
-                  else "Catppuccin Latte";
-
-                configDirs = [
-                  ".config/Code/User"
-                  ".config/Code - Insiders/User"
-                  ".config/VSCodium/User"
-                ];
-              };
-            in ''
-              XDG_DATA_DIRS=${gds}/share/gsettings-schemas/${gds.name}:$XDG_DATA_DIRS
-              export XDG_DATA_DIRS
-
-              ${pkill} -${foot.signal} -x foot || true
-
-              ${konf} --file konsolerc  --group "Desktop Entry" --key DefaultProfile "${konsole.file}"
-              ${konf} --file yakuakerc  --group "Desktop Entry" --key DefaultProfile "${konsole.file}"
-              ${konf} --notify --file kdeglobals --group Icons --key Theme ${icon}
-
-              for terminal in $(${busctl} --user call org.kde.yakuake /yakuake/sessions org.kde.yakuake terminalIdList 2>/dev/null | ${sed} 's/^s "//; s/"$//; s/,/ /g'); do
-                ${busctl} --user call org.kde.yakuake /Sessions/$((terminal + 1)) org.kde.konsole.Session setProfile s "${konsole.name}" >/dev/null 2>&1 || true
-              done
-              ${pac} ${theme.kde}
-              ${konf} --file kdeglobals --group Icons --key Theme ${icon}
-              ${dbusSend} --session --type=signal /KIconLoader org.kde.KIconLoader.iconChanged int32:0
-              ${donf}/color-scheme "'prefer-${mode}'"
-              ${donf}/gtk-theme "'${theme.gtk}'"
-              ${donf}/icon-theme "'${icon}'"
-              ${procps}/bin/pkill -${foot.signal} -x foot || true
-
-              #> Force VS Code's theme directly. Electron on Linux does not
-              #> reliably re-evaluate org.freedesktop.appearance at runtime
-              #> (microsoft/vscode#91169, #102795, #179431), so push the setting
-              #> into settings.json instead, which VS Code's file-watcher does
-              #> pick up live.
-              ${
-                concatMapStringsSep "\n" (dir: ''
-                  vscodeSettings="$HOME/${dir}/settings.json"
-                  if [ -f "$vscodeSettings" ]; then
-                    if grep -q '"workbench.colorTheme"' "$vscodeSettings"; then
-                      ${sed} -i -E 's|("workbench.colorTheme"[[:space:]]*:[[:space:]]*)"[^"]*"|\1"${vscode.theme}"|' "$vscodeSettings"
-                    else
-                      ${sed} -i '0,/{/s|{|{\n  "workbench.colorTheme": "${vscode.theme}",|' "$vscodeSettings"
-                    fi
-                    ${sed} -i -E 's|("window.autoDetectColorScheme"[[:space:]]*:[[:space:]]*)true|\1false|' "$vscodeSettings"
-                  fi
-                '')
-                vscode.configDirs
-              }
-            '';
+            };
           in {
             enable = true;
-            settings = with localization; {
-              lat = latitude;
-              lng = longitude;
-            };
-            darkModeScripts.theme = mkScript "dark";
-            lightModeScripts.theme = mkScript "light";
+            extensions = [];
+            themes = listToAttrs (
+              map (palette: {
+                name = palette.slug;
+                value = mkTheme palette;
+              }) (attrValues palettes)
+            );
           };
         };
 
-        xdg.dataFile = listToAttrs (map (mode: let
-          flavor = aesthetics.users.${name}.theme.${mode}.flavor;
-        in {
-          name = "konsole/Catppuccin-${capitalize mode}.profile";
-          value.text = ''
-            [Appearance]
-            ColorScheme=Catppuccin-${capitalize flavor}
+        services.darkman = {
+          enable = true;
+          settings = with localization; {
+            lat = latitude;
+            lng = longitude;
+          };
+          darkModeScripts.theme = "${themeApply}/bin/theme-apply dark";
+          lightModeScripts.theme = "${themeApply}/bin/theme-apply light";
+        };
 
-            [General]
-            Name=Catppuccin-${capitalize mode}
-            Parent=FALLBACK/
+        #? Keybinding launcher .desktop entries (see `keybindings` above),
+        #? plus one Konsole profile per mode that theme-apply switches
+        #? between.
+        xdg.dataFile =
+          keybindings.desktopEntries
+          // listToAttrs (map (mode: let
+              flavor = aes.theme.${mode}.flavor;
+            in {
+              name = "konsole/Catppuccin-${capitalize mode}.profile";
+              value.text = ''
+                [Appearance]
+                ColorScheme=Catppuccin-${capitalize flavor}
+                Font=Maple Mono NF,18
+
+                [General]
+                Name=Catppuccin-${capitalize mode}
+                Parent=FALLBACK/
+
+                [Interaction Options]
+                AutoCopySelectedText=true
+              '';
+            })
+            modes);
+
+        #? foot needs explicit palettes; ghostty ships Catppuccin themes.
+        #? If you already have these files (e.g. from your dots repo), merge
+        #? the theme parts into them instead: home-manager refuses to clobber.
+        xdg.configFile = {
+          "foot/foot.ini".text = ''
+            [colors-dark]
+            ${footColors aes.theme.dark.flavor}
+            [colors-light]
+            ${footColors aes.theme.light.flavor}
           '';
-        }) ["dark" "light"]);
+
+          "ghostty/config".text = ''
+            theme = dark:Catppuccin ${capitalize aes.theme.dark.flavor},light:Catppuccin ${capitalize aes.theme.light.flavor}
+          '';
+        };
       })
       users.normal;
   };
