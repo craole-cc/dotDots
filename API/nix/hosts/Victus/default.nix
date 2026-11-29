@@ -328,7 +328,16 @@ in {
     explorer = ["yazi"];
     shell = ["bash"];
     coding = ["nix"];
-    extra = ["lm_sensors" "nvtopPackages.full"];
+    extra = [
+      "lm_sensors"
+      "nvtopPackages.full"
+      "podman"
+      "podman-compose"
+      "buildah"
+      "skopeo"
+      "hadolint"
+      "dive"
+    ];
     media = ["mpv" "ffmpeg" "imv"];
     ide = [];
     kernel = "cachyos";
