@@ -331,7 +331,6 @@ in {
     extra = [
       "lm_sensors"
       "nvtopPackages.full"
-      "podman"
       "podman-compose"
       "buildah"
       "skopeo"

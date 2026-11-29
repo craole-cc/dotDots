@@ -25,7 +25,9 @@ in
     inherit context;
     options.enable = mkEnable {
       inherit context;
-      condition = isIn "podman" (host.packages.extra or []);
+      condition =
+        isIn "podman" (host.packages.extra or [])
+        || isIn "podman-compose" (host.packages.extra or []);
     };
     outputs = {
       virtualisation.podman = {
