@@ -68,6 +68,14 @@ in {
       jinja = true;
     };
   };
+  #? Host-scoped stable SOT read-only MCP launcher; its identity is tied to this checkout root.
+  ai.hermes = {homeDirectory, ...}: {
+    settings.mcp_servers."source-of-truth" = {
+      command = "${homeDirectory}/.local/state/sot/vault/efef607624b94949/mcp-client";
+      args = [];
+      enabled = true;
+    };
+  };
 
   paths = {
     roots.repo = "/home/${admin}/.dots";
