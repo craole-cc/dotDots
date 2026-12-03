@@ -43,7 +43,7 @@
     };
   module = import ../../Modules/nix/core/system/nix.nix {
     lix = moduleLix;
-    toolkit = moduleLix.toolkit;
+    inherit (moduleLix) toolkit;
     config = {};
     host.class = "nixos";
     inputs = {};

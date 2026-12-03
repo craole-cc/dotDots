@@ -126,7 +126,7 @@
     {
       "path": "creative/claude-design/SKILL.md",
       "name": "claude-design",
-      "description": "Design one-off HTML artifacts (landing, deck, prototype).",
+      "description": "Design one-off HTML artefacts (landing, deck, prototype).",
       "platforms": [
         "linux",
         "macos",
@@ -137,7 +137,7 @@
     {
       "path": "creative/humanizer/SKILL.md",
       "name": "humanizer",
-      "description": "Humanize text: strip AI-isms and add real voice.",
+      "description": "Humanise text: strip AI-isms and add real voice.",
       "platforms": [
         "linux",
         "macos",
@@ -205,7 +205,7 @@
     {
       "path": "email/email-inbox-triage/SKILL.md",
       "name": "email-inbox-triage",
-      "description": "Triage an inbox: prioritize threads, draft replies safely.",
+      "description": "Triage an inbox: prioritise threads, draft replies safely.",
       "platforms": [
         "linux",
         "macos",

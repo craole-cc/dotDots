@@ -11,7 +11,7 @@ use std::{
     process::Command,
 };
 
-use adotenv::{parse_with, Dialect};
+use adotenv::{Dialect, parse_with};
 
 fn expand_home(pattern: &str) -> String {
     if pattern == "~" || pattern.starts_with("~/") {

@@ -11,7 +11,7 @@
   inherit (context) cfg mod;
 
   inherit (lix.modules.construction) mkConfig mkContext;
-  inherit (lix.options.construction) mkFalse mkOption  mkTrue mkType;
+  inherit (lix.options.construction) mkFalse mkOption mkTrue mkType;
 in
   mkConfig {
     inherit context;

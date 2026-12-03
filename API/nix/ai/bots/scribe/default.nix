@@ -20,7 +20,7 @@ in
   recursiveUpdate routing {
     terse.level = "lite";
     bot.title = "Scribe";
-    description = "Author scoped artifacts from an explicit responsible-owner brief.";
+    description = "Author scoped artefacts from an explicit responsible-owner brief.";
     auth.file = "${homePath}/auth.json";
     home.file = {
       "SOUL.md" = readFile ./SOUL.md;
