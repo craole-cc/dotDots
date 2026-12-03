@@ -26,7 +26,8 @@ class DesktopTest(unittest.TestCase):
                 MODULE.subprocess,
                 "run",
                 side_effect=MODULE.subprocess.CalledProcessError(1, "systemctl"),
-            ),self.assertRaisesRegex(SystemExit, "Could not start DeepSeek")
+            ),
+            self.assertRaisesRegex(SystemExit, "Could not start DeepSeek"),
         ):
             MODULE.main()
 
