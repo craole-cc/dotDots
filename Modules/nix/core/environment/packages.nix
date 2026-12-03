@@ -238,6 +238,7 @@
     network = with pkgs; [
       curl
       gh
+      glab
       nftables
       speedtest-go
       speedtest-rs
