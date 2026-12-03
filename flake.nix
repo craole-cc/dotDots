@@ -3,14 +3,16 @@
 
   outputs = inputs: let
     nixpkgsTag = "nixPackages";
-    lib = import ./. {
+    evaluated = import ./. {
       inherit nixpkgsTag inputs;
       inherit (inputs.${nixpkgsTag}) lib;
     };
-    build = with lib.libraries.default.modules.construction;
-      (mkConfigurations lib) // (mkUtilities lib);
+    lib = evaluated.lib;
+    lix = evaluated.lix;
+    build = with evaluated.libraries.default.modules.construction;
+      (mkConfigurations evaluated) // (mkUtilities evaluated);
   in
-    {inherit lib;} // build;
+    {inherit lib lix;} // build;
 
   inputs = {
     nixPackages.url = "nixpkgs/nixos-unstable";
