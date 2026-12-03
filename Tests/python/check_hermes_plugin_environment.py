@@ -1,11 +1,12 @@
 """Run with the built Hermes venv and its package path: isolated PM acceptance."""
-from pathlib import Path
+
 import json
 import os
 import shutil
 import subprocess
 import sys
 import tempfile
+from pathlib import Path
 
 package = Path(sys.argv[1]).resolve()
 assert str(package).startswith("/nix/store/")
@@ -17,14 +18,16 @@ with tempfile.TemporaryDirectory(prefix="hermes-plugin-environment-") as tempora
     os.environ["HERMES_HOME"] = str(home)
     (home / "config.yaml").write_text("plugins:\n  enabled: []\n  disabled: []\n")
     (home / "cache").mkdir()
-    (home / "cache/plugin-catalog.json").write_text(json.dumps({"entries": [], "removed": []}))
+    (home / "cache/plugin-catalog.json").write_text(
+        json.dumps({"entries": [], "removed": []})
+    )
 
     from hermes_cli.plugins_admission import AdmissionRefused, admit_plugin_set_change
+    from hermes_yaml import safe_load
     from pm import paths
     from pm.environments import install_state_dir, runtime_facts_path
     from pm.packages import Venv
     from pm.runtime import _resident_runtime
-    from hermes_yaml import safe_load
 
     root = paths.repo_root()
     assert (root / "uv.lock").is_file(), root
@@ -49,18 +52,27 @@ with tempfile.TemporaryDirectory(prefix="hermes-plugin-environment-") as tempora
         shutil.copytree(sys.argv[2], plugin)
 
     def select(enabled, disabled=(), **kwargs):
-        admit_plugin_set_change(set(enabled), set(disabled),
-                                active_plugins_dir=home / "plugins", **kwargs)
+        admit_plugin_set_change(
+            set(enabled), set(disabled), active_plugins_dir=home / "plugins", **kwargs
+        )
 
     select(names)
-    assert set(safe_load((home / "config.yaml").read_text())["plugins"]["enabled"]) == names
+    assert (
+        set(safe_load((home / "config.yaml").read_text())["plugins"]["enabled"])
+        == names
+    )
     select({"advanced-delegation"}, {"memory-wiki"})
     result = subprocess.run(
         [str(package / "bin/hermes"), "plugins", "enable", "memory-wiki"],
-        capture_output=True, text=True, timeout=60,
+        capture_output=True,
+        text=True,
+        timeout=60,
     )
     assert result.returncode == 0, result.stdout + result.stderr
-    assert set(safe_load((home / "config.yaml").read_text())["plugins"]["enabled"]) == names
+    assert (
+        set(safe_load((home / "config.yaml").read_text())["plugins"]["enabled"])
+        == names
+    )
     assert not runtime_facts_path(root).exists()
     assert not (install_state_dir(root) / "environments").exists()
     assert not (install_state_dir(root) / "publication.json").exists()
@@ -85,20 +97,26 @@ with tempfile.TemporaryDirectory(prefix="hermes-plugin-environment-") as tempora
     (plugin / "plugin.yaml").write_text(
         "name: needs-python\nversion: 1.0.0\nrequires_hermes: '>=999.0'\n"
     )
-    for options in ({"enabled": names | {"needs-python"}},
-                    {"enabled": names, "expected_config": "stale"}):
+    for options in (
+        {"enabled": names | {"needs-python"}},
+        {"enabled": names, "expected_config": "stale"},
+    ):
         try:
             select(**options)
         except AdmissionRefused:
             pass
         else:
-            raise AssertionError("Native admission must refuse incompatible or stale selections")
+            raise AssertionError(
+                "Native admission must refuse incompatible or stale selections"
+            )
         assert (home / "config.yaml").read_bytes() == before
     print("PASS: version and concurrent-edit refusals preserve configuration")
 
     # A source checkout still resolves its own metadata, without a Nix-only publication path.
-    import pm.paths as source_paths
     from unittest.mock import patch
+
+    import pm.paths as source_paths
+
     source = home / "source"
     (source / "pm/core").mkdir(parents=True)
     (source / "uv.lock").write_text("source fixture")

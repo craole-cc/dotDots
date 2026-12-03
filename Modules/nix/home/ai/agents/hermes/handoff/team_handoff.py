@@ -18,9 +18,16 @@ def policy_for(agent):
     persistence = getattr(agent, "persistence", None)
     profile_dir = getattr(getattr(persistence, "scope", None), "profile_dir", None)
     from agent.runtime_session_store import RuntimeSessionStore
+
     worker_scope = store.scope if isinstance(store, RuntimeSessionStore) else {}
-    worker_home = worker_scope.get("profile_id") if worker_scope.get("session_id") == getattr(agent, "session_id", None) else None
-    if not getattr(agent, "session_id", None) or not any(isinstance(value, (str, Path)) for value in (database, profile_dir, worker_home)):
+    worker_home = (
+        worker_scope.get("profile_id")
+        if worker_scope.get("session_id") == getattr(agent, "session_id", None)
+        else None
+    )
+    if not getattr(agent, "session_id", None) or not any(
+        isinstance(value, (str, Path)) for value in (database, profile_dir, worker_home)
+    ):
         return None, None
     home = Path(worker_home or _agent_home(agent))
     file = _hermes_root(home) / "team-handoff.json"
@@ -32,7 +39,8 @@ def policy_for(agent):
             raise ValueError("disabled or unsupported policy")
         routes = policy["routes"]
         if not isinstance(routes, dict) or not all(
-            isinstance(name, str) and isinstance(targets, list)
+            isinstance(name, str)
+            and isinstance(targets, list)
             and all(isinstance(target, str) for target in targets)
             for name, targets in routes.items()
         ):
@@ -64,9 +72,14 @@ def target_error(agent, targets, sender):
     if policy is None:
         return None  # preserve upstream behaviour for unconfigured installs
     if len(targets) != 1:
-        return "Team handoff requires exactly one named local recipient; nothing was sent."
+        return (
+            "Team handoff requires exactly one named local recipient; nothing was sent."
+        )
     target = targets[0].strip().removeprefix("@")
-    if target not in policy["routes"].get(profile, []) or target not in sender.roster_homes:
+    if (
+        target not in policy["routes"].get(profile, [])
+        or target not in sender.roster_homes
+    ):
         return "Recipient is outside this role's named-team route; nothing was sent."
     return None
 

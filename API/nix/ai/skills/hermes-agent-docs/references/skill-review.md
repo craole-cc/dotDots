@@ -14,24 +14,24 @@ The hermes-agent-docs skill adds the complete website/docs tree from the exact
 Hermes flake input, its MIT license and SOURCE.json provenance. No live website
 content is silently treated as installed capability. The docs rebuild with the
 pinned input. Official current navigation is at
-https://hermes-agent.nousresearch.com/docs/llms.txt.
+<https://hermes-agent.nousresearch.com/docs/llms.txt>.
 
 ## Skills worth using for tasks now
 
-| Skill | Role/use | Scope and readiness |
-| --- | --- | --- |
-| hermes-agent | Hermes/Coordinator: native features and configuration | Installed hub; read its matching references |
-| hermes-agent-docs | Any role: version-matched offline feature reference | Added declaratively by this change |
-| sdlc-review | Auditor: the native Kanban review lane | Installed; requires an actual review worker and Kanban tools |
-| document-to-action-items | Hermes/Coordinator: turn supplied documents into cited task candidates | Installed; proposed tasks are not automatically authorized work |
-| weekly-review-planning | Coordinator: review stalled work and propose priorities | Installed; proposals do not change the board by themselves |
-| systematic-debugging | Developer: investigate root causes before corrections | Installed; use for actual defects |
-| requesting-code-review | Developer: prepare a review handoff | Installed; its fix/preparation behavior does not replace an independent Auditor |
-| grounded-citations | Anthropologist/Librarian: attributed findings and evidence | Installed; actual sources must be inspected |
-| github and curated gh-* skills | Developer/Auditor: issues, checks, PRs and review comments | Installed; account access and repository permissions still need verification |
-| spike | Developer/Architect: resolve a bounded technical uncertainty | Installed; distinguish throwaway experiment from accepted implementation |
-| test-driven-development | Developer/Scribe: testable behavioral changes | Installed; apply where appropriate, not as a requirement for every trivial edit |
-| plan-first, nix-style, nix-inspect, sh-utils, commit-messages, writing-style | Repository work and user conventions | Installed shared sources under API/nix/ai/skills |
+| Skill                                                                        | Role/use                                                               | Scope and readiness                                                             |
+| ---------------------------------------------------------------------------- | ---------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
+| hermes-agent                                                                 | Hermes/Coordinator: native features and configuration                  | Installed hub; read its matching references                                     |
+| hermes-agent-docs                                                            | Any role: version-matched offline feature reference                    | Added declaratively by this change                                              |
+| sdlc-review                                                                  | Auditor: the native Kanban review lane                                 | Installed; requires an actual review worker and Kanban tools                    |
+| document-to-action-items                                                     | Hermes/Coordinator: turn supplied documents into cited task candidates | Installed; proposed tasks are not automatically authorized work                 |
+| weekly-review-planning                                                       | Coordinator: review stalled work and propose priorities                | Installed; proposals do not change the board by themselves                      |
+| systematic-debugging                                                         | Developer: investigate root causes before corrections                  | Installed; use for actual defects                                               |
+| requesting-code-review                                                       | Developer: prepare a review handoff                                    | Installed; its fix/preparation behavior does not replace an independent Auditor |
+| grounded-citations                                                           | Anthropologist/Librarian: attributed findings and evidence             | Installed; actual sources must be inspected                                     |
+| github and curated gh-* skills                                               | Developer/Auditor: issues, checks, PRs and review comments             | Installed; account access and repository permissions still need verification    |
+| spike                                                                        | Developer/Architect: resolve a bounded technical uncertainty           | Installed; distinguish throwaway experiment from accepted implementation        |
+| test-driven-development                                                      | Developer/Scribe: testable behavioral changes                          | Installed; apply where appropriate, not as a requirement for every trivial edit |
+| plan-first, nix-style, nix-inspect, sh-utils, commit-messages, writing-style | Repository work and user conventions                                   | Installed shared sources under API/nix/ai/skills                                |
 
 codebase-inspection specifically uses pygount for quantitative inventories; it is
 not a prerequisite for ordinary rg/git inspection. Obsidian is installed as a
@@ -63,7 +63,7 @@ Proposed first configuration, not activated by this documentation work:
    conversational gateway. Use only native tools actually available in each
    execution context. Native Kanban task tools and bot messaging are different
    capabilities; verify them independently.
-3. Start with one worker at a time. Give a harmless task a concrete artifact and
+3. Start with one worker at a time. Give a harmless task a concrete artefact and
    acceptance criterion. Exercise review, request-changes, correction and pass.
 4. Verify durable task/run state across restart, original ownership, no duplicate
    claims and delivery of an actual result to the originating conversation.

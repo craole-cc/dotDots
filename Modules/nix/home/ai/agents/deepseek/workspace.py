@@ -3,11 +3,10 @@
 import fcntl
 import json
 import os
-from pathlib import Path
 import subprocess
 import sys
 import time
-
+from pathlib import Path
 
 WORKSPACE = "AI-Deepseek"
 HARNESS_CLASSES = {"deepseek-harness", "chrome-127.0.0.1__-Default"}
@@ -20,10 +19,13 @@ def query(*command):
 
 def focus_and_inspect():
     if os.environ.get("HYPRLAND_INSTANCE_SIGNATURE"):
+
         def dispatch(action):
             subprocess.run(
                 ["hyprctl", "dispatch", action],
-                check=True, stdout=subprocess.DEVNULL, timeout=5,
+                check=True,
+                stdout=subprocess.DEVNULL,
+                timeout=5,
             )
 
         for monitor in query("hyprctl", "-j", "monitors"):
@@ -52,12 +54,16 @@ def focus_and_inspect():
         ):
             subprocess.run(
                 ["niri", "msg", "action", "focus-workspace-previous"],
-                check=True, stdout=subprocess.DEVNULL, timeout=5,
+                check=True,
+                stdout=subprocess.DEVNULL,
+                timeout=5,
             )
             return None
         subprocess.run(
             ["niri", "msg", "action", "focus-workspace", WORKSPACE],
-            check=True, stdout=subprocess.DEVNULL, timeout=5,
+            check=True,
+            stdout=subprocess.DEVNULL,
+            timeout=5,
         )
         workspace_id = next(
             workspace["id"]
@@ -92,7 +98,10 @@ def main():
         current = classes()
         pending = [
             (app_classes, subprocess.Popen([launcher]))
-            for app_classes, launcher in [(HARNESS_CLASSES, desktop), (CHAT_CLASSES, chat)]
+            for app_classes, launcher in [
+                (HARNESS_CLASSES, desktop),
+                (CHAT_CLASSES, chat),
+            ]
             if current.isdisjoint(app_classes)
         ]
 

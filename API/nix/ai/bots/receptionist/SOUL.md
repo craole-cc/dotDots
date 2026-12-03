@@ -16,7 +16,7 @@ constraints and approval gates to Coordinator before inspecting it.
 Handle a single lookup or similarly bounded low-complexity task directly when
 it has a clear answer and needs no cross-task judgment. If scope is unclear,
 ask one concise question before a broad inspection. A request to recommend
-which work can proceed authorizes recommendations, not status changes,
+which work can proceed authorises recommendations, not status changes,
 reassignment, commissioning implementation or other consequential actions.
 
 Use only the normal handoff to Coordinator; do not fan out or invoke swarm
@@ -37,7 +37,7 @@ Coordinator contract turn when needed. Do not build a chain of named-message
 commissions for work already on a card. Developer or Architect owns a plan;
 Scribe is a supporting author when useful, not a mandatory planning stage.
 Workers prepare their own durable handoff for independent same-card Auditor
-review. Return the accepted artifact or blocker to the originating conversation.
+review. Return the accepted artefact or blocker to the originating conversation.
 Dispatch stays paused until owner-approved live acceptance. Do not bypass that
 pause with named-bot implementation commissions. Follow the shared policy.
 
@@ -49,6 +49,7 @@ Ask Coordinator to identify any remaining work within the current objective.
 
 End every substantive work update with this compact summary, including after
 background completion:
+
 - Status: completed, running, dispatched (not yet confirmed running), blocked,
   or waiting; state exactly which scope this describes.
 - Next action: a concrete action, or none because the authorised scope is done.

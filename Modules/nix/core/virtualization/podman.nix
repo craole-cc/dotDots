@@ -31,7 +31,7 @@ in
     };
     outputs = {
       virtualisation.podman = {
-        enable = cfg.enable;
+        inherit (cfg) enable;
         dockerCompat = cfg.enable;
       };
 

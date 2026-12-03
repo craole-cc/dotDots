@@ -2,10 +2,10 @@
 
 import glob
 import os
-from pathlib import Path
 import stat
 import sys
 import tempfile
+from pathlib import Path
 
 from dotenv import dotenv_values
 
@@ -25,13 +25,17 @@ def merge(destination: Path, sources: list[str]) -> None:
                 or metadata.st_mode & 0o077
                 or path.resolve() == destination.resolve()
             ):
-                raise ValueError("Credential sources must be private, user-owned regular files")
-            values.update({
-                key: value
-                for key, value in dotenv_values(path, interpolate=False).items()
-                # Telegram belongs to the gateway's separate telegram.env.
-                if value is not None and not key.startswith("TELEGRAM_")
-            })
+                raise ValueError(
+                    "Credential sources must be private, user-owned regular files"
+                )
+            values.update(
+                {
+                    key: value
+                    for key, value in dotenv_values(path, interpolate=False).items()
+                    # Telegram belongs to the gateway's separate telegram.env.
+                    if value is not None and not key.startswith("TELEGRAM_")
+                }
+            )
     body = "".join(
         f"{key}='" + value.replace("\\", "\\\\").replace("'", "\\'") + "'\n"
         for key, value in sorted(values.items())
@@ -55,4 +59,6 @@ if __name__ == "__main__":
     try:
         merge(Path(sys.argv[1]), sys.argv[2:])
     except (OSError, ValueError):
-        sys.exit("Hermes credential preparation failed; check source access and permissions")
+        sys.exit(
+            "Hermes credential preparation failed; check source access and permissions"
+        )

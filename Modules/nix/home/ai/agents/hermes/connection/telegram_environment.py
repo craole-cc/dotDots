@@ -1,9 +1,9 @@
 """Prepare Telegram-only runtime secrets without evaluating their values in Nix."""
 
 import os
-from pathlib import Path
 import sys
 import tempfile
+from pathlib import Path
 
 from dotenv import dotenv_values
 
@@ -44,4 +44,6 @@ if __name__ == "__main__":
     try:
         prepare(Path(sys.argv[1]), Path(sys.argv[2]))
     except (OSError, ValueError):
-        sys.exit("Telegram environment preparation failed; check source access and required settings")
+        sys.exit(
+            "Telegram environment preparation failed; check source access and required settings"
+        )

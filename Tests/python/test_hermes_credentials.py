@@ -1,14 +1,17 @@
 """Check runtime credential precedence, discovery, and private output."""
 
 import importlib.util
-from pathlib import Path
 import stat
 import tempfile
 import unittest
+from pathlib import Path
 
 from dotenv import dotenv_values
 
-SCRIPT = Path(__file__).resolve().parents[2] / "Modules/nix/home/ai/agents/hermes/credentials/merge.py"
+SCRIPT = (
+    Path(__file__).resolve().parents[2]
+    / "Modules/nix/home/ai/agents/hermes/credentials/merge.py"
+)
 SPEC = importlib.util.spec_from_file_location("hermes_credentials", SCRIPT)
 MODULE = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(MODULE)
@@ -38,7 +41,10 @@ class CredentialsTest(unittest.TestCase):
             self.assertEqual(values["EMPTY"], "")
             self.assertNotIn("TELEGRAM_BOT_TOKEN", values)
             self.assertEqual(values["HF_TOKEN"], "fake")
-            self.assertEqual(values["LITERAL"], dotenv_values(sources / "z.env", interpolate=False)["LITERAL"])
+            self.assertEqual(
+                values["LITERAL"],
+                dotenv_values(sources / "z.env", interpolate=False)["LITERAL"],
+            )
             self.assertEqual(stat.S_IMODE(destination.stat().st_mode), 0o600)
             self.write(sources / "new.env", "NEW_KEY=discovered\n")
             MODULE.merge(destination, patterns)
@@ -63,10 +69,13 @@ class CredentialsTest(unittest.TestCase):
             self.write(source, original)
             self.write(destination, "TELEGRAM_BOT_TOKEN=stale\nREMOVED_KEY=stale\n")
             MODULE.merge(destination, [str(source)])
-            self.assertEqual(dotenv_values(destination, interpolate=False), {
-                "OPENAI_API_KEY": "provider-key",
-                "DEEPSEEK_API_KEY": "deepseek-key",
-            })
+            self.assertEqual(
+                dotenv_values(destination, interpolate=False),
+                {
+                    "OPENAI_API_KEY": "provider-key",
+                    "DEEPSEEK_API_KEY": "deepseek-key",
+                },
+            )
             self.assertEqual(source.read_text(), original)
             self.assertEqual(stat.S_IMODE(destination.stat().st_mode), 0o600)
             self.assertEqual(list(root.glob(".credentials-*")), [])
@@ -75,7 +84,9 @@ class CredentialsTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             destination = root / "output.env"
-            MODULE.merge(destination, [str(root / "missing.env"), str(root / "missing/*.env")])
+            MODULE.merge(
+                destination, [str(root / "missing.env"), str(root / "missing/*.env")]
+            )
             self.assertEqual(destination.read_text(), "")
             source = root / "source.env"
             self.write(source, "SECRET=fake\n")

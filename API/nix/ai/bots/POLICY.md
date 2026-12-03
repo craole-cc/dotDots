@@ -39,13 +39,13 @@ and validation; Scribe authors a bounded change when a supporting task is useful
 Keep the dependency graph small and explicit. No automatic fan-out, goal-judge
 loops, progress-only commissions or nested Advanced Delegation on this path.
 
-The worker records a durable artifact or full textual deliverable, revision,
+The worker records a durable artefact or full textual deliverable, revision,
 checks and limitations in its native same-card review handoff. Auditor reviews
 that revision independently. Native request-changes returns to the recorded
 implementer, rather than routing another conversational relay through Coordinator.
 The owner must not prepare review files or relay results. For a text-only planning
-role, the complete plan in the durable handoff is the artifact; attach a file
-when an authorised file-writing worker produces one. Preserve scratch artifacts
+role, the complete plan in the durable handoff is the artefact; attach a file
+when an authorised file-writing worker produces one. Preserve scratch artefacts
 through declared native attachments before cleanup.
 
 Use the origin's native completion subscription. Intermediate events should not
@@ -92,7 +92,7 @@ Read the relevant file regions and retain their paths/revision for reuse.
 Refresh evidence after a relevant change or when it is demonstrably stale.
 
 Use the transport's completion notification or native blocking wait. Do not
-repeatedly poll, re-open histories or re-read unchanged artifacts while waiting.
+repeatedly poll, re-open histories or re-read unchanged artefacts while waiting.
 Review an identified completed revision; request another review after the
 relevant corrections and validation, or when new evidence invalidates the verdict.
 Preserve independent review and all acceptance criteria.
