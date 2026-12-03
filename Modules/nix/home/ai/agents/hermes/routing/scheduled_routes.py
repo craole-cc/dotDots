@@ -143,9 +143,7 @@ def fallback_allowed(entry: dict, now: datetime | None = None) -> bool:
     if path is None:
         return True
     try:
-        return off_peak(
-            json.loads(Path(path).read_text()), now or datetime.now(UTC)
-        )
+        return off_peak(json.loads(Path(path).read_text()), now or datetime.now(UTC))
     except (OSError, KeyError, TypeError, ValueError):
         return False
 
