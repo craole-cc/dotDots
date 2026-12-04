@@ -16,11 +16,13 @@
   inherit (_.lists.construction) optionals;
 
   __exports = {
-    internal = {
-      inherit mkAll mkOne mkCore mkHome;
-      mkModules = mkAll;
-      mkModule = mkOne;
-    };
+    internal =
+      {
+        inherit mkAll mkOne mkCore mkHome;
+        mkModules = mkAll;
+        mkModule = mkOne;
+      }
+      // __exports.external;
     external = {
       mkInputModule = mkOne;
       mkInputModules = mkAll;
