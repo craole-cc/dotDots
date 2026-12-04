@@ -9,6 +9,7 @@
   inherit (lix.attrsets.construction) listToAttrs;
   inherit (lix.attrsets.access) attrNames;
   inherit (lix.attrsets.transformation) filterAttrs;
+  inherit (lix.strings.transformation) unsafeDiscardStringContext;
 
   hosts = filterAttrs (_: host: host.system == system) schema.hosts;
 
@@ -18,9 +19,7 @@
       drv = (mkCoreConfiguration {host = hosts.${name};}).config.system.build.toplevel.drvPath;
     in
       pkgs.runCommand "core-export-${name}" {} ''
-        echo ${builtins.unsafeDiscardStringContext drv} > $out
+        echo ${unsafeDiscardStringContext drv} > $out
       '';
   };
-in {
-  checks = listToAttrs (map mk (attrNames hosts));
-}
+in {checks = listToAttrs (map mk (attrNames hosts));}
