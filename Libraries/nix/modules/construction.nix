@@ -136,7 +136,7 @@
         overrides = cfg.${group} or {};
         enable = overrides.enable or cfg.${enableAttr} or (_default.${group}.enable or true);
         defined = overrides // {inherit enable;};
-        derived = args // removeAttrs defined ["enable"];
+        derived = args // {inherit mkCoreConfiguration;} // removeAttrs defined ["enable"];
         resolved = optionalAttrs enable (builders.${group} derived);
       in {inherit enable defined derived resolved;};
     in
