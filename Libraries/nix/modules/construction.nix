@@ -157,6 +157,22 @@
         }
       ];
 
+    mkDots = {
+      inputs,
+      self ? inputs.self,
+      lib ? inputs.${nixpkgsTag}.lib,
+      api,
+      nixpkgsTag,
+      opts ? {},
+    }: let
+      ctx = import args.paths.repo.src.store {
+        inherit self nixpkgsTag lib;
+        inputs = args.inputs.raw // inputs;
+        paths.repo.api.default.store = api;
+      };
+    in
+      ctx.libraries.default.modules.construction.mkFlake ctx opts;
+
     mkSpecialArgs = {
       pkgs,
       host ? {},
@@ -226,8 +242,17 @@
           modules = [home] ++ modules;
         }
       );
+    lib = {
+      inherit
+        flake
+        mkSpecialArgs
+        mkCoreConfiguration
+        mkHomeConfiguration
+        mkDots
+        ;
+    };
     sets =
-      [{lib = args // {inherit flake mkSpecialArgs mkCoreConfiguration mkHomeConfiguration;};}]
+      [{lib = args // lib;}]
       ++ map (group: group.resolved) (attrValues groups);
   in
     mergeDisjoint {inherit context sets;};
@@ -247,9 +272,11 @@
     filterAttrs (_: host: (host.class or "nixos") == class) hosts;
 
   mkConfigurations = {
-    inputs, # TODO: Maybe this is in defaults as well, check.
+    inputs ? _default.inputs or null,
     paths ? _default.paths,
     top ? _default.names.top or "_",
+    schema ? passthru.schema or mkSchema {},
+    hosts ? schema.hosts or {},
     ...
   } @ passthru: let
     # Home is wired again, but Modules/nix/home/default.nix explicitly imports
@@ -299,7 +326,7 @@
     types = let
       of = class:
         hostsByClass {
-          inherit (mkSchema {}) hosts;
+          inherit hosts;
           inherit class;
         };
     in {
