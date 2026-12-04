@@ -1,24 +1,70 @@
 # dotDots
 
-A collection of tools and configurations for for use across systems.
+Personal dotfiles and system configuration. One repo, three platforms: NixOS
+and nix-darwin through flakes, everything else through the plain shell loader.
 
-- **Windows**: Git Bash with `.dotsrc` for configuration. NixWSL is supported.
-- **Linux**: NixOS with flakes. Non-NixOS can use Nix, Home Manager, or
-  `.dotsrc`.
-- **macOS**: Nix-darwin and Home Manager. (_Pending_)
+- **Windows**: Git Bash or PowerShell, driven by `.dotsrc`.
+- **Linux**: NixOS with flakes. Non-NixOS hosts can use Nix, Home Manager, or
+  `.dotsrc` without the flake.
+- **macOS**: nix-darwin and Home Manager. Declared but not yet deployed.
 
-  The goal is enhanced efficiency, portability, and simplicity across devices.
-  Feel free to explore and adapt these configurations.
+The goal stays the same: efficiency, portability, and simplicity across devices.
+Fork it, trim what you do not use.
+
+## What is in here
+
+| Path             | What it holds                                                                       |
+| ---------------- | ----------------------------------------------------------------------------------- |
+| `API/nix/hosts/`   | One directory per machine. Add a directory, get a `nixosConfiguration`.               |
+| `Libraries/`     | Reusable code: the Nix library, POSIX/bash/nushell/PowerShell/Python/Rust helpers.   |
+| `Modules/nix/`   | NixOS and Home Manager modules, split into `core`, `home`, and `global`.              |
+| `Packages/`      | Package sets and wrappers.                                                            |
+| `Configuration/` | Program configuration: shells, editors, terminals, panels, window managers.          |
+| `Environment/`   | Shell bootstrap that `.dotsrc` sources.                                              |
+| `Templates/`     | `nix flake init` starting points.                                                    |
+| `Tests/`         | Nix, POSIX shell, Python, and PowerShell checks.                                     |
+| `Documentation/` | Notes, hardening guides, and tool references.                                       |
+
+The Nix library is the load-bearing piece: it assembles itself from
+`Libraries/nix/` at evaluation time, so `lib.libraries.default.<group>` is a
+typed namespace with metadata attached to every function. `flake.nix` is a thin
+wrapper over it.
 
 ## Features
 
-- **System-agnostic Utilities**: POSIX scripts and Rust binaries in
-  [Libraries](./Libraries).
-- **Nix Flakes**: Additional tooling and configuration made available.
+- **Discovered hosts.** No manual wiring per machine. `API/nix/hosts/<name>/`
+  declares identity, hardware, and modules; the schema picks it up and routes it
+  by `class` into `nixosConfigurations`, `darwinConfigurations`, or
+  `homeConfigurations`.
 
-## Installation
+- **Output groups.** `mkFlake` builds two groups, `configurations` and
+  `utilities`, each with its own `enable` flag. Disable either in `flake.nix`
+  and the flake stops emitting those outputs; anything else you pass inside a
+  group is forwarded to the matching builder, so host, paths, top-level name,
+  and inputs can be overridden the same way `nixpkgs.lib` overrides work.
 
-Clone the repo to desired location of the dots:
+  ```nix
+  lib.libraries.default.modules.construction.mkFlake lib {
+    configurations.enable = true;
+    utilities.enable = true;
+  }
+  ```
+
+- **Dev shells per host.** `nix develop .#QBX-dev` and friends: `core`,
+  `default`, `dev`, `extras`, `fmt`, `full`, `media`.
+
+- **Templates.** `nix flake init -t` with `default`, `common`, `dev`, `media`,
+  `rust`, `rustspace`.
+
+- **Formatting and linting in the checks.** One `treefmt` tree drives the
+  whole repo: Nix (alejandra and statix), shell (shfmt and shellcheck), Python
+  (ruff), Lua (stylua), TOML (tombi), Typst (typstyle), plus typos. See
+  [Configuration/treefmt](./Configuration/treefmt).
+
+## Getting started
+
+Clone to a fixed path, since the config bakes it in (`$DOTS`, default
+`$HOME/.dots`):
 
 ```sh
 DOTS="$HOME/.dots"
@@ -26,92 +72,95 @@ git clone "https://github.com/craole-cc/dotDots.git" "$DOTS"
 cd "$DOTS"
 ```
 
-### Non-NixOS Systems
+### Non-NixOS systems
 
-> Dependencies |> `bash/sh` `coreutils`
+Dependencies: `bash` and POSIX userland. On Windows, install Git for Windows and
+use Git Bash; consider [Windows Terminal](https://apps.microsoft.com/detail/9n8g5rfz9xk3)
+for a better experience.
 
-1. Set `bash` as the default shell:
-   - Unix-based
-     - In the terminal execute the command: `chsh -s /bin/bash`
-   - Windows
-     - Install Git for Windows if you haven't done so already.
-     - Open Git Bash.
-     - Git Bash uses bash by default, no extra steps needed.
-       > For an enhanced developer experience on Windows, consider using
-       > [Windows Terminal](https://apps.microsoft.com/detail/9n8g5rfz9xk3?ocid=webpdpshare).
+Point the shell at the loader in `$HOME/.profile`:
 
-1. Ensure the following lines are in your user profile: `$HOME/.profile`
+```sh
+#| Initialize DOTS
+# shellcheck disable=SC1091
+DOTS="$HOME/.dots"
+export DOTS
+[ -f "$DOTS/.dotsrc" ] && . "$DOTS/.dotsrc"
+```
 
-   ```sh
-   #| Initialize DOTS
-   # shellcheck disable=SC1091
-   DOTS="$HOME/.dots"
-   export DOTS
-   [ -f "$DOTS/.dotsrc" ] && . "$DOTS/.dotsrc"
-   ```
+Make sure `$HOME/.bashrc` sources that profile:
 
-1. Ensure the following lines are in your bash profile: `$HOME/.bashrc`
+```sh
+#| Initialize Profile
+# shellcheck disable=SC1091
+[ -f "$HOME/.profile" ] && . "$HOME/.profile"
+```
 
-   ```sh
-   #| Initialize Profile
-   # shellcheck disable=SC1091
-   [ -f "$HOME/.profile" ] && . "$HOME/.profile"
-   ```
+Then log out and back in. `.dotsrc` loads `Environment/posix/dots.sh`, which
+resolves `$DOTS`, registers the library and script paths, and exports the
+`DOTS_*` variables every other command expects. PowerShell and Nushell users get
+the same treatment through the branches at the bottom of `.dotsrc`.
 
-1. Logout and log back in or reboot te system to complete the initialization.
+### NixOS systems
 
-### NixOS Systems
+Dependencies: a flake-enabled Nix, `sudo`, and flakes enabled in
+`/etc/nix/nix.conf`. Rebuild against the host directory directly; the path
+resolves from wherever the repo lives:
 
-[![built with nix](https://img.shields.io/static/v1?logo=nixos&logoColor=white&label=&message=Built%20with%20Nix&color=41439a)](https://builtwithnix.org)
+```sh
+sudo nixos-rebuild switch --flake "$DOTS#QBX"
+```
 
-> Dependencies: `nixos-rebuild` `sudo`
+List the available hosts with:
 
-- In the flake.nix, update the DOTS path `paths.flake.local`
+```sh
+nix eval .#nixosConfigurations --apply builtins.attrNames
+```
 
-- Initialize your host config.
-  - The script below matches the previous steps.
+To add a machine, copy an existing host directory (Victus is the current
+reference) and edit it:
 
-    ```sh
-    init_host_config(){
-      host_conf="$DOTS/Configuration/apps/nixos/configurations/hosts/$(hostname)"
-      host_conf_example="$(dirname "$host_conf")/example"
-      [ -d "$host_conf_example" ] || {
-        printf "Failed to locate the example config: %s" "$host_conf_example"
-        return 1
-      }
-      sudo mkdir -p "$host_conf"
-      sudo cp -u "$host_conf_example"/* "$host_conf"
-      sudo cp -u /etc/nixos/* "$host_conf"
-      ls -lAhRF "$host_conf" | grep -v '^total'
-    } && init_host_config
-    ```
+```sh
+cp -r API/nix/hosts/Victus API/nix/hosts/MyHost
+```
 
-- Update `default.nix` with relevant data from the system-generated
-  `hardware-configuration.nix` and loosely from `configuration.nix`.
+Each host declares `class`, `system`, hardware facts, and its own imports. The
+`class` decides which builder owns it and which output it lands under: `nixos`
+goes to `nixosConfigurations`, `darwin` to `darwinConfigurations`, and
+`home-manager` to `homeConfigurations`. `TheOracle` is the reference for a
+standalone Home Manager host, `Victus` for a full NixOS one.
 
-## Structure and Key Files
+## Everyday commands
 
-- `.dotsrc`: Initialization script for managing environment variables and paths.
-- `Bin/`: The scripts folder, organized into subfolders for categorization. The
-  `.dotsrc` file adds these scripts to `PATH` for easy access.
-- `flake.nix`: Configuration file for Nix-based environments.
-- `LICENSE`: Details the licensing information.
+```sh
+nix flake check            # evaluate every output and run the tests
+nix fmt                     # format the whole tree
+nix develop                 # drop into the default dev shell
+nix flake init -t           # scaffold a template
+```
+
+`nix flake check` is the gate for pull requests; it evaluates every output and
+builds the formatting check. There is no CI workflow in the repo yet, so run it
+locally before pushing.
 
 ## Contributing
 
-Pull requests are welcome. For major changes, please open an issue first to
-discuss what you would like to modify or improve.
+Pull requests are welcome. For major changes, open an issue first so the scope
+gets agreed before code.
 
-### Guidelines
+Guidelines:
 
-- Ensure compatibility across Windows, Linux, and macOS.
-- Update or add relevant tests to validate changes.
-- Maintain adherence to the overarching goals of efficiency, portability,
-  performance, and simplicity.
+- Keep it working on Windows, Linux, and macOS, and on the non-NixOS path.
+- Update or add tests for behaviour changes. `Tests/` has the patterns.
+- Prefer the Nix library over a one-off helper; if you write a helper more than
+  twice, promote it into `Libraries/`.
+- Run `nix fmt` and `nix flake check` before pushing.
+- Fix lint findings in the code. Suppressing a check is the exception and needs
+  a reason in the config next to it.
 
 ## License
 
-This project maintains a dual license:
+Dual licensed, at your option:
 
 - [Apache License 2.0](./LICENSE-APACHE)
 - [MIT License](./LICENSE-MIT)

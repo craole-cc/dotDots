@@ -31,16 +31,12 @@ fail() {
   printf '%s\n' "$1" >&2
   exit 1
 }
-valid_slug() { [[ $1 =~ ^[a-z0-9]+([_-][a-z0-9]+)*$ ]]; }
-valid_agent() { [[ $1 =~ ^[a-zA-Z0-9][a-zA-Z0-9_-]{0,39}$ ]]; }
-valid_text() { [[ -n $1 && $1 != *$'\n'* && $1 != *$'\r'* ]]; }
-valid_revision() { [[ $1 =~ ^[A-Za-z0-9][A-Za-z0-9._~/^@-]{0,127}$ ]]; }
-folder_dir() {
-  case "$1" in
-    personal | business | research) printf '%s/processed/%s' "$WIKI" "$1" ;;
-    *) return 1 ;;
-  esac
-}
+# Validation predicates live as patterns and inline tests rather than helper
+# functions, because a function invoked in a condition joins an && / || list and
+# therefore disables `set -e` for the test itself.
+slug_pattern='^[a-z0-9]+([_-][a-z0-9]+)*$'
+agent_pattern='^[a-zA-Z0-9][a-zA-Z0-9_-]{0,39}$'
+revision_pattern='^[A-Za-z0-9][A-Za-z0-9._~/^@-]{0,127}$'
 find_page() {
   local slug="$1" p found=''
   for p in "$WIKI"/processed/personal/"$slug".md "$WIKI"/processed/business/"$slug".md "$WIKI"/processed/research/"$slug".md; do
@@ -117,7 +113,10 @@ publish_page() {
   local aliases="$PUB_ALIASES" expected="$PUB_EXPECTED" extra="$PUB_TMP"
   local target_dir target existing current line folder_heading
   local tmp_body tmp_idx tmp_log old_body old_idx old_log had_target
-  target_dir="$(folder_dir "$folder")" || fail 'unsupported folder'
+  case "$folder" in
+    personal | business | research) target_dir="$WIKI/processed/$folder" ;;
+    *) fail 'unsupported folder' ;;
+  esac
   mkdir -p "$target_dir"
   existing="$(find_page "$slug")"
   target="$target_dir/$slug.md"
@@ -210,7 +209,7 @@ case "$verb" in
     ;;
   search)
     (($# == 1)) || usage
-    valid_text "$1" || usage
+    if [[ -z $1 || $1 == *$'\n'* || $1 == *$'\r'* ]]; then usage; fi
     # Fixed-string matching; source/raw and all underscore-prefixed machinery are excluded.
     while IFS= read -r -d '' f; do
       grep -F -n -- "$1" "$f" | while IFS= read -r match; do printf '%s:%s\n' "${f#"$WIKI"/}" "$match"; done || true
@@ -219,7 +218,7 @@ case "$verb" in
   read)
     (($# == 1)) || usage
     slug="$1"
-    valid_slug "$slug" || usage
+    if [[ ! $slug =~ $slug_pattern ]]; then usage; fi
     page="$(find_page "$slug")"
     [[ -n $page ]] || fail 'page not found'
     printf '%s\n' "--hash $(sha256sum "$page" | cut -d' ' -f1)"
@@ -264,12 +263,14 @@ case "$verb" in
         *) usage ;;
       esac
     done
-    valid_agent "$agent" && valid_slug "$slug" && valid_text "$summary" || usage
+    if [[ ! $agent =~ $agent_pattern ]]; then usage; fi
+    if [[ ! $slug =~ $slug_pattern ]]; then usage; fi
+    if [[ -z $summary || $summary == *$'\n'* || $summary == *$'\r'* ]]; then usage; fi
     [[ $summary != *'.' ]] || usage
     if [[ -n $aliases ]]; then
       [[ $aliases =~ ^[a-z0-9]+(-[a-z0-9]+)*(,[[:space:]]*[a-z0-9]+(-[a-z0-9]+)*)*$ ]] || usage
     fi
-    folder_dir "$folder" > /dev/null || usage
+    case "$folder" in personal | business | research) ;; *) usage ;; esac
     lock_write
     raw_found=0
     while IFS= read -r -d '' rf; do raw_found=1; done < <(find "$WIKI/raw" -type f \( -name "$slug" -o -name "$slug.*" -o -name "$slug-*" \) -print0 2> /dev/null || true)
@@ -296,10 +297,14 @@ case "$verb" in
       shift 2
       case "$key" in --agent) agent="$val" ;; --slug) slug="$val" ;; --action) action="$val" ;; --note) note="$val" ;; *) usage ;; esac
     done
-    valid_agent "$agent" && valid_slug "$slug" && valid_slug "$action" && valid_text "$note" || usage
+    if [[ ! $agent =~ $agent_pattern ]]; then usage; fi
+    if [[ ! $slug =~ $slug_pattern ]]; then usage; fi
+    if [[ ! $action =~ $slug_pattern ]]; then usage; fi
+    if [[ -z $note || $note == *$'\n'* || $note == *$'\r'* ]]; then usage; fi
     [[ $note != *'('* && $note != *')'* ]] || usage
     lock_write
-    [[ -n "$(find_page "$slug")" ]] || fail 'page has never been filed'
+    filed_page="$(find_page "$slug")"
+    [[ -n $filed_page ]] || fail 'page has never been filed'
     printf '%s\n' "- $(date -u +%F): $action — [[$slug]] ($note; by $agent)." >> "$LOG"
     git_sync "$agent" "log $slug: $action"
     ;;
@@ -312,7 +317,8 @@ case "$verb" in
       shift 2
       case "$key" in --agent) agent="$val" ;; --slug) slug="$val" ;; --hash) expected="$val" ;; *) usage ;; esac
     done
-    valid_agent "$agent" && valid_slug "$slug" || usage
+    if [[ ! $agent =~ $agent_pattern ]]; then usage; fi
+    if [[ ! $slug =~ $slug_pattern ]]; then usage; fi
     [[ $expected =~ ^[a-f0-9]{64}$ ]] || usage
     lock_write
     page="$(find_page "$slug")"
@@ -355,7 +361,9 @@ case "$verb" in
         *) usage ;;
       esac
     done
-    valid_agent "$agent" && valid_slug "$slug" && valid_revision "$revision" || usage
+    if [[ ! $agent =~ $agent_pattern ]]; then usage; fi
+    if [[ ! $slug =~ $slug_pattern ]]; then usage; fi
+    if [[ ! $revision =~ $revision_pattern ]]; then usage; fi
     page="$(find_page "$slug")"
     if [[ -z $page ]]; then
       raw_hit="$(find "$WIKI/raw" -maxdepth 2 -type f \( -name "$slug" -o -name "$slug.*" \) -print -quit 2> /dev/null || true)"
@@ -381,7 +389,7 @@ case "$verb" in
     git -C "$WIKI" show "$commit:$rel" > "$src" || fail "cannot read page $slug at revision $revision"
     summary="$(head -n 1 "$src" | sed 's/\r$//;s/^[[:space:]#>*-]*//;s/[[:space:]]*$//;s/[.]*$//')"
     [[ -n $summary ]] || summary="$slug"
-    valid_text "$summary" || fail "cannot derive a page summary from revision $revision"
+    if [[ -z $summary || $summary == *$'\n'* || $summary == *$'\r'* ]]; then fail "cannot derive a page summary from revision $revision"; fi
     aliases="$(awk -v key="[[${slug}]]" 'index($0,key) && match($0, /\(aka [^)]+\)/) {print substr($0, RSTART+5, RLENGTH-6); exit}' "$INDEX")"
     if [[ -n $aliases ]]; then
       [[ $aliases =~ ^[a-z0-9]+(-[a-z0-9]+)*(,[[:space:]]*[a-z0-9]+(-[a-z0-9]+)*)*$ ]] || fail 'index aliases are invalid; fix the catalog entry before restoring'
@@ -404,7 +412,7 @@ case "$verb" in
     agent=''
     [[ $# == 2 && $1 == --agent ]] || usage
     agent="$2"
-    valid_agent "$agent" || usage
+    if [[ ! $agent =~ $agent_pattern ]]; then usage; fi
     lock_write
     tmp_idx="$(mktemp "$WIKI/.wiki-index.XXXXXX")"
     IFS= read -r index_title < "$INDEX" || index_title='# Knowledge index'
@@ -444,7 +452,8 @@ case "$verb" in
         *) usage ;;
       esac
     done
-    valid_agent "$agent" && valid_text "$note" || usage
+    if [[ ! $agent =~ $agent_pattern ]]; then usage; fi
+    if [[ -z $note || $note == *$'\n'* || $note == *$'\r'* ]]; then usage; fi
     lock_write
     git_sync "$agent" "$note"
     printf '%s\n' 'committed and pushed'
