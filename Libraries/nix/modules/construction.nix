@@ -118,6 +118,7 @@
     ];
   in
     hostArgs // {inherit hostArgs specialArgs toolkit;};
+
   mkFlake = args: opts: let
     context = "mkFlake";
 
@@ -129,7 +130,7 @@
       builders = {
         configurations = mkConfigurations;
         utilities = mkUtilities;
-        modules = mkModules;
+        # modules = mkModules;
       };
       mkGroup = group: let
         enableAttr = "enable" + toPascal group;
@@ -231,12 +232,12 @@
   in
     mergeDisjoint {inherit context sets;};
 
-  mkModules = {paths ? _default.paths, ...}: let
-    inherit (paths.store.mod) core home;
-  in {
-    nixosModules.default = core;
-    homeModules.default = home;
-  };
+  # mkModules = {paths ? _default.paths, ...}: let
+  #   inherit (paths.store.mod) core home;
+  # in {
+  #   nixosModules.default = core;
+  #   homeModules.default = home;
+  # };
 
   #> Every host whose `class` (default `"nixos"`) matches `class`.
   hostsByClass = {
