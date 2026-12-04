@@ -47,6 +47,8 @@
         ];
       };
     };
+    configurations.enable = true;
+    utilities.enable = true;
   };
 in
   import stores.lib (args // {defaults = (args.defaults or {}) // defaults;})

@@ -24,6 +24,7 @@ disable=SC1091 #? Not following sourced file (file not found/external)
 disable=SC2016 #? Expressions don't expand in single quotes
 disable=SC2030 #? Modification of variable is local (to subshell caused by pipeline)
 disable=SC2031 #? Changes defined in a subshell are likely to be lost
+# disable=SC2015 #? A && B || C is not if-then-else; guard chains end in usage/fail which exit, so C is unreachable when A holds.
 disable=SC2034 #? Variable appears unused; verify it or export it
 disable=SC2086 #? Double quote to prevent globbing and word splitting
 disable=SC2102 #? Ensure characters or glob pattern in lists are escaped.
@@ -44,6 +45,7 @@ disable=SC2249 #? Prefer default case patterns in case statements
 disable=SC2250 #? Prefer putting braces around variable references even when not strictly required
 disable=SC2272 #? Subshell assignment inside subshell context
 disable=SC2276 #? Bad assignment or comparison (space around = or similar)
+# disable=SC2310 #? Functions invoked in && / || guard chains disable `set -e` for that expression only; guards are followed by explicit failures.
 disable=SC2312 #? Consider invoking command separately to avoid masking return value
 disable=SC2317 #? Command appears to be unreachable
 disable=SC2327 #? Command substitution masks command failure or execution error

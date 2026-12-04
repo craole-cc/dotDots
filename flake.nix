@@ -1,16 +1,18 @@
 {
   description = "dotDots Flake Configuration";
 
-  outputs = inputs: let
+  outputs = {self, ...} @ inputs: let
     nixpkgsTag = "nixPackages";
     lib = import ./. {
-      inherit nixpkgsTag inputs;
+      inherit nixpkgsTag inputs self;
       inherit (inputs.${nixpkgsTag}) lib;
     };
-    build = with lib.libraries.default.modules.construction;
-      (mkConfigurations lib) // (mkUtilities lib);
   in
-    {inherit lib;} // build;
+    lib.libraries.default.modules.construction.mkFlake
+    lib {
+      configurations.enable = true;
+      utilities.enable = true;
+    };
 
   inputs = {
     nixPackages.url = "nixpkgs/nixos-unstable";
