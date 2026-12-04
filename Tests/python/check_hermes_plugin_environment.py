@@ -64,6 +64,7 @@ with tempfile.TemporaryDirectory(prefix="hermes-plugin-environment-") as tempora
     select({"advanced-delegation"}, {"memory-wiki"})
     result = subprocess.run(
         [str(package / "bin/hermes"), "plugins", "enable", "memory-wiki"],
+        check=False,
         capture_output=True,
         text=True,
         timeout=60,

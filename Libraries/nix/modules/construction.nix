@@ -53,9 +53,8 @@
       store = functions;
     };
   in {inherit doc exports functions;};
-
-  inherit (_.attrsets.access) attrNames getAttrFromPath;
-  inherit (_.attrsets.aggregation) mergeSafe;
+  inherit (_.attrsets.access) attrNames attrValues getAttrFromPath;
+  inherit (_.attrsets.aggregation) mergeDisjoint mergeSafe;
   inherit (_.attrsets.construction) genAttrs listToAttrs optionalAttrs;
   inherit (_.attrsets.predicates) isDerivation;
   inherit (_.attrsets.transformation) filterAttrs mapAttrs mapAttrsRecursiveCond setAttrByPath;
@@ -71,6 +70,7 @@
   inherit (_.schema.construction) mkSchema;
   inherit (_.sources.modules) mkModules;
   inherit (_.strings.construction) concat;
+  inherit (_.strings.transformation) toPascal;
   inherit (_.tools.construction) mkToolkit;
   inherit (_.types.combinators) attrsOf listOf;
   inherit (_.types.predicates) isAttrs isList;
@@ -96,7 +96,45 @@
       else anything.merge location definitions;
   };
 
-  mkFlake = lib: {inherit lib;} // (mkConfigurations lib) // (mkUtilities lib);
+  mkFlake = args: opts: let
+    context = "mkFlake";
+
+    groups = let
+      cfg = optionalAttrs (opts != null) opts;
+      builders = {
+        configurations = mkConfigurations;
+        utilities = mkUtilities;
+      };
+      mkGroup = group: let
+        enableAttr = "enable" + toPascal group;
+        overrides = cfg.${group} or {};
+        enable = overrides.enable or cfg.${enableAttr} or (_default.${group}.enable or true);
+        defined = overrides // {inherit enable;};
+        derived = args // removeAttrs defined ["enable"];
+        resolved = optionalAttrs enable (builders.${group} derived);
+      in {inherit enable defined derived resolved;};
+    in
+      mapAttrs (name: _: mkGroup name) builders;
+
+    flake = let
+      self = args.inputs.self or args.self;
+    in
+      mergeSafe [
+        (removeAttrs (args.flake or {}) ["inputs"])
+        (mapAttrs (_: group: group.defined // group.resolved) groups)
+        {
+          inherit (args) inputs;
+          revision = self.rev or self.dirtyRev or "unknown";
+          modified = self.lastModified or 0;
+          outputs = attrNames (mergeDisjoint {inherit context sets;});
+        }
+      ];
+
+    sets =
+      [{lib = args // {inherit flake;};}]
+      ++ map (group: group.resolved) (attrValues groups);
+  in
+    mergeDisjoint {inherit context sets;};
 
   #> Every host whose `class` (default `"nixos"`) matches `class`.
   hostsByClass = {
