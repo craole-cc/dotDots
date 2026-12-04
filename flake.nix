@@ -323,7 +323,3 @@
   #   ];
   # };
 }
-
-/*
-(lib.inputs.nixpkgs.lib.nixosSystem {system = "x86_64-linux"; modules = [lib.inputs.nixpkgs.outputs.nixosModules.default {fileSystems."/" = {device = "/dev/null"; fsType = "ext4";};} ];}).config.system.build.toplevel.drvPath
-*/
