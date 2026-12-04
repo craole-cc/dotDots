@@ -91,7 +91,16 @@
   replace its profile data. Other API domains may remain recursively shaped.
   No active host is inferred here.
   */
-  mkSchema = {api ? _defaults.paths.repo.api.default.store, ...}: let
+  mkSchema = {
+    api ? _defaults.paths.repo.api.default.store,
+    base ? ../../../API/nix,
+    ...
+  }: let
+    identities = name: fallback:
+      if isPathLike api
+      then importIdentities (api + "/${name}")
+      else mapAttrs (_name: record: merge {} record) fallback;
+
     # AI catalogs contain functions and lists, rather than identity records.
     api' =
       if isPathLike api
@@ -103,16 +112,11 @@
         // optionalAttrs (pathExists (api + "/ai/default.nix")) {ai = import (api + "/ai");}
       else pathAttrs api;
 
-    identities = name: fallback:
-      if isPathLike api
-      then importIdentities (api + "/${name}")
-      else mapAttrs (_name: record: merge {} record) fallback;
-
     raw =
       api'
       // {
         global = api'.global or {};
-        paths = api'.paths or (api'.global.paths or {});
+        paths = api'.paths or (api'.global.paths or (import (base + "/paths")));
         shells = api'.shells or {};
         users = identities "users" (api'.users or {});
         hosts = identities "hosts" (api'.hosts or {});
