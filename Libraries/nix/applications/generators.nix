@@ -1,4 +1,4 @@
-{_, ...}: let
+{__, ...}: let
   meta = let
     doc = ''
       Application generators.
@@ -15,17 +15,17 @@
     inherit doc exports functions;
   };
 
-  inherit (_.attrsets.construction) optionalAttrs;
-  inherit (_.lists.access) elemAt length;
-  inherit (_.lists.construction) optionals;
-  inherit (_.lists.predicates) isIn;
-  inherit (_.lists.selection) filter;
-  inherit (_.lists.transformation) unique;
-  inherit (_.modules.construction) mkMerge;
-  inherit (_.strings.construction) concatStringsSep fromBool optionalString;
-  inherit (_.strings.transformation) toUpper;
-  inherit (_.types.predicates) isDerivation;
-  inherit (_.schema.packages) selectedPackages;
+  inherit (__.attrsets.construction) optionalAttrs;
+  inherit (__.lists.access) elemAt length;
+  inherit (__.lists.construction) optionals;
+  inherit (__.lists.predicates) isIn;
+  inherit (__.lists.selection) filter;
+  inherit (__.lists.transformation) unique;
+  inherit (__.modules.construction) mkMerge;
+  inherit (__.strings.construction) concatStringsSep fromBool optionalString;
+  inherit (__.strings.transformation) toUpper;
+  inherit (__.types.predicates) isDerivation;
+  inherit (__.schema.packages) selectedPackages;
 
   /**
       Create an application configuration object with ordered selection,
@@ -281,7 +281,7 @@
       if customPackage != null
       then customPackage
       else
-        _.attrsets.resolution.package {
+        __.attrsets.resolution.package {
           inherit pkgs;
           target = resolutionHints;
         };
@@ -315,7 +315,7 @@
     );
 
     #~@ Role Classification — inert when kind is null
-    groups = user.packages or (_.schema.packages.resolve {record = user;});
+    groups = user.packages or (__.schema.packages.resolve {record = user;});
     group =
       if kind == "editor" && category == "gui"
       then "ide"
@@ -344,7 +344,7 @@
     isWaylandAvailable =
       if requiresWayland
       then
-        _.attrsets.predicates.waylandEnabled {
+        __.attrsets.predicates.waylandEnabled {
           inherit config;
           interface = user.interface or {};
         }

@@ -1,4 +1,4 @@
-{_, ...}: let
+{__, ...}: let
   __exports = {
     internal = {inherit mkHost mkCore mkAi hostOrDefault;};
     external = {
@@ -6,21 +6,21 @@
     };
   };
 
-  inherit (_.attrsets.access) attrNames attrValues;
-  inherit (_.attrsets.construction) optionalAttrs;
-  inherit (_.attrsets.aggregation) recursiveUpdate;
-  inherit (_.lists.access) head;
-  inherit (_.lists.construction) optional toList;
-  inherit (_.lists.transformation) unique;
-  inherit (_.types.predicates) isAttrs;
-  inherit (_.lists.predicates) any elem;
-  inherit (_.schema.hardware) mkHardware normalizeCpu;
-  inherit (_.schema.home) mkHome;
-  inherit (_.schema.locale) mkLocale;
-  inherit (_.schema.packages) normalize;
-  inherit (_.schema.ui) mkUI;
-  inherit (_.strings.construction) generateHexId;
-  inherit (_.filesystem.construction) mkTree;
+  inherit (__.attrsets.access) attrNames attrValues;
+  inherit (__.attrsets.construction) optionalAttrs;
+  inherit (__.attrsets.aggregation) recursiveUpdate;
+  inherit (__.lists.access) head;
+  inherit (__.lists.construction) optional toList;
+  inherit (__.lists.transformation) unique;
+  inherit (__.types.predicates) isAttrs;
+  inherit (__.lists.predicates) any elem;
+  inherit (__.schema.hardware) mkHardware normalizeCpu;
+  inherit (__.schema.home) mkHome;
+  inherit (__.schema.locale) mkLocale;
+  inherit (__.schema.packages) normalize;
+  inherit (__.schema.ui) mkUI;
+  inherit (__.strings.construction) generateHexId;
+  inherit (__.filesystem.construction) mkTree;
 
   mkHost = {
     hosts,
@@ -249,7 +249,7 @@
         else generateHexId {inherit name;};
 
       defaults.interface = host.defaults.interface or (host.interface or {});
-      theme = _.schema.theme.mkTheme {inherit host;};
+      theme = __.schema.theme.mkTheme {inherit host;};
 
       interface = mkUI {
         inherit host;

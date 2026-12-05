@@ -1,19 +1,19 @@
-{_, ...}: let
-  inherit (_.attrsets.access) attrByPath;
-  inherit (_.strings.construction) splitString;
-  inherit (_.attrsets.construction) optionalAttrs;
-  inherit (_.attrsets.predicates) isDerivation;
-  inherit (_.attrsets.transformation) mapAttrs;
-  inherit (_.lists.aggregation) concatMap;
-  inherit (_.lists.construction) optionals;
-  inherit (_.lists.predicates) isIn;
-  inherit (_.modules.core.users) homeUsers;
-  inherit (_.modules.home.control) mkKeyboard;
-  inherit (_.schema.fonts) mkFonts;
-  inherit (_.modules.home.paths) mkSessionPaths;
-  inherit (_.modules.home.programs) mkApps;
-  inherit (_.modules.home.style) mkStyle;
-  inherit (_.schema.construction) mkUI mkLocale mkApplications;
+{__, ...}: let
+  inherit (__.attrsets.access) attrByPath;
+  inherit (__.strings.construction) splitString;
+  inherit (__.attrsets.construction) optionalAttrs;
+  inherit (__.attrsets.predicates) isDerivation;
+  inherit (__.attrsets.transformation) mapAttrs;
+  inherit (__.lists.aggregation) concatMap;
+  inherit (__.lists.construction) optionals;
+  inherit (__.lists.predicates) isIn;
+  inherit (__.modules.core.users) homeUsers;
+  inherit (__.modules.home.control) mkKeyboard;
+  inherit (__.schema.fonts) mkFonts;
+  inherit (__.modules.home.paths) mkSessionPaths;
+  inherit (__.modules.home.programs) mkApps;
+  inherit (__.modules.home.style) mkStyle;
+  inherit (__.schema.construction) mkUI mkLocale mkApplications;
 
   __exports = {
     internal = {inherit mkUsers;};

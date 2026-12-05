@@ -60,15 +60,13 @@
   init = import ./_ derived;
 
   defined = let
-    _ = init.libraries.default;
-    inherit (_.attrsets.aggregation) recursiveUpdate;
-    # inherit (_.attrsets.construction) optionalAttrs;
-    inherit (_.filesystem.construction) mkTree;
-    inherit (_.schema.construction) mkSchema;
+    __ = init.libraries.default;
+    inherit (__.attrsets.aggregation) recursiveUpdate;
+    # inherit (__.attrsets.construction) optionalAttrs;
+    inherit (__.filesystem.construction) mkTree;
+    inherit (__.schema.construction) mkSchema;
 
-    schema = mkSchema {
-      api = init.paths.repo.api.default.store;
-    };
+    schema = mkSchema {api = init.paths.repo.api.default.store;};
 
     # flake = optionalAttrs (inputs ? treefmt) {inherit (inputs) treefmt;};
 

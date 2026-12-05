@@ -1,4 +1,4 @@
-{_, ...}: let
+{__, ...}: let
   __doc = ''
     Produce the complete Home Manager option block for the current host.
 
@@ -21,19 +21,19 @@
     internal = {
       inherit mkModules;
       mkHome = mkModules;
-      inherit (_.modules.home.control) mkKeyboard;
-      inherit (_.modules.home.environment) mkLocale;
-      inherit (_.modules.home.paths) mkUserPath mkSessionPaths;
-      inherit (_.modules.home.users) mkUsers;
-      inherit (_.modules.home.style) mkStyle;
+      inherit (__.modules.home.control) mkKeyboard;
+      inherit (__.modules.home.environment) mkLocale;
+      inherit (__.modules.home.paths) mkUserPath mkSessionPaths;
+      inherit (__.modules.home.users) mkUsers;
+      inherit (__.modules.home.style) mkStyle;
     };
     external = {
       mkHomeModules = mkModules;
     };
   };
 
-  inherit (_.modules.home.users) mkUsers;
-  inherit (_.modules.evaluation) extend;
+  inherit (__.modules.home.users) mkUsers;
+  inherit (__.modules.evaluation) extend;
 
   /**
   Produce the complete Home Manager option block for the current host.

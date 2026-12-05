@@ -1,6 +1,6 @@
-{_, ...}: let
-  inherit (_.lists.construction) mkEnum;
-  inherit (_.trivial.tests) mkTest runTests;
+{__, ...}: let
+  inherit (__.lists.construction) mkEnum;
+  inherit (__.trivial.tests) mkTest runTests;
 
   /**
   User roles - system access and privilege levels.
@@ -26,13 +26,13 @@
   # Usage
   ```nix
   # Validate user role
-  _.enums.user.roles.validator.check { name = "Developer"; }  # => true
+  __.enums.user.roles.validator.check { name = "Developer"; }  # => true
 
   # Check if user has elevated privileges
-  _.isAnyInList [config.role] ["administrator" "developer" "poweruser"] true
+  __.isAnyInList [config.role] ["administrator" "developer" "poweruser"] true
 
   # Get all available roles
-  _.enums.user.roles.values
+  __.enums.user.roles.values
   ```
   */
   roles = mkEnum {

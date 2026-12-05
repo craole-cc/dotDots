@@ -109,7 +109,7 @@
         ../../Modules/nix/home/terminal/core/warp/default.nix
         {
           options = {
-            _.resolved.interface.panels.active = option lib.types.str "none";
+            __.resolved.interface.panels.active = option lib.types.str "none";
             home = {
               packages = option (lib.types.listOf lib.types.package) [];
               sessionVariables = option (lib.types.attrsOf lib.types.str) {};
@@ -144,8 +144,8 @@
       };
       modules = [
         {
-          _.resolved.interface.panels.active = "dms-shell";
-          _.resolved.terminal.emulators = {
+          __.resolved.interface.panels.active = "dms-shell";
+          __.resolved.terminal.emulators = {
             kitty.defined = {
               package = fixturePackage "custom-kitty";
               settings.copy_on_select = "primary";
@@ -168,16 +168,16 @@
     }).config;
   aliases =
     (enabledEvaluation.extendModules {
-      modules = [{_.resolved.terminal.emulators.warp-terminal.defined.package = fixturePackage "custom-warp";}];
+      modules = [{__.resolved.terminal.emulators.warp-terminal.defined.package = fixturePackage "custom-warp";}];
     }).config;
 in
-  assert enabled._.defaults.terminal == disabled._.defaults.terminal;
+  assert enabled.__.defaults.terminal == disabled.__.defaults.terminal;
   assert enabled.programs.kitty.enable && enabled.programs.foot.enable;
   assert !disabled.programs.kitty.enable && !disabled.programs.foot.enable;
   assert disabled.home.packages == [];
   assert enabled.programs.foot.server.enable;
-  assert lib.length enabled._.resolved.terminal.emulators.foot.defined.home.packages == 5;
-  assert enabled._.defaults.terminal.emulators.foot.settings.main.font == "monospace:size=8";
+  assert lib.length enabled.__.resolved.terminal.emulators.foot.defined.home.packages == 5;
+  assert enabled.__.defaults.terminal.emulators.foot.settings.main.font == "monospace:size=8";
   assert customised.programs.kitty.package.name == "custom-kitty";
   assert customised.programs.kitty.settings.copy_on_select == "primary";
   assert customised.programs.kitty.settings.background_opacity == 0.75;
@@ -191,10 +191,10 @@ in
   assert customised.home.shellAliases.ft == "feet";
   assert lib.elem (fixturePackage "foot-extra") customised.home.packages;
   assert lib.elem (fixturePackage "custom-warp") customised.home.packages;
-  assert customised._.resolved.terminal.emulators.warp-terminal.defined.alias == null;
-  assert customised._.resolved.terminal.emulators.warp-terminal.derived.home.packages == [(fixturePackage "custom-warp")];
-  assert aliases._.resolved.terminal.emulators.warp-terminal.defined.alias.target.name == "custom-warp";
-  assert !(enabled._.resolved.terminal.emulators.warp-terminal.defined.pkg ? exeOf);
-  assert customised._.updates.terminal.emulators.kitty.settings.copy_on_select == "primary";
-  assert customised._.defaults.terminal.emulators.kitty.settings.copy_on_select == "clipboard";
-  assert customised._.updates.terminal.emulators.foot.settings.main.font == "custom:size=12"; {passed = true;}
+  assert customised.__.resolved.terminal.emulators.warp-terminal.defined.alias == null;
+  assert customised.__.resolved.terminal.emulators.warp-terminal.derived.home.packages == [(fixturePackage "custom-warp")];
+  assert aliases.__.resolved.terminal.emulators.warp-terminal.defined.alias.target.name == "custom-warp";
+  assert !(enabled.__.resolved.terminal.emulators.warp-terminal.defined.pkg ? exeOf);
+  assert customised.__.updates.terminal.emulators.kitty.settings.copy_on_select == "primary";
+  assert customised.__.defaults.terminal.emulators.kitty.settings.copy_on_select == "clipboard";
+  assert customised.__.updates.terminal.emulators.foot.settings.main.font == "custom:size=12"; {passed = true;}

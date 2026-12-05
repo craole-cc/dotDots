@@ -1,4 +1,4 @@
-{_, ...}: let
+{__, ...}: let
   __exports = {
     internal = {
       inherit
@@ -16,18 +16,18 @@
     };
   };
 
-  inherit (_.attrsets.access) attrByPath;
-  inherit (_.content.emptiness) isNotEmpty;
+  inherit (__.attrsets.access) attrByPath;
+  inherit (__.content.emptiness) isNotEmpty;
   inherit
-    (_.lists.predicates)
+    (__.lists.predicates)
     all
     any
     elem
     isList
     ;
-  inherit (_.lists.construction) toList;
-  inherit (_.types.generators) validate;
-  inherit (_.types.predicates) isAttrs;
+  inherit (__.lists.construction) toList;
+  inherit (__.types.generators) validate;
+  inherit (__.types.predicates) isAttrs;
 
   /**
   Check whether a value is an attribute set.
@@ -304,8 +304,8 @@ in
     __rootAliases = __exports.external;
 
     __tests = let
-      inherit (_.debug.assertions) mkTest mkThrows;
-      inherit (_.debug.runners) runTests;
+      inherit (__.debug.assertions) mkTest mkThrows;
+      inherit (__.debug.runners) runTests;
     in
       runTests {
         isAttrs = {

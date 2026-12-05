@@ -1,4 +1,4 @@
-{_, ...}: let
+{__, ...}: let
   __doc = ''
     Hardware capability normalisation.
     Derives boolean flags from `host.functionalities` and device specs,
@@ -12,17 +12,17 @@
     };
   };
 
-  inherit (_.attrsets.access) attrValues;
-  inherit (_.attrsets.aggregation) recursiveUpdate;
-  inherit (_.attrsets.transformation) filterAttrs;
-  inherit (_.lists.access) elemAt head length;
-  inherit (_.lists.predicates) any elem isIn;
-  inherit (_.lists.selection) filter;
-  inherit (_.types.predicates) isAttrs isList isString;
-  inherit (_.strings.construction) splitString;
-  inherit (_.strings.transformation) toLower;
-  inherit (_.lists.enums.gui) desktopEnvironments windowManagers;
-  inherit (_.lists.enums.hardware) functionalities;
+  inherit (__.attrsets.access) attrValues;
+  inherit (__.attrsets.aggregation) recursiveUpdate;
+  inherit (__.attrsets.transformation) filterAttrs;
+  inherit (__.lists.access) elemAt head length;
+  inherit (__.lists.predicates) any elem isIn;
+  inherit (__.lists.selection) filter;
+  inherit (__.types.predicates) isAttrs isList isString;
+  inherit (__.strings.construction) splitString;
+  inherit (__.strings.transformation) toLower;
+  inherit (__.lists.enums.gui) desktopEnvironments windowManagers;
+  inherit (__.lists.enums.hardware) functionalities;
 
   dualBootValues = [
     (functionalities.resolve "dualboot-windows")

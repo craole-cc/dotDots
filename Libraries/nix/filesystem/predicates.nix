@@ -1,4 +1,4 @@
-{_, ...}: let
+{__, ...}: let
   exports = rec {
     internal = {
       inherit
@@ -16,12 +16,12 @@
     external = internal;
   };
 
-  inherit (_.debug.assertions) mkTest mkTest';
-  inherit (_.debug.runners) runTests;
-  inherit (_.filesystem.paths) flakeOrNull;
-  inherit (_.lists.predicates) elem;
-  inherit (_.types.predicates) isPath isStorePath;
-  inherit (_.strings.predicates) isString hasSuffix;
+  inherit (__.debug.assertions) mkTest mkTest';
+  inherit (__.debug.runners) runTests;
+  inherit (__.filesystem.paths) flakeOrNull;
+  inherit (__.lists.predicates) elem;
+  inherit (__.types.predicates) isPath isStorePath;
+  inherit (__.strings.predicates) isString hasSuffix;
 
   /**
   Check whether a path exists on disk at evaluation time.

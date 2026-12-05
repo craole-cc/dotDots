@@ -1,17 +1,17 @@
-{_, ...}: let
-  inherit (_.applications.registry) resolve;
-  inherit (_.attrsets.access) attrByPath attrValues;
-  inherit (_.lists.construction) concatLists genList;
-  inherit (_.attrsets.construction) genAttrs;
-  inherit (_.lists.transformation) unique;
-  inherit (_.attrsets.aggregation) recursiveUpdate;
-  inherit (_.strings.predicates) hasInfix;
-  inherit (_.strings.transformation) toLower;
-  inherit (_.attrsets.transformation) mapAttrs;
-  inherit (_.lists.access) head length;
-  inherit (_.lists.predicates) any elem;
-  inherit (_.lists.transformation) imap0;
-  inherit (_.schema.packages) merge policyFields roleView toApplications;
+{__, ...}: let
+  inherit (__.applications.registry) resolve;
+  inherit (__.attrsets.access) attrByPath attrValues;
+  inherit (__.lists.construction) concatLists genList;
+  inherit (__.attrsets.construction) genAttrs;
+  inherit (__.lists.transformation) unique;
+  inherit (__.attrsets.aggregation) recursiveUpdate;
+  inherit (__.strings.predicates) hasInfix;
+  inherit (__.strings.transformation) toLower;
+  inherit (__.attrsets.transformation) mapAttrs;
+  inherit (__.lists.access) head length;
+  inherit (__.lists.predicates) any elem;
+  inherit (__.lists.transformation) imap0;
+  inherit (__.schema.packages) merge policyFields roleView toApplications;
 
   __exports = {
     internal = {inherit defaults uiDefaults mkApplications;};
@@ -258,7 +258,7 @@
       if selections != null
       then {packages = selections;}
       else merge host user;
-    packages = _.schema.packages.resolve {
+    packages = __.schema.packages.resolve {
       record = merge {packages = defaults;} selection;
       inherit protocol;
     };
@@ -306,7 +306,7 @@
     # Host requirements remain installed even when a user's ordered preference
     # replaces the host group. Coding selects toolchains in its own module.
     requiredPackages = unique (concatLists (attrValues (removeAttrs
-      (_.schema.packages.resolve {
+      (__.schema.packages.resolve {
         record = host;
         inherit protocol;
       })

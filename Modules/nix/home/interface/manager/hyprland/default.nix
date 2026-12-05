@@ -134,7 +134,7 @@
         local active = hl.get_active_window()
         local active_address = active and active.address or nil
 
-        for _, window in ipairs(hl.get_windows()) do
+        for __. window in ipairs(hl.get_windows()) do
           local workspace = window.workspace
           if window.mapped
             and window.focus_history_id >= 0

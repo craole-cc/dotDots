@@ -1,4 +1,4 @@
-{_, ...}: let
+{__, ...}: let
   meta = let
     doc = ''
       Source registry predicates.
@@ -30,10 +30,10 @@
     inherit doc exports;
   };
 
-  inherit (_.attrsets.access) attrValues;
-  inherit (_.content.emptiness) isNotEmpty;
-  inherit (_.lists.access) head;
-  inherit (_.types.predicates) isAttrs;
+  inherit (__.attrsets.access) attrValues;
+  inherit (__.content.emptiness) isNotEmpty;
+  inherit (__.lists.access) head;
+  inherit (__.types.predicates) isAttrs;
 
   /**
   Return `true` when `tree` is a non-empty attrset whose first value is

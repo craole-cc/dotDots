@@ -1,5 +1,5 @@
 {
-  _,
+  __,
   __moduleRef,
   ...
 }: let
@@ -61,26 +61,26 @@
     in {inherit internal external;};
   };
 
-  inherit (_.attrsets.access) attrByPath attrValues;
-  inherit (_.attrsets.predicates) hasAttrByPath;
-  inherit (_.attrsets.construction) listToAttrs optionalAttrs;
-  inherit (_.attrsets.predicates) hasAttr isAttrs;
-  inherit (_.content.emptiness) isNotEmpty;
-  inherit (_.content.fallback) firstNonEmpty;
-  inherit (_.debug.assertions) withContext mkTest mkTest';
-  inherit (_.debug.module) mkModuleDebug;
-  inherit (_.debug.runners) runTests;
-  inherit (_.debug.tracing) addErrorContext traceIf tryEval;
-  inherit (_.filesystem.resolution) getFlakePath;
-  inherit (_.hardware.system) getSystems getSystemOrDefault;
-  inherit (_.lists.predicates) all elem isList;
-  inherit (_.lists.access) elemAt head findFirst;
-  inherit (_.lists.construction) optionals toList;
-  inherit (_.lists.transformation) filter;
-  inherit (_.strings.construction) concatStringsSep optionalString splitString splitStringBy;
-  inherit (_.strings.transformation) toLower;
-  inherit (_.strings.predicates) isString;
-  inherit (_.types.predicates) isDerivation;
+  inherit (__.attrsets.access) attrByPath attrValues;
+  inherit (__.attrsets.predicates) hasAttrByPath;
+  inherit (__.attrsets.construction) listToAttrs optionalAttrs;
+  inherit (__.attrsets.predicates) hasAttr isAttrs;
+  inherit (__.content.emptiness) isNotEmpty;
+  inherit (__.content.fallback) firstNonEmpty;
+  inherit (__.debug.assertions) withContext mkTest mkTest';
+  inherit (__.debug.module) mkModuleDebug;
+  inherit (__.debug.runners) runTests;
+  inherit (__.debug.tracing) addErrorContext traceIf tryEval;
+  inherit (__.filesystem.resolution) getFlakePath;
+  inherit (__.hardware.system) getSystems getSystemOrDefault;
+  inherit (__.lists.predicates) all elem isList;
+  inherit (__.lists.access) elemAt head findFirst;
+  inherit (__.lists.construction) optionals toList;
+  inherit (__.lists.transformation) filter;
+  inherit (__.strings.construction) concatStringsSep optionalString splitString splitStringBy;
+  inherit (__.strings.transformation) toLower;
+  inherit (__.strings.predicates) isString;
+  inherit (__.types.predicates) isDerivation;
 
   debug = mkModuleDebug __moduleRef;
 
@@ -426,9 +426,9 @@
   Resolve package attribute sets or individual package derivations.
 
   Modes:
-  1. _System Package Set Resolution (when `targets` is null/omitted)_. Extracts and returns the `legacyPackages.${system}` attribute set from flake inputs or nixpkgs.
+  1. _System Package Set Resolution (when `targets` is null/omitted)__. Extracts and returns the `legacyPackages.${system}` attribute set from flake inputs or nixpkgs.
 
-  2. _Target Package List Resolution (when `targets` is provided)_. Resolves a list of strings, preference fallback lists, or package derivations into concrete derivations.
+  2. _Target Package List Resolution (when `targets` is provided)__. Resolves a list of strings, preference fallback lists, or package derivations into concrete derivations.
 
   # Input
   `pkgs`
@@ -756,7 +756,7 @@
   flakeAttrs = {
     flake ? {},
     self ? {},
-    # host ? _defaults.schema.hosts.default,
+    # host ? __defaults.schema.hosts.default,
     # path ? host.home,
     path,
   }: let

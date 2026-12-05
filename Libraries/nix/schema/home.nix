@@ -1,18 +1,18 @@
-{_, ...}: let
-  inherit (_.attrsets.access) attrNames attrValues;
-  inherit (_.attrsets.construction) listToAttrs optionalAttrs;
-  inherit (_.attrsets.aggregation) recursiveUpdate;
-  inherit (_.attrsets.transformation) mapAttrs filterAttrs;
-  inherit (_.lists.access) head length;
-  inherit (_.lists.predicates) elem;
-  inherit (_.lists.transformation) sort;
-  inherit (_.strings.construction) hashToInt;
-  inherit (_.filesystem.construction) mkTree;
-  inherit (_.schema.packages) merge normalize policyFields;
-  inherit (_.schema.ui) mkUI;
-  inherit (_.schema.fonts) getFonts;
-  inherit (_.schema.theme) mkTheme;
-  inherit (_.types.predicates) isList;
+{__, ...}: let
+  inherit (__.attrsets.access) attrNames attrValues;
+  inherit (__.attrsets.construction) listToAttrs optionalAttrs;
+  inherit (__.attrsets.aggregation) recursiveUpdate;
+  inherit (__.attrsets.transformation) mapAttrs filterAttrs;
+  inherit (__.lists.access) head length;
+  inherit (__.lists.predicates) elem;
+  inherit (__.lists.transformation) sort;
+  inherit (__.strings.construction) hashToInt;
+  inherit (__.filesystem.construction) mkTree;
+  inherit (__.schema.packages) merge normalize policyFields;
+  inherit (__.schema.ui) mkUI;
+  inherit (__.schema.fonts) getFonts;
+  inherit (__.schema.theme) mkTheme;
+  inherit (__.types.predicates) isList;
 
   mkUser = {
     name,

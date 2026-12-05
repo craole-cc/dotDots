@@ -1,12 +1,12 @@
-{_, ...}: let
-  inherit (_.content.emptiness) isNotEmpty;
-  inherit (_.content.fallback) orDefault;
-  inherit (_.debug.assertions) mkTest mkTest';
-  inherit (_.debug.runners) runTests;
-  inherit (_.attrsets.access) catAttrs;
-  inherit (_.attrsets.transformation) mapAttrsToList;
-  inherit (_.lists.access) head;
-  inherit (_.lists.transformation) sort;
+{__, ...}: let
+  inherit (__.content.emptiness) isNotEmpty;
+  inherit (__.content.fallback) orDefault;
+  inherit (__.debug.assertions) mkTest mkTest';
+  inherit (__.debug.runners) runTests;
+  inherit (__.attrsets.access) catAttrs;
+  inherit (__.attrsets.transformation) mapAttrsToList;
+  inherit (__.lists.access) head;
+  inherit (__.lists.transformation) sort;
 
   getAll = {
     host ? {},

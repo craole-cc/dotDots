@@ -1,9 +1,9 @@
-{_, ...}: let
-  inherit (_.strings) concatStringsSep;
-  inherit (_.attrsets) attrNames;
-  inherit (_.lists) elem take length;
+{__, ...}: let
+  inherit (__.strings) concatStringsSep;
+  inherit (__.attrsets) attrNames;
+  inherit (__.lists) elem take length;
   inherit
-    (_.types.predicates)
+    (__.types.predicates)
     isAttrs
     isBinaryString
     isBool
@@ -11,7 +11,7 @@
     isString
     typeOf
     ;
-  inherit (_.trivial.tests) mkTest runTests mkThrows;
+  inherit (__.trivial.tests) mkTest runTests mkThrows;
 
   normalizeType = t:
     {

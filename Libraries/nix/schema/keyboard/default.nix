@@ -1,16 +1,16 @@
-{_, ...}: let
-  inherit (_.attrsets.access) attrNames;
-  inherit (_.attrsets.aggregation) recursiveUpdate;
-  inherit (_.attrsets.construction) listToAttrs;
-  inherit (_.attrsets.transformation) mapAttrs;
-  inherit (_.lists.access) elemAt head length tail;
-  inherit (_.lists.aggregation) concatMap foldl';
-  inherit (_.lists.selection) filter;
-  inherit (_.lists.predicates) any;
-  inherit (_.lists.transformation) imap0;
-  inherit (_.strings.construction) concatStringsSep fromJSON splitString;
-  inherit (_.strings.transformation) toUpper;
-  inherit (_.types.predicates) isAttrs isList;
+{__, ...}: let
+  inherit (__.attrsets.access) attrNames;
+  inherit (__.attrsets.aggregation) recursiveUpdate;
+  inherit (__.attrsets.construction) listToAttrs;
+  inherit (__.attrsets.transformation) mapAttrs;
+  inherit (__.lists.access) elemAt head length tail;
+  inherit (__.lists.aggregation) concatMap foldl';
+  inherit (__.lists.selection) filter;
+  inherit (__.lists.predicates) any;
+  inherit (__.lists.transformation) imap0;
+  inherit (__.strings.construction) concatStringsSep fromJSON splitString;
+  inherit (__.strings.transformation) toUpper;
+  inherit (__.types.predicates) isAttrs isList;
 
   inherit (import ./applications.nix) categories legacyAliases;
   ranks = ["primary" "secondary" "tertiary"];

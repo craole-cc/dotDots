@@ -1,8 +1,8 @@
-{_, ...}: let
-  inherit (_.attrsets.transformation) mapAttrs;
-  inherit (_.lists.transformation) imap0;
-  inherit (_.strings.construction) concatStringsSep;
-  inherit (_.strings.transformation) stripHash;
+{__, ...}: let
+  inherit (__.attrsets.transformation) mapAttrs;
+  inherit (__.lists.transformation) imap0;
+  inherit (__.strings.construction) concatStringsSep;
+  inherit (__.strings.transformation) stripHash;
 
   # Format each color with its zero-based index (as a string), then join the lines.
   mkLines = format: colors:

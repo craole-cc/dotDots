@@ -18,7 +18,7 @@
         ../../../Modules/nix/home/ai/agents/shared
         ({lib, ...}: {
           options = {
-            _.resolved.ai.agents = {
+            __.resolved.ai.agents = {
               pi.defined.enable = lib.mkOption {
                 type = lib.types.bool;
                 default = piEnabled;
@@ -28,7 +28,7 @@
                 default = deepseekEnabled;
               };
             };
-            _.outputs = lib.mkOption {
+            __.outputs = lib.mkOption {
               type = lib.types.attrsOf lib.types.anything;
               default = {};
             };

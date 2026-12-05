@@ -1,5 +1,5 @@
 {
-  _,
+  __,
   __moduleRef,
   ...
 }: let
@@ -34,10 +34,10 @@
     inherit doc exports functions;
   };
 
-  inherit (_.applications.selection) withFlag withoutFlag;
-  inherit (_.debug.format) mkExample;
-  inherit (_.debug.module.mkModule __moduleRef) withDoc;
-  inherit (_.types.predicates) isAttrs isString;
+  inherit (__.applications.selection) withFlag withoutFlag;
+  inherit (__.debug.format) mkExample;
+  inherit (__.debug.module.mkModule __moduleRef) withDoc;
+  inherit (__.types.predicates) isAttrs isString;
 
   /**
   Partition an attribute set into two subsets based on the presence or absence
@@ -141,8 +141,8 @@ in
     __docs = meta.doc;
     __rootAliases = meta.exports.alias;
     __tests = let
-      inherit (_.debug.assertions) mkTest;
-      inherit (_.debug.runners) runTests;
+      inherit (__.debug.assertions) mkTest;
+      inherit (__.debug.runners) runTests;
 
       apps = {
         alpha = {

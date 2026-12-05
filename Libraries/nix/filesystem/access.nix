@@ -1,8 +1,8 @@
-{_, ...}: let
-  inherit (_.filesystem.access) readFile;
-  inherit (_.filesystem.primitives) concat;
-  inherit (_.strings.construction) fromJSON;
-  inherit (_.attrsets.predicates) isAttrs;
+{__, ...}: let
+  inherit (__.filesystem.access) readFile;
+  inherit (__.filesystem.primitives) concat;
+  inherit (__.strings.construction) fromJSON;
+  inherit (__.attrsets.predicates) isAttrs;
 
   exports = let
     aliases = {readJSONFile = readJSON;};

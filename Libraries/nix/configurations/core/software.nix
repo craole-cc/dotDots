@@ -1,4 +1,4 @@
-{_, ...}: let
+{__, ...}: let
   meta = let
     doc = ''
       # Core Software [Layer 3]
@@ -37,9 +37,9 @@
 
       ## Dependencies
 
-      - `_.sources.predicates`    - lockFileHas
-      - `_.attrsets.*`            - construction, merging, transformation
-      - `_.modules.construction`  - mkForce
+      - `__.sources.predicates`    - lockFileHas
+      - `__.attrsets.*`            - construction, merging, transformation
+      - `__.modules.construction`  - mkForce
     '';
     functions = {inherit mkNix mkMaintenance mkFetch;};
     exports = {
@@ -51,17 +51,17 @@
     };
   in {inherit doc exports functions;};
 
-  inherit (_.attrsets.access) attrValues;
-  inherit (_.attrsets.aggregation) recursiveUpdate;
-  inherit (_.attrsets.transformation) filterAttrs;
-  inherit (_.filesystem.access) readFile;
-  inherit (_.lists.construction) concatLists toList;
-  inherit (_.lists.predicates) all;
-  inherit (_.lists.transformation) uniqueStrings;
-  inherit (_.modules.construction) mkForce;
-  inherit (_.sources.access) getExe';
-  inherit (_.strings.construction) concat;
-  inherit (_.strings.transformation) escapeShellArg;
+  inherit (__.attrsets.access) attrValues;
+  inherit (__.attrsets.aggregation) recursiveUpdate;
+  inherit (__.attrsets.transformation) filterAttrs;
+  inherit (__.filesystem.access) readFile;
+  inherit (__.lists.construction) concatLists toList;
+  inherit (__.lists.predicates) all;
+  inherit (__.lists.transformation) uniqueStrings;
+  inherit (__.modules.construction) mkForce;
+  inherit (__.sources.access) getExe';
+  inherit (__.strings.construction) concat;
+  inherit (__.strings.transformation) escapeShellArg;
   /**
     Build a NixOS configuration fragment for the Nix daemon and system state.
 
@@ -138,7 +138,7 @@
 
   mkFetch = {
     name ? "sysfo",
-    toolkit ? _.tools.construction.mkToolkit {inherit inputs pkgs;},
+    toolkit ? __.tools.construction.mkToolkit {inherit inputs pkgs;},
     inputs ? {},
     pkgs,
     paths,

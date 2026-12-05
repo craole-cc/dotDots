@@ -1,6 +1,6 @@
 {
-  _,
-  _defaults,
+  __,
+  __defaults,
   ...
 }: let
   meta = {
@@ -34,11 +34,11 @@
     };
   };
 
-  inherit (_.modules.construction) mkHome mkIf;
-  inherit (_.modules.args) mkExtraSpecialArgs;
+  inherit (__.modules.construction) mkHome mkIf;
+  inherit (__.modules.args) mkExtraSpecialArgs;
 
   mkStaged = {
-    top ? _defaults.names.top,
+    top ? __defaults.names.top,
     condition ? true,
     payload,
   }: [

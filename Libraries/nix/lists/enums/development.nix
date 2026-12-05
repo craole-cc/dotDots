@@ -1,6 +1,6 @@
-{_, ...}: let
-  inherit (_.lists.construction) mkEnum;
-  inherit (_.trivial.tests) mkTest runTests;
+{__, ...}: let
+  inherit (__.lists.construction) mkEnum;
+  inherit (__.trivial.tests) mkTest runTests;
   /**
   Development languages - programming and scripting languages.
 

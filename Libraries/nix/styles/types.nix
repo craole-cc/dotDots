@@ -1,4 +1,4 @@
-{_, ...}: let
+{__, ...}: let
   meta = let
     doc = ''
       Compatibility aggregate for style types.
@@ -13,10 +13,10 @@
     '';
     exports = {
       local = {
-        inherit (_.styles.icons.types) icon;
-        inherit (_.styles.cursors.types) polarity;
-        inherit (_.styles.themes.types) theme;
-        inherit (_.styles.opacity.types) opacity;
+        inherit (__.styles.icons.types) icon;
+        inherit (__.styles.cursors.types) polarity;
+        inherit (__.styles.themes.types) theme;
+        inherit (__.styles.opacity.types) opacity;
       };
       alias = {};
     };

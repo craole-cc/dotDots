@@ -1,21 +1,21 @@
-{_, ...}: let
-  inherit (_.attrsets.access) attrByPath;
-  inherit (_.attrsets.predicates) hasAttrByPath;
-  inherit (_.lists.predicates) all;
-  inherit (_.lists.selection) filter;
-  inherit (_.lists.transformation) unique;
-  inherit (_.lists.aggregation) concatMap;
-  inherit (_.lists.access) elemAt length;
-  inherit (_.schema.packages) resolveGroup;
-  inherit (_.applications.registry) resolve;
-  inherit (_.applications.runtime) resolvePackage;
-  inherit (_.types.predicates) isAttrs isFunction isList isString;
+{__, ...}: let
+  inherit (__.attrsets.access) attrByPath;
+  inherit (__.attrsets.predicates) hasAttrByPath;
+  inherit (__.lists.predicates) all;
+  inherit (__.lists.selection) filter;
+  inherit (__.lists.transformation) unique;
+  inherit (__.lists.aggregation) concatMap;
+  inherit (__.lists.access) elemAt length;
+  inherit (__.schema.packages) resolveGroup;
+  inherit (__.applications.registry) resolve;
+  inherit (__.applications.runtime) resolvePackage;
+  inherit (__.types.predicates) isAttrs isFunction isList isString;
 
   selectionNames = default: config:
     if config == {}
     then filter (name: name != null) [default]
     else if isAttrs config
-    then (_.schema.packages.resolve {record.applications.selection = config;}).selection or (filter (name: name != null) [default])
+    then (__.schema.packages.resolve {record.applications.selection = config;}).selection or (filter (name: name != null) [default])
     else
       resolveGroup {
         name = "selection";

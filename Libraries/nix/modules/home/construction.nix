@@ -1,4 +1,4 @@
-{_, ...}: let
+{__, ...}: let
   __doc = ''
     Produce the complete Home Manager option block for the current host.
 
@@ -16,24 +16,22 @@
     # Returns:
     A module fragment defining the `home-manager` configuration block.
   '';
-
   __exports = {
     internal = {
-      inherit mkModules;
-      mkHome = mkModules;
-      inherit (_.modules.home.control) mkKeyboard;
-      inherit (_.modules.home.environment) mkLocale;
-      inherit (_.modules.home.paths) mkUserPath mkSessionPaths;
-      inherit (_.modules.home.users) mkUsers;
-      inherit (_.modules.home.style) mkStyle;
+      inherit mkHomeConfiguration mkHomeModules;
+      mkModules = mkHomeModules;
+      mkConfiguration = mkHomeConfiguration;
+      inherit (__.modules.home.control) mkKeyboard;
+      inherit (__.modules.home.environment) mkLocale;
+      inherit (__.modules.home.paths) mkUserPath mkSessionPaths;
+      inherit (__.modules.home.users) mkUsers;
+      inherit (__.modules.home.style) mkStyle;
     };
-    external = {
-      mkHomeModules = mkModules;
-    };
+    external = {inherit mkHomeConfiguration mkHomeModules;};
   };
 
-  inherit (_.modules.home.users) mkUsers;
-  inherit (_.modules.evaluation) extend;
+  inherit (__.modules.home.users) mkUsers;
+  inherit (__.modules.evaluation) extend;
 
   /**
   Produce the complete Home Manager option block for the current host.
@@ -52,19 +50,26 @@
   # Returns:
     A module fragment defining the `home-manager` configuration block.
   */
-  mkModules = {
+  mkHomeModules = {
     host,
     specialArgs,
     inputs,
     modules,
+    backupFileExtension ? "hm-backup",
+    overwriteBackup ? true,
+    useGlobalPkgs ? true,
+    useUserPackages ? true,
     ...
   }: {
     home-manager = {
-      backupFileExtension = "hm-backup";
-      overwriteBackup = true;
-      useGlobalPkgs = true;
-      useUserPackages = true;
+      inherit
+        backupFileExtension
+        overwriteBackup
+        useGlobalPkgs
+        useUserPackages
+        ;
       extraSpecialArgs =
+        mkExtraSpecialArgs {inherit specialArgs;}
         specialArgs
         // {
           lib = extend (_self: _super: {
@@ -74,6 +79,22 @@
       users = mkUsers {inherit inputs modules host;};
     };
   };
+
+  mkHomeConfiguration = {
+    specialArgs,
+    extraModules,
+    ...
+  }: let
+    inherit (specialArgs) inputs paths;
+    inherit (inputs.home-manager.lib) homeManagerConfiguration;
+    # modules = specialArgs.modules.home;
+  in
+    homeManagerConfiguration {
+      # inherit pkgs;
+      extraSpecialArgs = mkExtraSpecialArgs {inherit specialArgs;};
+      # modules = modules.home ++ [paths.home] ++ extraModules;
+      modules = [paths.home] ++ extraModules;
+    };
 in
   __exports.internal
   // {

@@ -1,4 +1,4 @@
-{_, ...}: let
+{__, ...}: let
   meta = let
     doc = ''
       Primitive application set selectors (Layer 3).
@@ -26,11 +26,11 @@
     inherit doc exports functions;
   };
 
-  inherit (_.applications.primitives) toValue;
-  inherit (_.attrsets.access) attrByPath;
-  inherit (_.attrsets.aggregation) recursiveUpdate;
-  inherit (_.attrsets.transformation) filterAttrs mapAttrs setAttrByPath;
-  inherit (_.attrsets.predicates) isAttrs;
+  inherit (__.applications.primitives) toValue;
+  inherit (__.attrsets.access) attrByPath;
+  inherit (__.attrsets.aggregation) recursiveUpdate;
+  inherit (__.attrsets.transformation) filterAttrs mapAttrs setAttrByPath;
+  inherit (__.attrsets.predicates) isAttrs;
 
   /**
   Select applications where a boolean field is `true`.

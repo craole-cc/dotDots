@@ -1,4 +1,4 @@
-{_, ...}: let
+{__, ...}: let
   __exports = {
     internal = {
       inherit
@@ -54,14 +54,14 @@
     mkType = toOptionType;
   };
 
-  inherit (_.attrsets.construction) optionalAttrs;
-  inherit (_.options.construction) mkOption mergeUniqueOption mkOptionType;
-  inherit (_.strings.construction) concat;
-  inherit (_.types.combinators) attrsOf either enum listOf nullOr;
-  inherit (_.types.primitives) str bool int float path;
-  inherit (_.types.predicates) isAttrs isString;
-  customTypes = _.types.checks;
-  mkEnumData = _.lists.construction.mkEnum;
+  inherit (__.attrsets.construction) optionalAttrs;
+  inherit (__.options.construction) mkOption mergeUniqueOption mkOptionType;
+  inherit (__.strings.construction) concat;
+  inherit (__.types.combinators) attrsOf either enum listOf nullOr;
+  inherit (__.types.primitives) str bool int float path;
+  inherit (__.types.predicates) isAttrs isString;
+  customTypes = __.types.checks;
+  mkEnumData = __.lists.construction.mkEnum;
 
   # Omits the `description` key entirely when null, so doc generators and
   # `nixos-option` see an absent field rather than an explicit null.
@@ -78,9 +78,9 @@
   mkAttrsOption = subtype: mkOptionOf (attrsOf subtype);
 
   /**
-  Bridges a `_.types.checks` type into a `lib.types`-compatible option type
+  Bridges a `__.types.checks` type into a `lib.types`-compatible option type
   for use with `mkOption`. Accepts either a type attrset directly or a string
-  name resolved from `_.types.checks`.
+  name resolved from `__.types.checks`.
 
   Primitive types are mapped to their `lib.types` equivalents to preserve
   correct merge semantics. Constrained types fall back to `mkOptionType`
@@ -89,7 +89,7 @@
   Primitive mappings: `"str"` | `"string"` → `str`, `"bool"` → `bool`,
   `"int"` → `int`, `"float"` → `float`, `"path"` → `path`.
 
-  Note: `customTypeOrName` must be a `_.types.checks` attrset or a string key
+  Note: `customTypeOrName` must be a `__.types.checks` attrset or a string key
   into it. Passing a bare `lib.types` value is not supported and will fail at
   evaluation time.
 
@@ -97,7 +97,7 @@
   `toOptionType :: (CustomType | String) -> OptionType`
 
   # Arguments
-  - `customTypeOrName`: A `_.types.checks` attrset, or a string key into `_.types.checks`.
+  - `customTypeOrName`: A `__.types.checks` attrset, or a string key into `__.types.checks`.
 
   # Examples
   ```nix
@@ -105,13 +105,13 @@
     mkOption { type = toOptionType "str"; }
 
     # Primitive via attrset
-    mkOption { type = toOptionType _.types.checks.bool; }
+    mkOption { type = toOptionType __.types.checks.bool; }
 
     # Constrained type via string
     mkOption { type = toOptionType "port"; }
 
     # Constrained type via attrset
-    mkOption { type = toOptionType (_.types.intBetween 1 100); }
+    mkOption { type = toOptionType (__.types.intBetween 1 100); }
   ```
   */
   toOptionType = customTypeOrName: let
@@ -231,7 +231,7 @@
   /**
   Creates a `mkOption` backed by an enum type, with optional nullability and
   list support. Accepts either a pre-built enum attrset (from
-  `_.lists.construction.mkEnum`) or a plain list of values, which will be
+  `__.lists.construction.mkEnum`) or a plain list of values, which will be
   passed through automatically.
 
   When `input` is a pre-built enum attrset containing a `nullable` field, that

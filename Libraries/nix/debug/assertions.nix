@@ -1,8 +1,8 @@
 # Test case constructors.
 # Use mkTest for documented tests, mkTest' for terse one-liners.
-{_, ...}: let
-  inherit (_.debug.assertions) assertMsg;
-  inherit (_.debug.tracing) addErrorContext deepSeq tryEval;
+{__, ...}: let
+  inherit (__.debug.assertions) assertMsg;
+  inherit (__.debug.tracing) addErrorContext deepSeq tryEval;
 
   assertMsgFunc = {
     name,

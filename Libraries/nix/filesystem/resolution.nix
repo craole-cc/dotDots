@@ -1,6 +1,6 @@
 {
-  _,
-  _defaults,
+  __,
+  __defaults,
   ...
 }: let
   __doc = ''
@@ -34,15 +34,15 @@
       // aliases;
   };
 
-  inherit (_.attrsets.construction) optionalAttrs;
-  inherit (_.attrsets.resolution) normalizePath;
-  inherit (_.content.emptiness) isEmpty;
-  inherit (_.debug.tracing) traceIf;
-  inherit (_.filesystem.predicates) isPathLike pathExists;
-  inherit (_.filesystem.traversal) importAttrs;
-  inherit (_.strings.construction) concat;
-  inherit (_.strings.predicates) hasSuffix;
-  inherit (_.types.predicates) isPath;
+  inherit (__.attrsets.construction) optionalAttrs;
+  inherit (__.attrsets.resolution) normalizePath;
+  inherit (__.content.emptiness) isEmpty;
+  inherit (__.debug.tracing) traceIf;
+  inherit (__.filesystem.predicates) isPathLike pathExists;
+  inherit (__.filesystem.traversal) importAttrs;
+  inherit (__.strings.construction) concat;
+  inherit (__.strings.predicates) hasSuffix;
+  inherit (__.types.predicates) isPath;
 
   mkPath = {
     root,
@@ -71,7 +71,7 @@
   */
   getFlakePath = {
     flake ? null,
-    # host ? _defaults.schema.hosts.default or {},
+    # host ? __defaults.schema.hosts.default or {},
     # path ? host.home,
     path,
   }: let
@@ -107,7 +107,7 @@
   */
   getFlake = {
     flake ? null,
-    host ? _defaults.schema.hosts.default or {},
+    host ? __defaults.schema.hosts.default or {},
     path ? host.home,
   }: let
     normalizedPath = getFlakePath {inherit flake path;};

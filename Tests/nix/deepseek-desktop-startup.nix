@@ -4,7 +4,7 @@
     ((flake.nixosConfigurations.Victus.extendModules {
       modules = [
         {
-          home-manager.users.craole._.resolved.ai.agents.deepseek.defined = {
+          home-manager.users.craole.__.resolved.ai.agents.deepseek.defined = {
             package = pkgs.writeShellScriptBin "dsh" "echo synthetic-backend";
             credentials.sources = [];
           };

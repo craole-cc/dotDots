@@ -1,4 +1,4 @@
-{_, ...}: let
+{__, ...}: let
   meta = let
     doc = ''
       # Core Style [Layer 3]
@@ -81,11 +81,11 @@
   in {
     inherit doc exports;
   };
-  inherit (_.attrsets) optionalAttrs recursiveUpdate;
-  inherit (_.modules) mkForce mkMerge;
-  inherit (_.strings.access) substring;
-  inherit (_.strings.predicates) hasInfix;
-  inherit (_.strings.transformation) toUpper;
+  inherit (__.attrsets) optionalAttrs recursiveUpdate;
+  inherit (__.modules) mkForce mkMerge;
+  inherit (__.strings.access) substring;
+  inherit (__.strings.predicates) hasInfix;
+  inherit (__.strings.transformation) toUpper;
 
   isIn = check: value: hasInfix (toUpper check) (toUpper value);
   toPascal = input: toUpper (substring 0 1 input) + substring 1 (-1) input;

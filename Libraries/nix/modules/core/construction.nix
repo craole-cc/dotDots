@@ -1,6 +1,6 @@
 {
-  _,
-  _defaults,
+  __,
+  __defaults,
   ...
 }: let
   meta = {
@@ -23,23 +23,20 @@
     '';
 
     exports = {
-      internal = let
-        functions = {inherit mkModules mkStaged;};
-        aliases = {
-          mkCore = mkModules;
-        };
-      in
-        {inherit functions aliases;} // functions // aliases;
-      external = {
-        mkCoreModules = mkModules;
+      internal = {
+        inherit mkCoreConfiguration mkCoreModules mkStagedCore;
+        mkStaged = mkStagedCore;
+        mkModules = mkCoreModules;
+        mkConfiguration = mkCoreConfiguration;
       };
+      external = {inherit mkCoreConfiguration mkCoreModules;};
     };
   };
 
-  inherit (_.modules.construction) mkHome mkIf;
+  inherit (__.modules.construction) mkHome mkIf;
 
-  mkStaged = {
-    top ? _defaults.names.top,
+  mkStagedCore = {
+    top ? __defaults.names.top,
     condition ? true,
     payload,
   }: [
@@ -64,7 +61,7 @@
   # Returns:
     A list of modules for the target host, including any host-local imports.
   */
-  mkModules = {
+  mkCoreModules = {
     host,
     # nixpkgs,
     inputs,
@@ -79,6 +76,20 @@
       modules = modules.home;
     })
   ];
+
+  mkCoreConfiguration = {
+    specialArgs,
+    extraModules ? [],
+  }: let
+    inherit (specialArgs) host inputs paths;
+    inherit (inputs.nixpkgs.lib) nixosSystem;
+    modules = specialArgs.modules.nixos;
+  in
+    nixosSystem {
+      inherit (host) system;
+      specialArgs = specialArgs // {inherit modules;};
+      modules = modules.core ++ [paths.core] ++ extraModules;
+    };
 in
   with meta.exports;
     internal

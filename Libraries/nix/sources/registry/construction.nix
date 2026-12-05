@@ -1,4 +1,4 @@
-{_, ...}: let
+{__, ...}: let
   meta = let
     doc = ''
       Source registry construction helpers.
@@ -41,16 +41,16 @@
     inherit doc exports;
   };
 
-  inherit (_.attrsets.access) attrNames attrValues;
-  inherit (_.attrsets.aggregation) recursiveUpdate;
-  inherit (_.attrsets.construction) listToAttrs;
-  inherit (_.attrsets.transformation) filterAttrs;
-  inherit (_.lists.aggregation) foldl';
-  inherit (_.lists.selection) filter;
-  inherit (_.lists.transformation) unique;
-  inherit (_.types.predicates) isAttrs isList isString;
+  inherit (__.attrsets.access) attrNames attrValues;
+  inherit (__.attrsets.aggregation) recursiveUpdate;
+  inherit (__.attrsets.construction) listToAttrs;
+  inherit (__.attrsets.transformation) filterAttrs;
+  inherit (__.lists.aggregation) foldl';
+  inherit (__.lists.selection) filter;
+  inherit (__.lists.transformation) unique;
+  inherit (__.types.predicates) isAttrs isList isString;
   inherit
-    (_.sources.registry.resolution)
+    (__.sources.registry.resolution)
     lookup
     normalize
     ;

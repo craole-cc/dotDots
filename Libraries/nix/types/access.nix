@@ -1,4 +1,4 @@
-{_, ...}: let
+{__, ...}: let
   meta = let
     doc = ''
       # Style Types
@@ -18,11 +18,11 @@
       };
     };
   in {inherit doc exports;};
-  inherit (_.attrsets.access) attrNames;
-  inherit (_.lists.access) head;
-  inherit (_.lists.construction) optionals;
-  inherit (_.types.access) typeOf;
-  inherit (_.strings.access) substring;
+  inherit (__.attrsets.access) attrNames;
+  inherit (__.lists.access) head;
+  inherit (__.lists.construction) optionals;
+  inherit (__.types.access) typeOf;
+  inherit (__.strings.access) substring;
 
   headOf = val: let
     msg = {

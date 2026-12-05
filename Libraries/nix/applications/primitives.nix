@@ -1,4 +1,4 @@
-{_, ...}: let
+{__, ...}: let
   meta = let
     doc = ''
       Primitive field and value helpers (Layer 1).
@@ -30,12 +30,12 @@
     inherit doc exports functions;
   };
 
-  inherit (_.lists.predicates) isList;
-  inherit (_.lists.selection) filter;
-  inherit (_.lists.transformation) unique;
-  inherit (_.strings.construction) concatStringsSep optionalString splitString;
-  inherit (_.strings.transformation) toPascal;
-  inherit (_.attrsets.access) attrByPath attrValues;
+  inherit (__.lists.predicates) isList;
+  inherit (__.lists.selection) filter;
+  inherit (__.lists.transformation) unique;
+  inherit (__.strings.construction) concatStringsSep optionalString splitString;
+  inherit (__.strings.transformation) toPascal;
+  inherit (__.attrsets.access) attrByPath attrValues;
 
   /**
   Normalize a field identifier into a path segment list.

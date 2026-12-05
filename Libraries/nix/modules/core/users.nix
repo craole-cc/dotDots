@@ -1,9 +1,9 @@
-{_, ...}: let
-  inherit (_.attrsets.resolution) package;
-  inherit (_.lists.predicates) isIn;
-  inherit (_.attrsets.construction) mapAttrs;
-  inherit (_.lists.access) head;
-  inherit (_.lists.construction) optionals;
+{__, ...}: let
+  inherit (__.attrsets.resolution) package;
+  inherit (__.lists.predicates) isIn;
+  inherit (__.attrsets.construction) mapAttrs;
+  inherit (__.lists.access) head;
+  inherit (__.lists.construction) optionals;
 
   exports = {
     internal = {

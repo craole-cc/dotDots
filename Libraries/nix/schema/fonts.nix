@@ -1,16 +1,16 @@
-{_, ...}: let
-  inherit (_.attrsets.access) attrNames attrValues;
-  inherit (_.attrsets.aggregation) recursiveUpdate;
-  inherit (_.attrsets.construction) listToAttrs;
-  inherit (_.attrsets.transformation) mapAttrs;
-  inherit (_.lists.access) elemAt length;
-  inherit (_.lists.aggregation) concatMap;
-  inherit (_.lists.construction) concatLists genList optional toList;
-  inherit (_.lists.transformation) filter unique;
-  inherit (_.strings.access) substring;
-  inherit (_.strings.construction) concat;
-  inherit (_.strings.transformation) toUpper;
-  inherit (_.types.predicates) isAttrs isFloat isInt isString;
+{__, ...}: let
+  inherit (__.attrsets.access) attrNames attrValues;
+  inherit (__.attrsets.aggregation) recursiveUpdate;
+  inherit (__.attrsets.construction) listToAttrs;
+  inherit (__.attrsets.transformation) mapAttrs;
+  inherit (__.lists.access) elemAt length;
+  inherit (__.lists.aggregation) concatMap;
+  inherit (__.lists.construction) concatLists genList optional toList;
+  inherit (__.lists.transformation) filter unique;
+  inherit (__.strings.access) substring;
+  inherit (__.strings.construction) concat;
+  inherit (__.strings.transformation) toUpper;
+  inherit (__.types.predicates) isAttrs isFloat isInt isString;
 
   ranks = rec {
     canonical = ["primary" "secondary" "tertiary"];

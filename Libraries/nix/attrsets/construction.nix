@@ -1,4 +1,4 @@
-{_, ...}: let
+{__, ...}: let
   meta = let
     doc = "";
     functions = {inherit optionalAttr asAttrs;};
@@ -10,10 +10,10 @@
     inherit doc exports functions;
   };
 
-  inherit (_.attrsets.predicates) isAttrs;
-  inherit (_.attrsets.construction) optionalAttrs;
-  inherit (_.lists.access) elemAt length;
-  inherit (_.types.predicates) isBool isList;
+  inherit (__.attrsets.predicates) isAttrs;
+  inherit (__.attrsets.construction) optionalAttrs;
+  inherit (__.lists.access) elemAt length;
+  inherit (__.types.predicates) isBool isList;
 
   /**
   Construct a single named attribute when the predicate is true and the value

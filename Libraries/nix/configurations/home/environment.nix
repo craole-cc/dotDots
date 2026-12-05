@@ -1,5 +1,5 @@
-{_, ...}: let
-  inherit (_.schema) locale;
+{__, ...}: let
+  inherit (__.schema) locale;
 
   mkLocale = {
     host,

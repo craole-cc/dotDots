@@ -1,4 +1,4 @@
-{_, ...}: let
+{__, ...}: let
   meta = let
     doc = ''
       Source registry types (Layer 1).
@@ -25,16 +25,16 @@
     inherit doc exports;
   };
 
-  inherit (_.options.construction) mkOption;
+  inherit (__.options.construction) mkOption;
   inherit
-    (_.types.combinators)
+    (__.types.combinators)
     attrsOf
     listOf
     nullOr
     submodule
     ;
   inherit
-    (_.types.primitives)
+    (__.types.primitives)
     anything
     bool
     path

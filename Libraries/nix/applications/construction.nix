@@ -1,4 +1,4 @@
-{_, ...}: let
+{__, ...}: let
   meta = let
     doc = ''
       Application construction helpers.
@@ -14,11 +14,11 @@
     inherit doc exports functions;
   };
 
-  inherit (_.attrsets.construction) listToAttrs optionalAttrs;
-  inherit (_.attrsets.transformation) mapAttrsToList;
-  inherit (_.filesystem.access) readFile;
-  inherit (_.strings.transformation) escapeShellArgs;
-  inherit (_.types.predicates) isPath isString;
+  inherit (__.attrsets.construction) listToAttrs optionalAttrs;
+  inherit (__.attrsets.transformation) mapAttrsToList;
+  inherit (__.filesystem.access) readFile;
+  inherit (__.strings.transformation) escapeShellArgs;
+  inherit (__.types.predicates) isPath isString;
 
   /**
     mkShellApp - A helper function to create a shell script application with runtime dependencies

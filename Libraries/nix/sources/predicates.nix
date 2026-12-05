@@ -1,6 +1,6 @@
 {
-  _,
-  _default,
+  __,
+  __defaults,
   ...
 }: let
   __doc = ''
@@ -18,12 +18,12 @@
     internal = functions;
     external = functions;
   };
-  inherit (_.filesystem.access) readFile;
-  inherit (_.lists.predicates) any;
-  inherit (_.attrsets.access) attrValues;
-  inherit (_.strings.predicates) hasInfix;
-  inherit (_.strings.construction) fromJSON;
-  inherit (_.content.emptiness) isNotEmpty;
+  inherit (__.filesystem.access) readFile;
+  inherit (__.lists.predicates) any;
+  inherit (__.attrsets.access) attrValues;
+  inherit (__.strings.predicates) hasInfix;
+  inherit (__.strings.construction) fromJSON;
+  inherit (__.content.emptiness) isNotEmpty;
 
   /**
   Checks whether any input in a flake lock file matches a given field/value.
@@ -57,7 +57,7 @@
     store =
       if isNotEmpty path
       then path
-      else _default.paths.repo.src.store;
+      else __defaults.paths.repo.src.store;
     lock = fromJSON (readFile (store + "/flake.lock"));
     nodes = attrValues lock.nodes;
     matches = v:

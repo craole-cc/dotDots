@@ -1,18 +1,18 @@
 {
   __moduleRef,
-  _,
+  __,
   ...
 }: let
-  inherit (_.attrsets.construction) listToAttrs;
-  inherit (_.debug.assertions) mkTest;
-  inherit (_.debug.module) mkModuleDebug mkFn;
-  inherit (_.debug.runners) runTests;
-  inherit (_.debug.tracing) id;
-  inherit (_.strings.access) getEnv;
-  inherit (_.attrsets.transformation) filterAttrs;
-  inherit (_.strings.construction) asString;
-  inherit (_.strings.transformation) toUpper;
-  inherit (_.types.predicates) isList;
+  inherit (__.attrsets.construction) listToAttrs;
+  inherit (__.debug.assertions) mkTest;
+  inherit (__.debug.module) mkModuleDebug mkFn;
+  inherit (__.debug.runners) runTests;
+  inherit (__.debug.tracing) id;
+  inherit (__.strings.access) getEnv;
+  inherit (__.attrsets.transformation) filterAttrs;
+  inherit (__.strings.construction) asString;
+  inherit (__.strings.transformation) toUpper;
+  inherit (__.types.predicates) isList;
 
   __debug = mkModuleDebug __moduleRef;
 

@@ -1,6 +1,6 @@
 {
   __moduleRef,
-  _,
+  __,
   ...
 }: let
   __exports = {
@@ -11,12 +11,12 @@
     };
   };
 
-  inherit (_.lists.construction) mkPredicateValidator mkValidator;
-  inherit (_.lists.predicates) all any;
-  inherit (_.lists.strings) hasPrefix;
-  inherit (_.trivial.debug) mkModuleDebug mkExample;
-  inherit (_.trivial.tests) mkTest runTests;
-  inherit (_.types.predicates) isList;
+  inherit (__.lists.construction) mkPredicateValidator mkValidator;
+  inherit (__.lists.predicates) all any;
+  inherit (__.lists.strings) hasPrefix;
+  inherit (__.trivial.debug) mkModuleDebug mkExample;
+  inherit (__.trivial.tests) mkTest runTests;
+  inherit (__.types.predicates) isList;
 
   _debug = mkModuleDebug __moduleRef;
 

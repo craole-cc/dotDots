@@ -1,7 +1,7 @@
 # Trace helpers - print debug info to stderr during evaluation, return a value.
 # All functions are lazy: they only fire if the result is actually demanded.
 # TODO: Update the function docs to match the style and detail of `traceIfNot`
-{_, ...}: let
+{__, ...}: let
   exports = {
     inherit
       trace'
@@ -13,9 +13,9 @@
       ;
   };
 
-  inherit (_.debug.format) renderDebugValue;
-  inherit (_.debug.tracing) trace traceIf;
-  inherit (_.types.access) typeOf;
+  inherit (__.debug.format) renderDebugValue;
+  inherit (__.debug.tracing) trace traceIf;
+  inherit (__.types.access) typeOf;
 
   renderType = value:
     if typeOf value == "lambda"

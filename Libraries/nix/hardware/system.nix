@@ -1,4 +1,4 @@
-{_, ...}: let
+{__, ...}: let
   __doc = ''
     Hardware System Derivation
 
@@ -21,14 +21,14 @@
     external = {inherit systemOf getPackages getSystems;};
   };
 
-  inherit (_.attrsets.access) attrNames;
-  inherit (_.attrsets.transformation) mapAttrsToList;
-  inherit (_.debug.assertions) mkTest mkTest';
-  inherit (_.debug.runners) runTests;
-  inherit (_.lists.access) findFirst head;
-  inherit (_.lists.construction) toList;
-  inherit (_.lists.predicates) all elem mostFrequent;
-  inherit (_.lists.transformation) flatten unique;
+  inherit (__.attrsets.access) attrNames;
+  inherit (__.attrsets.transformation) mapAttrsToList;
+  inherit (__.debug.assertions) mkTest mkTest';
+  inherit (__.debug.runners) runTests;
+  inherit (__.lists.access) findFirst head;
+  inherit (__.lists.construction) toList;
+  inherit (__.lists.predicates) all elem mostFrequent;
+  inherit (__.lists.transformation) flatten unique;
   currentSystem = builtins.currentSystem or null;
 
   /**

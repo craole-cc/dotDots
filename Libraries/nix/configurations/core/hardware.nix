@@ -1,4 +1,4 @@
-{_, ...}: let
+{__, ...}: let
   meta = {
     doc = ''
       # Core Hardware [Layer 3]
@@ -65,15 +65,15 @@
     };
   };
 
-  inherit (_.attrsets.construction) genAttrs optionalAttrs;
-  inherit (_.attrsets.predicates) hasAttr;
-  inherit (_.attrsets.transformation) mapAttrs;
-  inherit (_.lists.construction) optionals;
-  inherit (_.lists.predicates) any isIn elem;
-  inherit (_.modules) mkIf;
-  inherit (_.strings.construction) concatStringsSep optionalString;
-  inherit (_.strings.transformation) toLowerCase;
-  inherit (_.strings.predicates) hasInfix hasPrefix isString;
+  inherit (__.attrsets.construction) genAttrs optionalAttrs;
+  inherit (__.attrsets.predicates) hasAttr;
+  inherit (__.attrsets.transformation) mapAttrs;
+  inherit (__.lists.construction) optionals;
+  inherit (__.lists.predicates) any isIn elem;
+  inherit (__.modules) mkIf;
+  inherit (__.strings.construction) concatStringsSep optionalString;
+  inherit (__.strings.transformation) toLowerCase;
+  inherit (__.strings.predicates) hasInfix hasPrefix isString;
   hasAudio = host: isIn "audio" (host.functionalities or []);
 
   mkFileSystem = _: fs: let
@@ -185,7 +185,7 @@
       functionalities;
     hasEfi = elem "efi" functionalities;
 
-    kernel = _.schema.kernel.resolve {
+    kernel = __.schema.kernel.resolve {
       inherit host pkgs;
       user = host.users.data.primary or {};
     };

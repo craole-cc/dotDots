@@ -4,7 +4,7 @@
   inputs ? {},
 }: let
   inherit (lix) lib;
-  catalogue = import ../../Libraries/nix/sources/data/tools.nix {_ = lix;};
+  catalogue = import ../../Libraries/nix/sources/data/tools.nix {__ = lix;};
   toolkit = lix.sources.toolkit.mkToolkit {
     inherit pkgs inputs;
     sources.unused-tool = {

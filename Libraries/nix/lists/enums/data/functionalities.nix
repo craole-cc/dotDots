@@ -3,7 +3,7 @@
 # The canonical host functionality vocabulary.
 #
 # This file is a pure data leaf: it takes no arguments and imports nothing.
-# That is deliberate. `Libraries/nix/lists/enums/hardware.nix` is a `{_, ...}`
+# That is deliberate. `Libraries/nix/lists/enums/hardware.nix` is a `{__, ...}`
 # module and cannot be evaluated without bootstrapping the entire `_` module
 # system, so nothing outside that tree can read its enums. The `Preci` host
 # schema must validate against the same vocabulary, so the names live here,

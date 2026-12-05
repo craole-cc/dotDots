@@ -1,13 +1,13 @@
-{_, ...}: let
-  inherit (_.attrsets.resolution) parseVscodeExt vscodePackage;
-  inherit (_.attrsets.access) attrNames;
-  inherit (_.attrsets.aggregation) mergeSafe;
-  inherit (_.attrsets.construction) optionalAttrs;
-  inherit (_.lists.construction) optionals;
-  inherit (_.lists.aggregation) foldl';
-  inherit (_.lists.predicates) elem;
-  inherit (_.strings.predicates) hasInfix hasPrefix;
-  inherit (_.types.predicates) isAttrs isDerivation;
+{__, ...}: let
+  inherit (__.attrsets.resolution) parseVscodeExt vscodePackage;
+  inherit (__.attrsets.access) attrNames;
+  inherit (__.attrsets.aggregation) mergeSafe;
+  inherit (__.attrsets.construction) optionalAttrs;
+  inherit (__.lists.construction) optionals;
+  inherit (__.lists.aggregation) foldl';
+  inherit (__.lists.predicates) elem;
+  inherit (__.strings.predicates) hasInfix hasPrefix;
+  inherit (__.types.predicates) isAttrs isDerivation;
 
   __exports = {
     internal = {

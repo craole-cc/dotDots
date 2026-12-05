@@ -1,4 +1,4 @@
-{_, ...}: let
+{__, ...}: let
   meta = let
     doc = ''
       Style enums (Layer 4).
@@ -21,16 +21,16 @@
     inherit doc exports functions;
   };
 
-  inherit (_.attrsets.transformation) mapAttrs;
-  inherit (_.lists.construction) mkEnum;
+  inherit (__.attrsets.transformation) mapAttrs;
+  inherit (__.lists.construction) mkEnum;
   inherit
-    (_.styles.filters.queries)
+    (__.styles.filters.queries)
     icons
     cursors
     flavors
     accents
     ;
-  inherit (_.styles.registry) isRegistryAttrset;
+  inherit (__.styles.registry) isRegistryAttrset;
 
   toEnums = input:
     if isRegistryAttrset input

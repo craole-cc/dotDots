@@ -1,7 +1,7 @@
-{_, ...}: let
-  inherit (_.lists.construction) mkEnum;
-  inherit (_.trivial.tests) mkTest runTests;
-  inherit (_.std.lists) length;
+{__, ...}: let
+  inherit (__.lists.construction) mkEnum;
+  inherit (__.trivial.tests) mkTest runTests;
+  inherit (__.std.lists) length;
 
   /**
   Host functionalities - hardware and firmware capabilities.

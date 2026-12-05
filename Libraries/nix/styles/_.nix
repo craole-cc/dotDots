@@ -1,5 +1,5 @@
 {
-  _,
+  __,
   __moduleDirectory,
   ...
 }: let
@@ -30,9 +30,9 @@
     inherit doc exports;
   };
 
-  inherit (_.strings.transformation) toCamel toTitle;
+  inherit (__.strings.transformation) toCamel toTitle;
 
-  registry = _.sources.registry.io.import ./.;
+  registry = __.sources.registry.io.import ./.;
   label = [
     "registry"
     "of"

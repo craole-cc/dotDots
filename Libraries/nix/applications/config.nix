@@ -1,4 +1,4 @@
-{_, ...}: let
+{__, ...}: let
   meta = let
     doc = ''
       Application config helpers.
@@ -14,7 +14,7 @@
     inherit doc exports functions;
   };
 
-  inherit (_.applications.generators) userApplication;
+  inherit (__.applications.generators) userApplication;
 
   mkUserApp = {
     modules,

@@ -1,19 +1,19 @@
 {
   __moduleRef,
-  _,
+  __,
   ...
 }: let
-  inherit (_.attrsets.access) attrNames;
-  inherit (_.attrsets.aggregation) intersectAttrs recursiveUpdate recursiveUpdateUntil;
-  inherit (_.attrsets.construction) listToAttrs;
-  inherit (_.attrsets.transformation) mapAttrs;
-  inherit (_.debug.assertions) mkTest;
-  inherit (_.debug.module) mkModuleDebug mkFn;
-  inherit (_.debug.runners) runTests;
-  inherit (_.lists.aggregation) foldl';
-  inherit (_.lists.transformation) unique;
-  inherit (_.types.access) typeOf;
-  inherit (_.types.predicates) isAttrs isList isFunction;
+  inherit (__.attrsets.access) attrNames;
+  inherit (__.attrsets.aggregation) intersectAttrs recursiveUpdate recursiveUpdateUntil;
+  inherit (__.attrsets.construction) listToAttrs;
+  inherit (__.attrsets.transformation) mapAttrs;
+  inherit (__.debug.assertions) mkTest;
+  inherit (__.debug.module) mkModuleDebug mkFn;
+  inherit (__.debug.runners) runTests;
+  inherit (__.lists.aggregation) foldl';
+  inherit (__.lists.transformation) unique;
+  inherit (__.types.access) typeOf;
+  inherit (__.types.predicates) isAttrs isList isFunction;
 
   debug = mkModuleDebug __moduleRef;
 

@@ -1,10 +1,10 @@
-{_, ...}: let
-  e = _.lists.enums;
-  inherit (_.trivial.tests) mkTest runTests;
-  inherit (_.attrsets.access) attrNames;
-  inherit (_.attrsets.predicates) hasAttrByPath;
-  inherit (_.lists.access) length;
-  inherit (_.lists.predicates) isList;
+{__, ...}: let
+  e = __.lists.enums;
+  inherit (__.trivial.tests) mkTest runTests;
+  inherit (__.attrsets.access) attrNames;
+  inherit (__.attrsets.predicates) hasAttrByPath;
+  inherit (__.lists.access) length;
+  inherit (__.lists.predicates) isList;
 
   /**
       Enum aggregator - provides flat access to all enums.
@@ -12,14 +12,14 @@
       # Access Patterns
   ```nix
       # Via namespace
-      _.lists.enums._.languages.values
+      __.lists.enums.__.languages.values
 
       # Via root alias (recommended)
-      _.enums.developmentLanguages.values
-      _.enums.developmentLanguages.validator.check "rust"
+      __.enums.developmentLanguages.values
+      __.enums.developmentLanguages.validator.check "rust"
 
       # Convenient list-only access
-      _.devLanguagesList
+      __.devLanguagesList
   ```
 
       # Available Enums
@@ -68,11 +68,11 @@ in
       #? Test actual functionality
       validatorWorks = mkTest {
         desired = true;
-        outcome = _.enums.developmentLanguages.validator.check "rust";
+        outcome = __.enums.developmentLanguages.validator.check "rust";
       };
       valuesIsList = mkTest {
         desired = true;
-        outcome = isList (_.enums.developmentLanguages.values or null);
+        outcome = isList (__.enums.developmentLanguages.values or null);
       };
 
       #? Test multiple enums exist

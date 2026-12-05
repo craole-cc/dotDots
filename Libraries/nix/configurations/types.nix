@@ -1,4 +1,4 @@
-{_, ...}: let
+{__, ...}: let
   meta = let
     doc = ''
       Module Evaluation and System Generation
@@ -49,12 +49,12 @@
       store = functions;
     };
   in {inherit doc exports functions;};
-  inherit (_.attrsets.predicates) isDerivation;
-  inherit (_.lists.predicates) all;
-  inherit (_.options.construction) mkOptionType;
-  inherit (_.types.combinators) attrsOf listOf;
-  inherit (_.types.predicates) isAttrs isList;
-  inherit (_.types.primitives) anything;
+  inherit (__.attrsets.predicates) isDerivation;
+  inherit (__.lists.predicates) all;
+  inherit (__.options.construction) mkOptionType;
+  inherit (__.types.combinators) attrsOf listOf;
+  inherit (__.types.predicates) isAttrs isList;
+  inherit (__.types.primitives) anything;
 
   derivedValueType = mkOptionType {
     name = "derived module output";

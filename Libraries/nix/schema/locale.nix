@@ -1,6 +1,6 @@
-{_, ...}: let
-  inherit (_.attrsets.aggregation) recursiveUpdate;
-  inherit (_.lists.predicates) elem;
+{__, ...}: let
+  inherit (__.attrsets.aggregation) recursiveUpdate;
+  inherit (__.lists.predicates) elem;
 
   __exports = {
     internal = {inherit defaults mkLocale;};

@@ -1,20 +1,20 @@
 {
-  _,
+  __,
   paths,
   ...
 }: let
-  inherit (_.attrsets.access) attrNames;
-  inherit (_.attrsets.aggregation) intersectAttrs recursiveUpdate;
-  inherit (_.content.emptiness) isNotEmpty;
-  inherit (_.filesystem.traversal) importAllPaths;
-  inherit (_.attrsets.construction) optionalAttrs nameValuePair;
-  inherit (_.attrsets.transformation) mapAttrs';
-  inherit (_.lists.aggregation) concatMap foldl';
-  inherit (_.lists.predicates) all elem;
-  inherit (_.filesystem.construction) concatPath mkTree;
-  inherit (_.schema.construction) mkSchema;
-  inherit (_.lists.transformation) filter;
-  inherit (_.strings.construction) concat;
+  inherit (__.attrsets.access) attrNames;
+  inherit (__.attrsets.aggregation) intersectAttrs recursiveUpdate;
+  inherit (__.content.emptiness) isNotEmpty;
+  inherit (__.filesystem.traversal) importAllPaths;
+  inherit (__.attrsets.construction) optionalAttrs nameValuePair;
+  inherit (__.attrsets.transformation) mapAttrs';
+  inherit (__.lists.aggregation) concatMap foldl';
+  inherit (__.lists.predicates) all elem;
+  inherit (__.filesystem.construction) concatPath mkTree;
+  inherit (__.schema.construction) mkSchema;
+  inherit (__.lists.transformation) filter;
+  inherit (__.strings.construction) concat;
 
   schema = mkSchema {api = paths.repo.api.default.store;};
   repositoryPaths =
@@ -25,9 +25,9 @@
 
   args = {
     inherit _;
-    inherit (_.attrsets.transformation) mapAttrs mapAttrsToList;
-    inherit (_.filesystem.access) readFile;
-    inherit (_.strings.transformation) replaceStrings;
+    inherit (__.attrsets.transformation) mapAttrs mapAttrsToList;
+    inherit (__.filesystem.access) readFile;
+    inherit (__.strings.transformation) replaceStrings;
     inherit mkPath mkAlias mkLayeredAlias mkAliasFamily mergeDisjoint mkSource importAllPaths importMerged;
   };
 

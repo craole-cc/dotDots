@@ -1,9 +1,9 @@
-{_, ...}: let
+{__, ...}: let
   exports = {
     inherit getEnvOr;
   };
 
-  inherit (_.strings.access) getEnv;
+  inherit (__.strings.access) getEnv;
 
   getEnvOr = key: default: let
     resolved = getEnv key;

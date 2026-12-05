@@ -1,4 +1,4 @@
-{_, ...}: let
+{__, ...}: let
   meta = let
     doc = ''
       # Settings Schema
@@ -22,7 +22,7 @@
     inherit doc exports;
   };
 
-  inherit (_.attrsets.aggregation) recursiveUpdate;
+  inherit (__.attrsets.aggregation) recursiveUpdate;
 
   /**
   Resolves combined settings by normalising aliases (`packages` / `pkg`, `libraries` / `lib`),

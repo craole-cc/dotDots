@@ -1,4 +1,4 @@
-{_, ...}: let
+{__, ...}: let
   meta = let
     doc = ''
       Source registry I/O helpers.
@@ -19,7 +19,7 @@
     in {inherit internal external;};
   in {inherit doc exports;};
 
-  registry = _.sources.registry.io.import ./.;
+  registry = __.sources.registry.io.import ./.;
 in
   with meta.exports;
     internal

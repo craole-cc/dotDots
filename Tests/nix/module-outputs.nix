@@ -6,7 +6,7 @@
       modules = [
         {
           options = {
-            _.outputs = lib.mkOption {
+            __.outputs = lib.mkOption {
               type = lib.types.attrsOf lib.types.anything;
               default = {};
             };
@@ -69,7 +69,7 @@
       ];
     };
   enabled = (evaluate true).config;
-  derived = enabled._.resolved.test.merge.derived;
+  derived = enabled.__.resolved.test.merge.derived;
   disabled = (evaluate false).config;
 in
   assert derived.assertions == enabled.assertions;
@@ -79,5 +79,5 @@ in
   assert derived.home.packages == ["before" "first" "last"];
   assert derived.settings == enabled.settings;
   assert derived.settings.value == 2 && derived.settings.forced == 42;
-  assert disabled._.resolved.test.merge.derived == {};
+  assert disabled.__.resolved.test.merge.derived == {};
   assert disabled.assertions == [] && disabled.home.packages == []; {passed = true;}

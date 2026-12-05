@@ -1,5 +1,5 @@
 {
-  _,
+  __,
   paths,
   ...
 }: let
@@ -24,23 +24,23 @@
       alias = {};
     };
   in {inherit doc exports;};
-  inherit (_.attrsets.access) attrNames;
-  inherit (_.attrsets.aggregation) intersectAttrs mergeDisjoint recursiveUpdate;
-  inherit (_.attrsets.construction) genAttrs listToAttrs optionalAttrs;
-  inherit (_.attrsets.transformation) filterAttrs mapAttrs;
-  inherit (_.lists.access) head tail;
-  inherit (_.lists.aggregation) concatMap;
-  inherit (_.lists.construction) optional;
-  inherit (_.lists.predicates) all elem;
-  inherit (_.lists.transformation) filter;
-  inherit (_.sources.packages) pkgsFrom mkAll;
-  inherit (_.sources.access) getBin;
-  inherit (_.filesystem.access) readDir;
-  inherit (_.filesystem.predicates) pathExists;
-  inherit (_.sources.transformation) cleanSource cleanSourceWith fileset;
-  inherit (_.strings.construction) concat;
-  inherit (_.strings.transformation) escapeShellArgs;
-  inherit (_.types.predicates) isList;
+  inherit (__.attrsets.access) attrNames;
+  inherit (__.attrsets.aggregation) intersectAttrs mergeDisjoint recursiveUpdate;
+  inherit (__.attrsets.construction) genAttrs listToAttrs optionalAttrs;
+  inherit (__.attrsets.transformation) filterAttrs mapAttrs;
+  inherit (__.lists.access) head tail;
+  inherit (__.lists.aggregation) concatMap;
+  inherit (__.lists.construction) optional;
+  inherit (__.lists.predicates) all elem;
+  inherit (__.lists.transformation) filter;
+  inherit (__.sources.packages) pkgsFrom mkAll;
+  inherit (__.sources.access) getBin;
+  inherit (__.filesystem.access) readDir;
+  inherit (__.filesystem.predicates) pathExists;
+  inherit (__.sources.transformation) cleanSource cleanSourceWith fileset;
+  inherit (__.strings.construction) concat;
+  inherit (__.strings.transformation) escapeShellArgs;
+  inherit (__.types.predicates) isList;
 
   #~@ Data
   #? Keys that are ours, not `pkgsFrom`'s.
@@ -235,7 +235,7 @@
     #~@ Use installed package objects without resolving unused registry sources.
     commandsFor = packages: let
       installed = listToAttrs (map (package: {
-          name = package.pname or (_.lib.getName package);
+          name = package.pname or (__.lib.getName package);
           value = package;
         })
         packages);
@@ -269,10 +269,10 @@
           if pathExists directory
           then readDir directory
           else {};
-        commands = filterAttrs (name: type: type != "directory" && !(_.strings.predicates.hasPrefix "." name)) entries;
+        commands = filterAttrs (name: type: type != "directory" && !(__.strings.predicates.hasPrefix "." name)) entries;
       in
         mapAttrs (name: _type: "${directory}/${name}") commands;
-      available = _.attrsets.aggregation.mergeSafe (map packageBinaries packages);
+      available = __.attrsets.aggregation.mergeSafe (map packageBinaries packages);
       preferred = filterAttrs (command: source: records ? ${source} && records.${source}.bins ? ${command}) (defaults.prefer // prefer);
       selected = available // mapAttrs (command: source: records.${source}.bins.${command}) preferred;
       aliases = filterAttrs (name: spec:
@@ -329,7 +329,7 @@
       in
         common
         // {
-          validator = _.tools.hermes.mkProfileValidator toolkit;
+          validator = __.tools.hermes.mkProfileValidator toolkit;
           forConfig = config: let
             package = common.effectivePackage config;
             # TODO: THIS LOOKS WRONG. Is hermes not already defined in Libraries/nix/tools/data/ai/agents.nix
@@ -345,13 +345,13 @@
           };
         };
 
-      types = recursiveUpdate _.types {
+      types = recursiveUpdate __.types {
         formats =
           mapAttrs
           (_formatName: format: format.type)
           formats;
       };
-      options = _.options.construction;
+      options = __.options.construction;
 
       builders = {
         inherit (pkgs') applyPatches buildEnv makeBinaryWrapper makeDesktopItem makeShellWrapper replaceVars runCommand runCommandCC runCommandLocal runCommandNoCC symlinkJoin;
@@ -438,8 +438,8 @@ in
     inherit mkToolkit mkAliases mergeDisjoint;
 
     __tests = let
-      inherit (_.debug.assertions) mkTest;
-      inherit (_.debug.runners) runTests;
+      inherit (__.debug.assertions) mkTest;
+      inherit (__.debug.runners) runTests;
     in
       runTests {
         scriptingIncludesJq = mkTest {

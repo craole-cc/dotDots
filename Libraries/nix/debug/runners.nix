@@ -1,8 +1,8 @@
 # Test tree execution and failure collection.
-{_, ...}: let
-  inherit (_.attrsets.transformation) mapAttrs mapAttrsToList;
-  inherit (_.lists.transformation) flatten;
-  inherit (_.types.predicates) isAttrs isTest;
+{__, ...}: let
+  inherit (__.attrsets.transformation) mapAttrs mapAttrsToList;
+  inherit (__.lists.transformation) flatten;
+  inherit (__.types.predicates) isAttrs isTest;
 
   /**
   Recursively walk a test tree and annotate each leaf test with pass/fail metadata.
@@ -17,7 +17,7 @@
 
   # Examples
   ```nix
-  :p _.strings.transform.__tests
+  :p __.strings.transform.__tests
   # { toLower = { singleString = { passed = true; ... }; }; ... }
   ```
   */

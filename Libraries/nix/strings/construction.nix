@@ -1,6 +1,6 @@
 {
   __moduleRef,
-  _,
+  __,
   ...
 }: let
   exports = {
@@ -23,19 +23,19 @@
 
   __debug = mkModuleDebug __moduleRef;
 
-  inherit (_.debug.format) mkExample;
-  inherit (_.debug.module) mkModuleDebug mkFn;
-  inherit (_.debug.assertions) mkTest;
-  inherit (_.debug.runners) runTests;
-  inherit (_.lists.access) head;
-  inherit (_.lists.construction) asList concatLists genList;
-  inherit (_.lists.aggregation) foldl';
-  inherit (_.lists.selection) filter;
-  inherit (_.lists.predicates) all any isIn;
-  inherit (_.types.predicates) isAttrs isBool isFunction isList isString isStringLike isInt isFloat;
-  inherit (_.strings.access) substring stringLength;
-  inherit (_.strings.construction) concatStringsSep hashString splitStringBy;
-  inherit (_.strings.transformation) indent;
+  inherit (__.debug.format) mkExample;
+  inherit (__.debug.module) mkModuleDebug mkFn;
+  inherit (__.debug.assertions) mkTest;
+  inherit (__.debug.runners) runTests;
+  inherit (__.lists.access) head;
+  inherit (__.lists.construction) asList concatLists genList;
+  inherit (__.lists.aggregation) foldl';
+  inherit (__.lists.selection) filter;
+  inherit (__.lists.predicates) all any isIn;
+  inherit (__.types.predicates) isAttrs isBool isFunction isList isString isStringLike isInt isFloat;
+  inherit (__.strings.access) substring stringLength;
+  inherit (__.strings.construction) concatStringsSep hashString splitStringBy;
+  inherit (__.strings.transformation) indent;
 
   /**
   Coerce supported primitive types and string-like objects to a string.
@@ -103,10 +103,10 @@
   ```
 
   # Dependencies
-  - `_.strings.construction.concatStringsSep`
-  - `_.lists.access.head`
-  - `_.types.predicates.isString`
-  - `_.types.predicates.isList`
+  - `__.strings.construction.concatStringsSep`
+  - `__.lists.access.head`
+  - `__.types.predicates.isString`
+  - `__.types.predicates.isList`
 
   # Examples
   ```nix
@@ -226,11 +226,11 @@
   Empty strings are always filtered from each result.
 
   # Dependencies
-  - `_.strings.construction.splitStringBy`
-  - `_.types.predicates.isString`
-  - `_.types.predicates.isList`
-  - `_.lists.predicates.any`
-  - `_.lists.construction.filter`
+  - `__.strings.construction.splitStringBy`
+  - `__.types.predicates.isString`
+  - `__.types.predicates.isList`
+  - `__.lists.predicates.any`
+  - `__.lists.construction.filter`
 
   # Type
   ```nix
@@ -802,7 +802,7 @@ in
         };
 
         # ── Attrset form — raw predicate delimiter ────────────────────────
-        # `elem` is not in scope; use `isIn` (imported from _.lists.predicates).
+        # `elem` is not in scope; use `isIn` (imported from __.lists.predicates).
         attrsetPredicateDelimiter = mkTest {
           desired = [
             "foo"
@@ -822,7 +822,7 @@ in
         };
 
         # ── Curried form ──────────────────────────────────────────────────
-        # `elem` is not in scope; use `isIn` (imported from _.lists.predicates).
+        # `elem` is not in scope; use `isIn` (imported from __.lists.predicates).
         curriedIncludeFalse = mkTest {
           desired = [
             "foo"

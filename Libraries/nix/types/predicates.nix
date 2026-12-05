@@ -1,4 +1,4 @@
-{_, ...}: let
+{__, ...}: let
   __exports = {
     internal =
       {}
@@ -12,22 +12,22 @@
     external = trivial;
   };
 
-  attrsets = with _.attrsets.predicates; {
+  attrsets = with __.attrsets.predicates; {
     isAllEnabledAttrs = allEnabled;
     isAnyEnabledAttrs = anyEnabled;
     isTypedAttrs = isTyped;
     isWaylandEnabledAttrs = waylandEnabled;
   };
 
-  lists = with _.lists.predicates; {
+  lists = with __.lists.predicates; {
     inherit isEnum;
   };
 
-  debug = with _.debug.predicates; {
+  debug = with __.debug.predicates; {
     inherit isTest;
   };
 
-  filesystem = with _.filesystem.predicates; {
+  filesystem = with __.filesystem.predicates; {
     isPathLike = isLike;
     isPath' = isPath;
     isStorePath' = isStorePath;
@@ -41,7 +41,7 @@
       ;
   };
 
-  strings = with _.strings.predicates; {
+  strings = with __.strings.predicates; {
     isBinaryString = isBinary;
     isStringLike = isLike;
     isStringConvertible = isConvertible;
