@@ -1,4 +1,8 @@
-{ lib, config, ... }: let
+{
+  lib,
+  config,
+  ...
+}: let
   inherit (lib.attrsets) mapAttrs' optionalAttrs nameValuePair;
   inherit (lib.modules) mkIf mkMerge;
   inherit (lib.meta) hiPrio;

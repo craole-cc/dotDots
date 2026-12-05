@@ -1,4 +1,11 @@
-{ config, lix, paths, inputs, pkgs, ... }: let
+{
+  config,
+  lix,
+  paths,
+  inputs,
+  pkgs,
+  ...
+}: let
   inherit (lix.attrsets.access) attrNames;
   inherit (lix.attrsets.construction) listToAttrs nameValuePair;
   inherit (lix.filesystem.access) readDir;

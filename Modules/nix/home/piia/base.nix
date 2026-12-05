@@ -1,4 +1,11 @@
-{ config, lix, pkgs, paths, system ? pkgs.stdenv.hostPlatform.system, ... } @ moduleArgs: let
+{
+  config,
+  lix,
+  pkgs,
+  paths,
+  system ? pkgs.stdenv.hostPlatform.system,
+  ...
+} @ moduleArgs: let
   dom = "programs";
   mod = "pi";
   cfg = config.${dom}.${mod};
@@ -39,8 +46,8 @@
               case "$key" in
                 ""|\#*) continue ;;
               esac
-              case "${key%%_*}" in
-                ${prefixes}) export "$key" ;;
+              case ''${key%%_*} in
+                ''${prefixes} ) export ''$key ;;
               esac
             done < "$candidate"
           done
@@ -121,9 +128,9 @@
   '';
 in {
   options.${dom}.${mod} = {
-    enable = lix.modules.mkEnableOption "Pi distribution for this host";
+    enable = lix.options.construction.mkEnableOption "Pi distribution for this host";
 
-    package = lix.modules.mkOption {
+    package = lix.options.construction.mkOption {
       type = package;
       default = let
         input = moduleArgs.${mod}.input or null;
@@ -142,26 +149,26 @@ in {
       description = "Upstream Pi package to wrap.";
     };
 
-    settings = lix.modules.mkOption {
+    settings = lix.options.construction.mkOption {
       type = attrsOf (pkgs.formats.json {}).type;
       default = {};
       description = "Additional Pi settings, merged into settings.json.";
     };
 
     defaults = {
-      provider = lix.modules.mkOption {
+      provider = lix.options.construction.mkOption {
         type = nullOr str;
         default = null;
         description = "Startup provider, rendered as defaultProvider.";
       };
 
-      model = lix.modules.mkOption {
+      model = lix.options.construction.mkOption {
         type = nullOr str;
         default = null;
         description = "Startup model ID, rendered as defaultModel.";
       };
 
-      thinkingLevel = lix.modules.mkOption {
+      thinkingLevel = lix.options.construction.mkOption {
         type = nullOr (enum [
           "off"
           "minimal"
@@ -176,7 +183,7 @@ in {
       };
     };
 
-    packages = lix.modules.mkOption {
+    packages = lix.options.construction.mkOption {
       type = listOf (oneOf [package str]);
       default = [];
       description = ''
@@ -188,16 +195,16 @@ in {
 
     plugins = {
       remote = {
-        enable = lix.modules.mkEnableOption "remote-pi mobile access through the community relay";
+        enable = lix.options.construction.mkEnableOption "remote-pi mobile access through the community relay";
 
-        package = lix.modules.mkOption {
+        package = lix.options.construction.mkOption {
           type = package;
           default = built.remote;
           defaultText = "packages/plugins/remote.nix";
           description = "Nix-built remote-pi package, referenced by store path in settings.json.";
         };
 
-        relayUrl = lix.modules.mkOption {
+        relayUrl = lix.options.construction.mkOption {
           type = nullOr str;
           default = null;
           description = ''
@@ -209,22 +216,22 @@ in {
       };
 
       durable = {
-        enable = lix.modules.mkEnableOption "pi-durable-harness crash recovery";
+        enable = lix.options.construction.mkEnableOption "pi-durable-harness crash recovery";
 
-        package = lix.modules.mkOption {
+        package = lix.options.construction.mkOption {
           type = package;
           default = built.remote;
           defaultText = "packages/plugins/durable.nix";
           description = "Nix-built pi-durable package, referenced by store path in settings.json.";
         };
 
-        runtime.allow = lix.modules.mkEnableOption ''
+        runtime.allow = lix.options.construction.mkEnableOption ''
           Permit package specs that Pi installs at runtime (`npm:`, `git:`,
           URLs). These bypass the flake lockfile and are not reproducible.
         '';
       };
 
-      extra = lix.modules.mkOption {
+      extra = lix.options.construction.mkOption {
         type = attrsOf str;
         default = {};
         example = {"some-plugin" = "1.2.3";};
@@ -236,45 +243,45 @@ in {
       };
     };
 
-    extensions = lix.modules.mkOption {
+    extensions = lix.options.construction.mkOption {
       type = attrsOf path;
       default = {};
       description = "Pi extensions, keyed by file name, linked into extensions/ of the agent directory.";
     };
 
-    skills = lix.modules.mkOption {
+    skills = lix.options.construction.mkOption {
       type = attrsOf path;
       default = {};
       description = "Pi skills, keyed by name, each a directory containing SKILL.md.";
     };
 
-    instructions = lix.modules.mkOption {
+    instructions = lix.options.construction.mkOption {
       type = nullOr str;
       default = null;
       description = "Text for AGENTS.md in the agent directory. Null writes nothing.";
     };
 
-    models = lix.modules.mkOption {
+    models = lix.options.construction.mkOption {
       type = attrsOf (pkgs.formats.json {}).type;
       default = {};
       description = "Custom provider definitions rendered as models.json.";
     };
 
     environment = {
-      packages = lix.modules.mkOption {
+      packages = lix.options.construction.mkOption {
         type = listOf package;
         default = pkgs.pi-base or [];
         defaultText = "pi-base packages";
         description = "CLI packages available on PATH for Pi and its extensions.";
       };
 
-      extraPackages = lix.modules.mkOption {
+      extraPackages = lix.options.construction.mkOption {
         type = listOf package;
         default = [];
         description = "Packages appended to `environment.packages` without replacing the default set.";
       };
 
-      credentialFiles = lix.modules.mkOption {
+      credentialFiles = lix.options.construction.mkOption {
         type = listOf str;
         default = ["$HOME/.pi/agent/.env"];
         defaultText = ''[ "$HOME/.pi/agent/.env" ]'';
@@ -285,7 +292,7 @@ in {
         '';
       };
 
-      credentialPrefixes = lix.modules.mkOption {
+      credentialPrefixes = lix.options.construction.mkOption {
         type = listOf str;
         default = [];
         example = ["ANTHROPIC" "OPENAI" "PI"];
@@ -297,19 +304,19 @@ in {
       };
     };
 
-    finalPackage = lix.modules.mkOption {
+    finalPackage = lix.options.construction.mkOption {
       type = package;
       readOnly = true;
       description = "Wrapped Pi package with credentials, environment, and startup flags applied.";
     };
 
-    settingsJson = lix.modules.mkOption {
+    settingsJson = lix.options.construction.mkOption {
       type = nullOr str;
       readOnly = true;
       description = "Rendered settings.json content, or null when there is nothing to write.";
     };
 
-    modelsJson = lix.modules.mkOption {
+    modelsJson = lix.options.construction.mkOption {
       type = nullOr str;
       readOnly = true;
       description = "Rendered models.json content, or null when there is nothing to write.";

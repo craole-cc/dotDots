@@ -1,4 +1,14 @@
-{ extraModules ? [], extraArgs ? {}, lib, paths, inputs, input ? null, pkgs, system ? pkgs.stdenv.hostPlatform.system, ... }: let
+{
+  extraModules ? [],
+  extraArgs ? {},
+  lib,
+  paths,
+  inputs,
+  input ? null,
+  pkgs,
+  system ? pkgs.stdenv.hostPlatform.system,
+  ...
+}: let
   inherit (lib.attrsets.aggregation) recursiveUpdate;
   inherit (lib.attrsets.construction) optionalAttrs;
   inherit (lib.modules.evaluation) evalModules;
