@@ -1,21 +1,10 @@
 {_, ...}: let
   inherit (_.attrsets) attrNames attrValues mapAttrs;
   inherit (_.lists) elem all head;
-  inherit (_.types) anything oneOf;
   inherit (_.strings) concatStringsSep match;
   inherit (_.types.generators) validate;
-  inherit
-    (_.types.predicates)
-    isAttrs
-    isBinaryString
-    isBool
-    isFloat
-    isInt
-    isList
-    isPath
-    isString
-    typeOf
-    ;
+  inherit (_.types.predicates) isAttrs isBinaryString isBool isFloat isInt isList isPath isString typeOf;
+  inherit (_.types) anything oneOf;
   inherit (_.types) schema;
 
   #~@ Basic types with predicates

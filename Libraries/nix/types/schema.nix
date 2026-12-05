@@ -1,11 +1,5 @@
 {_, ...}: let
-  inherit
-    (_.attrsets)
-    attrNames
-    attrValues
-    mapAttrs
-    recursiveUpdate
-    ;
+  inherit (_.attrsets) attrNames attrValues mapAttrs recursiveUpdate;
   inherit (_.lists) elem filter foldl';
   inherit (_.strings) concatStringsSep;
   inherit (_.types) nullOr;

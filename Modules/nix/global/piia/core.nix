@@ -1,4 +1,8 @@
-{ lib, config, ... }: let
+{
+  lib,
+  config,
+  ...
+}: let
   inherit (lib.modules) mkIf;
   inherit (lib.meta) hiPrio;
   cfg = config.programs.pi;

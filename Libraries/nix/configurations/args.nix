@@ -1,0 +1,273 @@
+{
+  _,
+  _default,
+  name ? _default.names.lib,
+  ...
+}: let
+  meta = let
+    doc = ''
+      Module Evaluation and System Generation
+
+      Provides the orchestration layer for turning discovered hosts, resolved
+      flake inputs, generated package sets, and assembled module lists into
+      fully evaluated system configurations.
+
+      This file is responsible for three major tasks:
+
+      1. Evaluating NixOS/Darwin host systems via `evalModules` (`mkSystems`).
+      2. Evaluating standalone Home Manager hosts via
+         `home-manager.lib.homeManagerConfiguration` (`mkHomes`).
+      3. Composing both into the final host-derived flake outputs (`mkHosts`),
+         and generating per-system flake-style output matrices (`mkFlake`).
+
+      ## Host routing
+
+      Every host in `schema.hosts` declares a `class` (default `"nixos"`).
+      `class` decides which builder owns the host and, in turn, which
+      top-level flake output it lands under:
+
+        class            | builder     | output key
+        -----------------|-------------|----------------------
+        "nixos" (default)| mkSystems   | nixosConfigurations
+        "darwin"         | mkSystems   | nixosConfigurations * #TODO: We need darwinConfigurations
+        "home-manager"   | mkHomes     | homeConfigurations
+
+      * Darwin hosts still flow through `mkSystems`/`evalModules` today - see
+        the `class == "darwin"` branch there for the `system.build.toplevel`
+        exposure. A dedicated `darwinConfigurations` output is a natural
+        follow-up once `nix-darwin`'s own top-level builder is wired in the
+        same way `mkHomes` wires `homeManagerConfiguration`.
+
+      `mkSystems` and `mkHomes` each filter `schema.hosts` down to the hosts
+      they own, so a host only ever appears under exactly one output. Neither
+      function needs to know the other exists - `mkHosts` is the only place
+      that composes them, and `flake.nix` never sees the split at all.
+    '';
+    functions = {
+      inherit mkFlakeArgs mkSpecialArgs mkExtraSpecialArgs mkModuleArgs;
+    };
+    exports = {
+      local = functions;
+      store = functions;
+    };
+  in {inherit doc exports functions;};
+  inherit (_.attrsets.access) attrNames attrValues getAttrFromPath;
+  inherit (_.attrsets.aggregation) recursiveUpdate mergeSafe;
+  inherit (_.attrsets.construction) genAttrs listToAttrs optionalAttrs;
+  inherit (_.attrsets.predicates) isDerivation;
+  inherit (_.attrsets.transformation) filterAttrs mapAttrs mapAttrsRecursiveCond setAttrByPath;
+  inherit (_.debug.assertions) withContext;
+  inherit (_.hardware.system) getSystems;
+  inherit (_.lists.access) tail;
+  inherit (_.lists.construction) concatLists optional optionals;
+  inherit (_.lists.predicates) all elem isIn;
+  inherit (_.modules.construction) mkIf mkMerge mkOverride;
+  inherit (_.modules.evaluation) evalModules extend;
+  inherit (_.modules.assembly) mkConfigurations mkUtilities;
+  inherit (_.configuration.core) mkCoreConfiguration;
+  inherit (_.modules.home.users) mkUsers;
+  inherit (_.options.construction) mkOption mkOptionType;
+  inherit (_.schema.construction) mkSchema;
+  inherit (_.sources.modules) modulesByClass;
+  inherit (_.sources.inputs) resolveInputs;
+  inherit (_.strings.construction) concat;
+  inherit (_.strings.transformation) toPascal;
+  inherit (_.tools.construction) mkToolkit;
+
+  mkFlakeArgs = {
+    inputs,
+    self ? null,
+    lib ? null,
+    apiPath ? null,
+    libPath ? null,
+    srcPath ? self,
+    nixpkgsTag,
+  } @ args: let
+    inherit (resolved.paths) src;
+
+    resolved = {
+      inherit (resolved.inputs.raw) self;
+      inputs = resolveInputs inputs;
+      inherit nixpkgsTag;
+      lib =
+        if lib != null
+        then null
+        else resolved.inputs.nixpkgs.lib;
+      paths = {
+        src =
+          if srcPath != null
+          then srcPath
+          else args.stores.src or resolved.inputs.raw.self;
+        api =
+          if apiPath != null
+          then apiPath
+          else args.stores.api.default or (src + "/API/nix");
+        lib =
+          if libPath != null
+          then libPath
+          else args.stores.lib or (src + "/Libraries/nix");
+      };
+    };
+  in
+    import src (args // resolved);
+
+  # argsOf = host: let
+  #   #   hostArgs = import paths.repo.src.store (
+  #   #     passthru // {inherit host top;} // host
+  #   #   );
+  #   #   toolkit = mkToolkit {
+  #   #     inherit inputs host;
+  #   #     inherit (hostArgs) pkgs;
+  #   #   };
+  #   #   specialArgs = mkSpecialArgs {};
+  #   #   extraSpecialArgs = mkExtraSpecialArgs {inherit specialArgs;};
+  #   #  in hostArgs // {inherit hostArgs specialArgs extraSpecialArgs;};
+  #   specialArgs = mkSpecialArgs {};
+  #   # extraSpecialArgs
+  # in {};
+
+  mkSpecialArgs = {
+    names ? _default.names,
+    paths ? _default.paths or {},
+    libName ? names.lib or "lix",
+    srcName ? names.top or "dots",
+    top ? srcName,
+    srcPath ? paths.repo.src.store,
+    src ? srcPath,
+    inputs,
+    api ? null,
+    schema ? mkSchema {inherit api;},
+    hosts ? schema.hosts or {},
+    hostName ? host.name or "example",
+    host ? {},
+    extra ? {},
+    ...
+  } @ args: let
+    resolved = {
+      inherit inputs top;
+      extraArgs = removeAttrs args [];
+      paths = recursiveUpdate resolved.paths paths;
+      host = import src (recursiveUpdate host hosts.${hostName});
+      libraries = let
+        lix = _;
+        toolkit = mkToolkit {inherit (resolved) inputs host pkgs;};
+      in {
+        inherit lix toolkit;
+        all = mergeSafe [lix toolkit];
+      };
+      modules = modulesByClass inputs;
+    };
+  in
+    removeAttrs (resolved // {${libName} = resolved.libraries.all;}) [
+      # Pass only the host context as extra module arguments. The module
+      # system owns these names; forwarding hostArgs wholesale would
+      # shadow evaluator values, expose incomplete state, or cause cycles.
+      "config" #? Evaluated configuration; passing it back would be recursive.
+      "lib" #? Supplied by the module system and extended separately for Home Manager.
+      name #? Replaced below with the toolkit-augmented library namespace.
+      "name" #? Module identity supplied by the evaluator, not a host special argument.
+      "options" #? Evaluated option declarations; these belong to this module evaluation.
+      "pkgs" #? Package set is supplied by the evaluator and must match its platform/config.
+    ];
+
+  mkExtraSpecialArgs = {
+    inputs ? specialArgs.inputs or {},
+    lib ? nixpkgs.lib,
+    nixpkgs ? inputs.nixpkgs,
+    home-manager ? inputs.home-manager,
+    specialArgs,
+  }: let
+    dag = lib.hm.dag or home-manager.lib.hm.dag;
+  in
+    specialArgs // {inherit (dag) entryBefore entryBetween entryAfter;};
+
+  mkModuleArgs = {
+    config,
+    host ? null,
+    top ? _default.names.top,
+    dom,
+    sub ? null,
+    mod,
+    kind ?
+      if sub == "core"
+      then dom
+      else null,
+    name ? mod,
+  }: let
+    derived = rec {
+      path =
+        [top "resolved" dom]
+        ++ (optionals (sub != null) [sub])
+        ++ [mod];
+      cfg = (getAttrFromPath path config).defined;
+    };
+
+    resolved = let
+      cfg = getAttrFromPath [top "resolved"] config;
+      dom = cfg.${dom} or {};
+      ice = cfg.interface or {};
+
+      windowManagers = ice.windowManager or null;
+      desktopEnvironments = ice.desktopEnvironment or null;
+      panels = ice.panels.active or null;
+
+      maybeWaylandWM = wm:
+        (windowManagers == wm)
+        || config.programs.${wm}.enable or false
+        || config.wayland.windowManager.${wm}.enable or false;
+
+      desktops = optionals (host != null) (host.interface.desktops or []);
+      mkWantsDesktop = name: value: {condition = isIn name desktops || value == name;};
+      mkWants = name: value: {condition = isIn name value;};
+    in {
+      inherit desktopEnvironments ice panels windowManagers;
+      wm = windowManagers;
+      de = desktopEnvironments;
+      bar = panels;
+
+      hasHyprland = maybeWaylandWM "hyprland";
+      hasNiri = maybeWaylandWM "niri";
+      hasLabwc = maybeWaylandWM "labwc";
+      hasMango = maybeWaylandWM "mango";
+
+      isWayland = config._.resolved.interface.displayProtocol == "wayland";
+      wantsCosmic = mkWantsDesktop "cosmic" desktopEnvironments;
+      wantsDmsShell = mkWants ["dms-shell" "dux-shell"] panels;
+      wantsGnome = mkWantsDesktop "gnome" desktopEnvironments;
+      wantsHyprland = mkWantsDesktop "hyprland" windowManagers;
+      wantsNiri = mkWantsDesktop "niri" windowManagers;
+      wantsPlasma = mkWantsDesktop "plasma" desktopEnvironments;
+      #TODO: Add wantsCatppuccin (condition is if isIn "catppuccin"theme.mode.<mode>.palette)
+    };
+
+    ctx = {
+      inherit config derived dom kind mod name resolved sub top;
+      inherit (derived) path cfg;
+      inherit
+        (resolved)
+        bar
+        de
+        desktopEnvironments
+        hasHyprland
+        hasNiri
+        ice
+        panels
+        isWayland
+        wantsCosmic
+        wantsDmsShell
+        wantsGnome
+        wantsHyprland
+        wantsNiri
+        wantsPlasma
+        windowManagers
+        wm
+        ;
+    };
+  in
+    ctx // {inherit ctx;};
+in
+  meta.exports.local
+  // {
+    __docs = meta.doc;
+    __rootAliases = meta.exports.store;
+  }

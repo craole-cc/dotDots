@@ -11,35 +11,41 @@
     the system evaluation pipeline.
   '';
 
-  inherit (_.sources.inputs) resolveInputs;
-  inherit (_.content.emptiness) isEmpty;
-  inherit (_.lists.construction) optionals;
-
   __exports = {
     internal =
       {
-        inherit mkAll mkOne mkCore mkHome;
-        mkModules = mkAll;
-        mkModule = mkOne;
+        mkModules = mkInputModules;
+        mkModule = mkInputModule;
+        mkAll = mkInputModules;
+        mkOne = mkInputModule;
+        mkCore = mkCoreModules;
+        mkHome = mkHomeModules;
+        classified = modulesByClass;
       }
       // __exports.external;
     external = {
-      mkInputModule = mkOne;
-      mkInputModules = mkAll;
-      mkCoreInputModules = mkCore;
-      mkHomeInputModules = mkHome;
+      inherit mkInputModules mkInputModule modulesByClass;
+      mkCoreInputModules = mkCoreModules;
+      mkHomeInputModules = mkHomeModules;
     };
   };
+
+  inherit (_.sources.inputs) resolveInputs;
+  inherit (_.filesystems.paths) normalizePath;
+  inherit (_.attrsets.construction) genAttrs;
+  inherit (_.content.emptiness) isEmpty;
+  inherit (_.lists.construction) optionals;
+  classes = ["nixos" "darwin" "home-manager"];
 
   /**
   Look up a module by name and variant from a modules attrset.
 
   # Type
   ```nix
-  mkOne :: { name :: string, modules :: AttrSet?, variant :: string? } -> module
+  mkInputModule :: { name :: string, modules :: AttrSet?, variant :: string? } -> module
   ```
   */
-  mkOne = {
+  mkInputModule = {
     name,
     inputs ? {},
     modules ? {},
@@ -47,7 +53,7 @@
   }: let
     mods =
       if isEmpty modules
-      then inputs.home or (mkAll {}).home
+      then inputs.home or (mkInputModules {}).home
       else modules.home or modules;
   in
     mods.${name}.${variant} or {};
@@ -60,7 +66,7 @@
   mkCore :: { class :: "nixos" | "darwin" } -> [module]
   ```
   */
-  mkCore = {
+  mkCoreModules = {
     inputs,
     class ? "nixos",
   }:
@@ -123,7 +129,7 @@
   /**
   Attrset of all home-manager modules provided by flake inputs.
   */
-  mkHome = {inputs ? _default.inputs}:
+  mkHomeModules = {inputs ? _default.inputs}:
     with inputs; {
       dms-shell = dux-shell.homeModules or {};
       dsearch = dux-search.homeModules or {};
@@ -149,39 +155,45 @@
 
   /**
   Build the full module attrset for a host.
+  Aliased as mkInputModules externally and mkModules internally
 
   # Type
   ```nix
   mkAll :: { class :: "nixos" | "darwin" } -> { all, base, core, home, path, ... }
   ```
   */
-  mkAll = {
+  mkInputModules = {
     inputs ? {},
     class ? "nixos",
     ...
   }: let
-    resolved.inputs =
-      if inputs ? nixpkgs
-      then inputs
-      else (resolveInputs {}).inputs;
-
-    path = "${resolved.inputs.nixpkgs}/nixos/modules";
-    base = import "${path}/module-list.nix";
-    core = mkCore {
+    resolved = {
       inherit class;
-      inherit (resolved) inputs;
+
+      inputs =
+        if inputs ? nixpkgs && inputs ? _raw
+        then inputs
+        else (resolveInputs {}).inputs;
     };
-    home = mkHome {
-      inherit (resolved) inputs;
+
+    aliased = {
+      path = normalizePath [resolved.inputs.nixpkgs "nixos" "modules"];
+      base = import (normalizePath [aliased "module-list.nix"]);
+      core = mkCoreModules {inherit (resolved) class inputs;};
+      home = mkHomeModules {inherit (resolved) inputs;};
     };
-    all = {
+
+    standard = with aliased; {
       baseModules = base;
       coreModules = core;
       homeModules = home;
       modulesPath = path;
     };
   in
-    all // {inherit all base core home path;};
+    standard // {inherit aliased;};
+
+  modulesByClass = inputs:
+    genAttrs classes (class: mkInputModules {inherit class inputs;});
 in
   __exports.internal
   // {
