@@ -1,13 +1,13 @@
-{_, ...}: let
-  inherit (_.attrsets.access) attrByPath;
-  inherit (_.attrsets.predicates) hasAttr;
-  inherit (_.lists.construction) optional range;
-  inherit (_.lists.access) head;
-  inherit (_.lists.predicates) elem;
-  inherit (_.lists.selection) filter;
-  inherit (_.strings.predicates) hasInfix isString;
-  inherit (_.strings.transformation) toLower;
-  inherit (_.schema.hardware) normalizeCpu;
+{__, ...}: let
+  inherit (__.attrsets.access) attrByPath;
+  inherit (__.attrsets.predicates) hasAttr;
+  inherit (__.lists.construction) optional range;
+  inherit (__.lists.access) head;
+  inherit (__.lists.predicates) elem;
+  inherit (__.lists.selection) filter;
+  inherit (__.strings.predicates) hasInfix isString;
+  inherit (__.strings.transformation) toLower;
+  inherit (__.schema.hardware) normalizeCpu;
 
   cpuFor = host: normalizeCpu {inherit host;};
 

@@ -1,9 +1,9 @@
-{_, ...}: let
-  inherit (_.content.emptiness) isNotEmpty;
-  inherit (_.filesystem.traversal) listFilesRecursive packagesFromDirectoryRecursive;
-  inherit (_.strings.transformation) hasSuffix;
-  inherit (_.lists.transformation) filter;
-  inherit (_.lists.predicates) elem;
+{__, ...}: let
+  inherit (__.content.emptiness) isNotEmpty;
+  inherit (__.filesystem.traversal) listFilesRecursive packagesFromDirectoryRecursive;
+  inherit (__.strings.transformation) hasSuffix;
+  inherit (__.lists.transformation) filter;
+  inherit (__.lists.predicates) elem;
 
   exports = {
     internal = {

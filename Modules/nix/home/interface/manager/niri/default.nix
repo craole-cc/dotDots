@@ -23,7 +23,7 @@
   inherit (lix.attrsets.access) attrNames;
   inherit (lix.attrsets.construction) optionalAttrs;
   inherit (lix.attrsets.aggregation) recursiveUpdate;
-  inherit (lix.attrsets.transformation) mapAttrs removeAttrs;
+  inherit (lix.attrsets.transformation) mapAttrs ;
   inherit (lix.lists.access) elemAt length;
   inherit (lix.lists.aggregation) foldl';
   inherit (lix.lists.predicates) isIn;
@@ -42,7 +42,7 @@
 
   # TODO: This is SO wrong. I never want to load files like this. This should come from the schema keyboard/actions, not a file stored in the schema
   niriActions = import ../../../../../../Libraries/nix/schema/keyboard/niri.nix {
-    _ = lix;
+    #T_ = lix;
     terminals = apps.terminal or [];
   };
 

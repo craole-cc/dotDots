@@ -1,5 +1,5 @@
-{_, ...}: let
-  inherit (_.schema.io) mkKeyboard;
+{__, ...}: let
+  inherit (__.schema.io) mkKeyboard;
 
   resolveKeyboard = {
     host,

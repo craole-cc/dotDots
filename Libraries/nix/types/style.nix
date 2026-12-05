@@ -1,4 +1,4 @@
-{_, ...}: let
+{__, ...}: let
   meta = let
     doc = ''
       # Style Types
@@ -20,9 +20,9 @@
   in {
     inherit doc exports;
   };
-  inherit (_.options.construction) mkOption;
-  inherit (_.types.combinators) submodule;
-  inherit (_.types.primitives) float;
+  inherit (__.options.construction) mkOption;
+  inherit (__.types.combinators) submodule;
+  inherit (__.types.primitives) float;
 
   opacity = let
     default = submodule {

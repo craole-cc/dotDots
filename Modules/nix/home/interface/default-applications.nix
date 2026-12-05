@@ -126,7 +126,7 @@
           let query = geo_url
             .query_pairs()
             .find(|(key, val)| key == "q" && !val.is_empty())
-            .map(|(_, val)| val.into_owned())
+            .map(|(__. val)| val.into_owned())
             .unwrap_or_else(|| coordinates_from_path(geo_url.path()));
 
           if query.is_empty() {

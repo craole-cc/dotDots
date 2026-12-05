@@ -1,5 +1,5 @@
-{_, ...}: let
-  inherit (_.types.primitives) str strMatching;
+{__, ...}: let
+  inherit (__.types.primitives) str strMatching;
 
   # Email-like string
   email = strMatching "[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}";

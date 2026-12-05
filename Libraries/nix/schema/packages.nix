@@ -1,15 +1,15 @@
-{_, ...}: let
-  inherit (_.attrsets.access) attrNames;
-  inherit (_.attrsets.aggregation) recursiveUpdate;
-  inherit (_.attrsets.construction) genAttrs optionalAttrs;
-  inherit (_.attrsets.transformation) filterAttrs mapAttrs;
-  inherit (_.lists.access) elemAt length;
-  inherit (_.lists.aggregation) concatMap;
-  inherit (_.lists.construction) toList;
-  inherit (_.lists.predicates) all any elem;
-  inherit (_.lists.selection) filter;
-  inherit (_.lists.transformation) unique;
-  inherit (_.types.predicates) isAttrs isList isString typeOf;
+{__, ...}: let
+  inherit (__.attrsets.access) attrNames;
+  inherit (__.attrsets.aggregation) recursiveUpdate;
+  inherit (__.attrsets.construction) genAttrs optionalAttrs;
+  inherit (__.attrsets.transformation) filterAttrs mapAttrs;
+  inherit (__.lists.access) elemAt length;
+  inherit (__.lists.aggregation) concatMap;
+  inherit (__.lists.construction) toList;
+  inherit (__.lists.predicates) all any elem;
+  inherit (__.lists.selection) filter;
+  inherit (__.lists.transformation) unique;
+  inherit (__.types.predicates) isAttrs isList isString typeOf;
 
   roles = ["primary" "secondary" "tertiary"];
   protocols = ["wayland" "x11" "xorg"];

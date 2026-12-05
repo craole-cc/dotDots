@@ -1,4 +1,4 @@
-{_, ...}: let
+{__, ...}: let
   meta = let
     doc = ''
       Focus-or-launch command builders (applications layer).
@@ -29,13 +29,13 @@
     inherit doc exports functions;
   };
 
-  inherit (_.applications.registry) identify;
-  inherit (_.lists.access) head;
-  inherit (_.lists.predicates) isIn;
-  inherit (_.lists.selection) filter;
-  inherit (_.strings.construction) concatStringsSep;
+  inherit (__.applications.registry) identify;
+  inherit (__.lists.access) head;
+  inherit (__.lists.predicates) isIn;
+  inherit (__.lists.selection) filter;
+  inherit (__.strings.construction) concatStringsSep;
 
-  registry = _.applications.registry.entries;
+  registry = __.applications.registry.entries;
 
   # Protocol list for a named environment entry.
   envProtocol = env: (registry.${env} or {}).protocol or [];

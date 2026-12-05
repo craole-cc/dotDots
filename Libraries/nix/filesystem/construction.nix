@@ -1,11 +1,11 @@
 {
-  _,
-  _defaults,
+  __,
+  __defaults,
   ...
 }: let
   exports = {
     internal =
-      _.filesystem.primitives
+      __.filesystem.primitives
       // {inherit flattenTree mkTree mkLocal wallman;};
     external = {
       flattenProjectTree = flattenTree;
@@ -13,28 +13,28 @@
       mkLocalTree = mkLocal;
     };
   };
-  inherit (_.attrsets.access) attrNames;
-  inherit (_.attrsets.transformation) mapAttrs mapAttrsToList;
-  inherit (_.filesystem.primitives) construct;
-  inherit (_.lists.access) last;
-  inherit (_.lists.aggregation) foldl';
-  inherit (_.lists.construction) concatLists optional;
-  inherit (_.lists.transformation) filter;
-  inherit (_.strings.access) getEnvOr;
-  inherit (_.strings.construction) concat;
-  inherit (_.strings.transformation) toLower toEnv;
-  inherit (_.types.predicates) isAttrs isList isString;
+  inherit (__.attrsets.access) attrNames;
+  inherit (__.attrsets.transformation) mapAttrs mapAttrsToList;
+  inherit (__.filesystem.primitives) construct;
+  inherit (__.lists.access) last;
+  inherit (__.lists.aggregation) foldl';
+  inherit (__.lists.construction) concatLists optional;
+  inherit (__.lists.transformation) filter;
+  inherit (__.strings.access) getEnvOr;
+  inherit (__.strings.construction) concat;
+  inherit (__.strings.transformation) toLower toEnv;
+  inherit (__.types.predicates) isAttrs isList isString;
 
   # TODO Why are we defining this? The library would not have been imported if both were not already defined.
   src = {
     store =
-      _defaults.paths.repo.src.store or (
-        _defaults.paths.repo.src.store or ../../../.
+      __defaults.paths.repo.src.store or (
+        __defaults.paths.repo.src.store or ../../../.
       );
-    local = _defaults.paths.repo.src.local or null;
+    local = __defaults.paths.repo.src.local or null;
     name =
-      _defaults.names.src or (
-        _defaults.flake.name or "dots"
+      __defaults.names.src or (
+        __defaults.flake.name or "dots"
       );
   };
 

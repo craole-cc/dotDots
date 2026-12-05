@@ -1,6 +1,6 @@
 {
-  _,
-  _defaults,
+  __,
+  __defaults,
   # __moduleRef,
   ...
 }: let
@@ -16,12 +16,12 @@
       };
   };
 
-  inherit (_.filesystem.predicates) pathExists;
-  inherit (_.types.predicates) isAttrs isList isPath isString typeOf;
-  inherit (_.strings.construction) concatStringsSep;
-  inherit (_.strings.predicates) hasPrefix;
+  inherit (__.filesystem.predicates) pathExists;
+  inherit (__.types.predicates) isAttrs isList isPath isString typeOf;
+  inherit (__.strings.construction) concatStringsSep;
+  inherit (__.strings.predicates) hasPrefix;
 
-  src = _defaults.paths.repo.src.store; # TODO: This has got to be temporary
+  src = __defaults.paths.repo.src.store; # TODO: This has got to be temporary
 
   /**
     Join a root and stem into a single path string.

@@ -1,11 +1,11 @@
-{_, ...}: let
-  inherit (_.attrsets.access) attrValues;
-  inherit (_.lists.selection) filter;
-  inherit (_.lists.construction) toList;
-  inherit (_.strings.construction) concatStringsSep;
-  inherit (_.options.construction) mkOption mkEnableOption;
-  inherit (_.types.primitives) bool int str;
-  inherit (_.types.combinators) attrsOf either listOf nullOr submodule;
+{__, ...}: let
+  inherit (__.attrsets.access) attrValues;
+  inherit (__.lists.selection) filter;
+  inherit (__.lists.construction) toList;
+  inherit (__.strings.construction) concatStringsSep;
+  inherit (__.options.construction) mkOption mkEnableOption;
+  inherit (__.types.primitives) bool int str;
+  inherit (__.types.combinators) attrsOf either listOf nullOr submodule;
 
   __exports = {
     internal =
@@ -513,17 +513,17 @@
             && (b.key or null) != null
             && (b.action or null) != null
             && (b.action or "") != ""
-        ) (_.lists.aggregation.concatMap toList (attrValues kb.bindings))
+        ) (__.lists.aggregation.concatMap toList (attrValues kb.bindings))
       );
     niri = {
       keyboard,
       actions,
     }: let
-      inherit (_.lists.aggregation) foldl';
-      inherit (_.lists.access) elemAt length;
-      inherit (_.attrsets.transformation) mapAttrsToList;
-      inherit (_.strings.construction) concatStringsSep splitString;
-      inherit (_.strings.transformation) replaceStrings;
+      inherit (__.lists.aggregation) foldl';
+      inherit (__.lists.access) elemAt length;
+      inherit (__.attrsets.transformation) mapAttrsToList;
+      inherit (__.strings.construction) concatStringsSep splitString;
+      inherit (__.strings.transformation) replaceStrings;
       toNiriModifier = modifier:
         replaceStrings ["SUPER" "SHIFT" "CTRL" "CONTROL" "ALT"] ["Mod" "Shift" "Ctrl" "Ctrl" "Alt"] modifier;
       toNiriKey = key:

@@ -1,6 +1,6 @@
 # Error message formatting and value rendering.
 # Provides the string-building primitives used by debug/module.nix and debug/trace.nix.
-{_, ...}: let
+{__, ...}: let
   exports = {
     inherit
       isExample
@@ -14,9 +14,9 @@
       ;
   };
 
-  inherit (_.attrsets.predicates) isAttrs hasAttr;
-  inherit (_.strings.construction) concatStringsSep toJSON;
-  inherit (_.types.access) typeOf;
+  inherit (__.attrsets.predicates) isAttrs hasAttr;
+  inherit (__.strings.construction) concatStringsSep toJSON;
+  inherit (__.types.access) typeOf;
 
   /**
   Convert a path list to a dotted namespace string.

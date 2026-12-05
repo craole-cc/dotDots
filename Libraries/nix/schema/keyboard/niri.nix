@@ -1,9 +1,9 @@
 {
-  _,
+  __,
   terminals ? [],
 }: let
-  inherit (_.lists.access) elemAt length;
-  inherit (_.lists.construction) genList;
+  inherit (__.lists.access) elemAt length;
+  inherit (__.lists.construction) genList;
   command = action: {
     kind = "exec";
     inherit action;

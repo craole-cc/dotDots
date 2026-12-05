@@ -1,5 +1,5 @@
 {
-  _,
+  __,
   projectPath,
   ...
 }: let
@@ -21,25 +21,25 @@
     importJSON' = readJSON;
   };
 
-  inherit (_.attrsets.access) attrNames attrValues;
-  inherit (_.attrsets.aggregation) recursiveUpdate;
-  inherit (_.attrsets.construction) listToAttrs optionalAttrs;
-  inherit (_.attrsets.transformation) filterAttrs functionArgs mapAttrs;
-  inherit (_.debug.assertions) withContext;
-  inherit (_.filesystem.meta) listNixModules;
-  inherit (_.filesystem.predicates) pathExists;
-  inherit (_.filesystem.primitives) concatPath;
-  inherit (_.filesystem.resolution) mkPath;
-  inherit (_.filesystem.traversal) importJSON readDir;
-  inherit (_.lists.aggregation) foldl';
-  inherit (_.lists.construction) toList;
-  inherit (_.lists.predicates) elem any;
-  inherit (_.lists.selection) filter;
-  inherit (_.lists.transformation) flatten unique;
-  inherit (_.strings.access) substring stringLength;
-  inherit (_.strings.construction) concat tokenize;
-  inherit (_.strings.predicates) hasSuffix hasPrefix;
-  inherit (_.types.predicates) isAttrs isFunction isPath isString;
+  inherit (__.attrsets.access) attrNames attrValues;
+  inherit (__.attrsets.aggregation) recursiveUpdate;
+  inherit (__.attrsets.construction) listToAttrs optionalAttrs;
+  inherit (__.attrsets.transformation) filterAttrs functionArgs mapAttrs;
+  inherit (__.debug.assertions) withContext;
+  inherit (__.filesystem.meta) listNixModules;
+  inherit (__.filesystem.predicates) pathExists;
+  inherit (__.filesystem.primitives) concatPath;
+  inherit (__.filesystem.resolution) mkPath;
+  inherit (__.filesystem.traversal) importJSON readDir;
+  inherit (__.lists.aggregation) foldl';
+  inherit (__.lists.construction) toList;
+  inherit (__.lists.predicates) elem any;
+  inherit (__.lists.selection) filter;
+  inherit (__.lists.transformation) flatten unique;
+  inherit (__.strings.access) substring stringLength;
+  inherit (__.strings.construction) concat tokenize;
+  inherit (__.strings.predicates) hasSuffix hasPrefix;
+  inherit (__.types.predicates) isAttrs isFunction isPath isString;
 
   #> Directory names always excluded from every traversal, regardless of any
   #> `exclude`/`excludePrefixes` passed at the call site. This is the single

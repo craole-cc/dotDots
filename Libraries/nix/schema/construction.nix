@@ -1,33 +1,33 @@
 {
-  _,
-  _defaults,
+  __,
+  __defaults,
   ...
 }: let
   __exports = {
     internal = {
       inherit mkSchema;
-      inherit (_.schema.applications) mkApplications;
-      inherit (_.schema.hardware) mkHardware;
-      inherit (_.schema.home) mkHome;
-      inherit (_.schema.io) mkKeyboard mkHyprKeybinds;
-      inherit (_.schema.locale) mkLocale;
-      inherit (_.schema.settings) mkSettings;
-      inherit (_.schema.ui) mkUI;
+      inherit (__.schema.applications) mkApplications;
+      inherit (__.schema.hardware) mkHardware;
+      inherit (__.schema.home) mkHome;
+      inherit (__.schema.io) mkKeyboard mkHyprKeybinds;
+      inherit (__.schema.locale) mkLocale;
+      inherit (__.schema.settings) mkSettings;
+      inherit (__.schema.ui) mkUI;
     };
     external = {inherit mkSchema;};
   };
 
-  inherit (_.attrsets.access) attrNames;
-  inherit (_.attrsets.construction) listToAttrs optionalAttrs;
-  inherit (_.attrsets.transformation) mapAttrs;
-  inherit (_.filesystem.predicates) isPathLike pathExists;
-  inherit (_.filesystem.resolution) pathAttrs;
-  inherit (_.filesystem.traversal) foldersToExclude readDir importAttrs;
-  inherit (_.schema.core) mkCore;
-  inherit (_.schema.home) mkUsers;
-  inherit (_.schema.packages) merge;
-  inherit (_.schema.settings) mkSettings;
-  inherit (_.types.predicates) isAttrs;
+  inherit (__.attrsets.access) attrNames;
+  inherit (__.attrsets.construction) listToAttrs optionalAttrs;
+  inherit (__.attrsets.transformation) mapAttrs;
+  inherit (__.filesystem.predicates) isPathLike pathExists;
+  inherit (__.filesystem.resolution) pathAttrs;
+  inherit (__.filesystem.traversal) foldersToExclude readDir importAttrs;
+  inherit (__.schema.core) mkCore;
+  inherit (__.schema.home) mkUsers;
+  inherit (__.schema.packages) merge;
+  inherit (__.schema.settings) mkSettings;
+  inherit (__.types.predicates) isAttrs;
 
   /**
   Import one identity domain (`hosts`, `users`) child directory at a time.
@@ -92,7 +92,7 @@
   No active host is inferred here.
   */
   mkSchema = {
-    api ? _defaults.paths.repo.api.default.store,
+    api ? __defaults.paths.repo.api.default.store,
     base ? ../../../API/nix,
     ...
   }: let

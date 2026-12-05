@@ -1,13 +1,13 @@
-{_, ...}: let
+{__, ...}: let
   exports = {inherit isEmpty isNotEmpty;};
 
-  inherit (_.debug.assertions) mkTest;
-  inherit (_.debug.runners) runTests;
-  inherit (_.lists.predicates) isList;
-  inherit (_.attrsets.predicates) isAttrs;
-  inherit (_.strings.predicates) isString;
-  inherit (_.strings.transformation) trim;
-  inherit (_.strings.access) stringLength;
+  inherit (__.debug.assertions) mkTest;
+  inherit (__.debug.runners) runTests;
+  inherit (__.lists.predicates) isList;
+  inherit (__.attrsets.predicates) isAttrs;
+  inherit (__.strings.predicates) isString;
+  inherit (__.strings.transformation) trim;
+  inherit (__.strings.access) stringLength;
 
   /**
   Check if a value is considered "empty" for defaulting purposes.

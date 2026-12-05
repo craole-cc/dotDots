@@ -1,21 +1,21 @@
-{_, ...}: let
-  inherit (_.attrsets.access) attrNames attrValues;
-  inherit (_.attrsets.aggregation) recursiveUpdate;
-  inherit (_.attrsets.construction) listToAttrs;
-  inherit (_.attrsets.transformation) filterAttrs functionArgs mapAttrs;
-  inherit (_.debug.assertions) withContext;
-  inherit (_.lists.construction) toList;
-  inherit (_.filesystem.meta) listNixModules;
-  inherit (_.filesystem.resolution) mkPath;
-  inherit (_.filesystem.traversal) foldersToExclude importJSON readDir;
-  inherit (_.lists.aggregation) foldl';
-  inherit (_.lists.predicates) elem;
-  inherit (_.lists.selection) filter;
-  inherit (_.lists.transformation) flatten unique;
-  inherit (_.strings.access) substring stringLength;
-  inherit (_.strings.construction) concat;
-  inherit (_.strings.predicates) hasSuffix;
-  inherit (_.types.predicates) isAttrs isPath isString;
+{__, ...}: let
+  inherit (__.attrsets.access) attrNames attrValues;
+  inherit (__.attrsets.aggregation) recursiveUpdate;
+  inherit (__.attrsets.construction) listToAttrs;
+  inherit (__.attrsets.transformation) filterAttrs functionArgs mapAttrs;
+  inherit (__.debug.assertions) withContext;
+  inherit (__.lists.construction) toList;
+  inherit (__.filesystem.meta) listNixModules;
+  inherit (__.filesystem.resolution) mkPath;
+  inherit (__.filesystem.traversal) foldersToExclude importJSON readDir;
+  inherit (__.lists.aggregation) foldl';
+  inherit (__.lists.predicates) elem;
+  inherit (__.lists.selection) filter;
+  inherit (__.lists.transformation) flatten unique;
+  inherit (__.strings.access) substring stringLength;
+  inherit (__.strings.construction) concat;
+  inherit (__.strings.predicates) hasSuffix;
+  inherit (__.types.predicates) isAttrs isPath isString;
 
   exports = {
     inherit

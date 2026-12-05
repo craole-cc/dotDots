@@ -1,19 +1,19 @@
 # Safe attribute access and selection utilities.
 {
   __moduleRef,
-  _,
+  __,
   ...
 }: let
-  inherit (_.attrsets.access) attrNames;
-  inherit (_.lists.access) head;
-  inherit (_.attrsets.predicates) hasAttr;
-  inherit (_.attrsets.transformation) filterAttrs listToAttrs mapAttrsToList;
-  inherit (_.debug.assertions) mkTest;
-  inherit (_.debug.module) mkModuleDebug mkFn;
-  inherit (_.debug.runners) runTests;
-  inherit (_.lists.aggregation) foldl';
-  inherit (_.lists.predicates) elem;
-  inherit (_.types.predicates) isAttrs isList;
+  inherit (__.attrsets.access) attrNames;
+  inherit (__.lists.access) head;
+  inherit (__.attrsets.predicates) hasAttr;
+  inherit (__.attrsets.transformation) filterAttrs listToAttrs mapAttrsToList;
+  inherit (__.debug.assertions) mkTest;
+  inherit (__.debug.module) mkModuleDebug mkFn;
+  inherit (__.debug.runners) runTests;
+  inherit (__.lists.aggregation) foldl';
+  inherit (__.lists.predicates) elem;
+  inherit (__.types.predicates) isAttrs isList;
   debug = mkModuleDebug __moduleRef;
 
   /**

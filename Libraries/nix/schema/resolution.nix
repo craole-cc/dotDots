@@ -1,5 +1,5 @@
 {
-  _,
+  __,
   src,
   ...
 }: let
@@ -22,11 +22,11 @@
     };
   };
 
-  inherit (_.filesystem.flake) getFlake;
-  inherit (_.hardware.system) getSystems;
-  inherit (_.attrsets.access) attrValues;
-  inherit (_.debug.tracing) traceIf;
-  inherit (_.lists.access) findFirst;
+  inherit (__.filesystem.flake) getFlake;
+  inherit (__.hardware.system) getSystems;
+  inherit (__.attrsets.access) attrValues;
+  inherit (__.debug.tracing) traceIf;
+  inherit (__.lists.access) findFirst;
 
   /**
   Finds the corresponding NixOS configuration for a given system.

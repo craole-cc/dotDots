@@ -1,4 +1,4 @@
-{_, ...}: let
+{__, ...}: let
   meta = let
     doc = ''
       Application filters (Layer 4).
@@ -46,15 +46,15 @@
     inherit doc exports;
   };
 
-  inherit (_.applications.groups) mkGroups;
-  inherit (_.applications.primitives) keysFromMembers keysFromOptional;
-  inherit (_.applications.queries) mkQueries;
-  inherit (_.applications.selection) resolveConfig withFlag;
-  inherit (_.attrsets.construction) genAttrs;
-  inherit (_.attrsets.transformation) filterAttrs;
-  inherit (_.attrsets.transformation) mapAttrs;
-  inherit (_.lists.predicates) isIn;
-  registry = _.applications.registry.entries;
+  inherit (__.applications.groups) mkGroups;
+  inherit (__.applications.primitives) keysFromMembers keysFromOptional;
+  inherit (__.applications.queries) mkQueries;
+  inherit (__.applications.selection) resolveConfig withFlag;
+  inherit (__.attrsets.construction) genAttrs;
+  inherit (__.attrsets.transformation) filterAttrs;
+  inherit (__.attrsets.transformation) mapAttrs;
+  inherit (__.lists.predicates) isIn;
+  registry = __.applications.registry.entries;
 
   /**
   Build a standard section from an application set, producing a consistent

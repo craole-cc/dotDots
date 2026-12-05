@@ -1,6 +1,6 @@
 {
   __moduleRef,
-  _,
+  __,
   ...
 }: let
   __exports = {
@@ -30,17 +30,17 @@
     };
   };
 
-  inherit (_.attrsets.access) attrNames;
-  inherit (_.attrsets.predicates) hasAttr;
-  inherit (_.lists.construction) toList;
-  inherit (_.lists.predicates) elem isIn isInExact;
-  inherit (_.lists.selection) filter;
-  inherit (_.lists.strings) hasPrefix;
-  inherit (_.strings.access) stringLength;
-  inherit (_.strings.transformation) toLower;
-  inherit (_.trivial.debug) mkModuleDebug mkExample;
-  inherit (_.trivial.tests) mkTest runTests;
-  inherit (_.types.predicates) isAttrs isFunction isList;
+  inherit (__.attrsets.access) attrNames;
+  inherit (__.attrsets.predicates) hasAttr;
+  inherit (__.lists.construction) toList;
+  inherit (__.lists.predicates) elem isIn isInExact;
+  inherit (__.lists.selection) filter;
+  inherit (__.lists.strings) hasPrefix;
+  inherit (__.strings.access) stringLength;
+  inherit (__.strings.transformation) toLower;
+  inherit (__.trivial.debug) mkModuleDebug mkExample;
+  inherit (__.trivial.tests) mkTest runTests;
+  inherit (__.types.predicates) isAttrs isFunction isList;
 
   _debug = mkModuleDebug __moduleRef;
 

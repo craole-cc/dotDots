@@ -1,4 +1,4 @@
-{_, ...}: let
+{__, ...}: let
   meta = let
     doc = ''
       Style registry helpers.
@@ -38,27 +38,27 @@
     inherit doc exports functions;
   };
 
-  inherit (_.attrsets.access) attrNames attrValues getAttr;
-  inherit (_.attrsets.predicates) hasAttr;
-  inherit (_.attrsets.construction) genAttrs listToAttrs;
-  inherit (_.attrsets.transformation) filterAttrs mapAttrs;
-  inherit (_.content.emptiness) isEmpty isNotEmpty;
-  inherit (_.debug.assertions) withContext;
-  inherit (_.lists.access) elemAt length;
-  inherit (_.lists.aggregation) concatMap;
-  inherit (_.lists.construction) toList;
-  inherit (_.lists.predicates) isList isIn;
-  inherit (_.lists.selection) filter;
-  inherit (_.lists.transformation) unique;
-  inherit (_.strings.construction) concat optionalString toDomainName;
-  inherit (_.strings.transformation) toTitleCase wrap;
-  inherit (_.types.access) typeOf;
-  inherit (_.types.predicates) isAttrs isFunction isString;
-  sourceImport = _.sources.registry.io.importRegistry;
-  sourceIsRegistry = _.sources.registry.predicates.isRegistryAttrs;
-  sourceMkRegistry = _.sources.registry.construction.mkRegistry;
-  sourceFlatten = _.sources.registry.construction.flatten;
-  sourceNormalize = _.sources.registry.resolution.normalize;
+  inherit (__.attrsets.access) attrNames attrValues getAttr;
+  inherit (__.attrsets.predicates) hasAttr;
+  inherit (__.attrsets.construction) genAttrs listToAttrs;
+  inherit (__.attrsets.transformation) filterAttrs mapAttrs;
+  inherit (__.content.emptiness) isEmpty isNotEmpty;
+  inherit (__.debug.assertions) withContext;
+  inherit (__.lists.access) elemAt length;
+  inherit (__.lists.aggregation) concatMap;
+  inherit (__.lists.construction) toList;
+  inherit (__.lists.predicates) isList isIn;
+  inherit (__.lists.selection) filter;
+  inherit (__.lists.transformation) unique;
+  inherit (__.strings.construction) concat optionalString toDomainName;
+  inherit (__.strings.transformation) toTitleCase wrap;
+  inherit (__.types.access) typeOf;
+  inherit (__.types.predicates) isAttrs isFunction isString;
+  sourceImport = __.sources.registry.io.importRegistry;
+  sourceIsRegistry = __.sources.registry.predicates.isRegistryAttrs;
+  sourceMkRegistry = __.sources.registry.construction.mkRegistry;
+  sourceFlatten = __.sources.registry.construction.flatten;
+  sourceNormalize = __.sources.registry.resolution.normalize;
 
   data = mkData {};
 

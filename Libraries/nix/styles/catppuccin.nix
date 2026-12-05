@@ -1,4 +1,4 @@
-{_, ...}: let
+{__, ...}: let
   meta = let
     doc = ''
       Catppuccin resolution (Layer 3).
@@ -27,24 +27,24 @@
     };
   in {inherit doc exports;};
 
-  inherit (_.attrsets.access) attrNames getAttr;
-  inherit (_.attrsets.construction) genAttrs listToAttrs optionalAttrs;
-  inherit (_.attrsets.predicates) hasAttr;
-  inherit (_.attrsets.transformation) filterAttrs mapAttrs;
-  inherit (_.attrsets.resolution) getPackage;
-  inherit (_.content.emptiness) isEmpty isNotEmpty;
-  inherit (_.debug.assertions) withContext;
-  inherit (_.lists.access) elemAt length;
-  inherit (_.lists.aggregation) foldl';
-  inherit (_.lists.predicates) isIn;
-  inherit (_.lists.selection) filter;
-  inherit (_.strings.construction) concat;
-  inherit (_.strings.transformation) toLowerCase toTitleCase;
-  inherit (_.types.access) typeOf;
-  inherit (_.types.predicates) isAttrs isFunction isList isString;
+  inherit (__.attrsets.access) attrNames getAttr;
+  inherit (__.attrsets.construction) genAttrs listToAttrs optionalAttrs;
+  inherit (__.attrsets.predicates) hasAttr;
+  inherit (__.attrsets.transformation) filterAttrs mapAttrs;
+  inherit (__.attrsets.resolution) getPackage;
+  inherit (__.content.emptiness) isEmpty isNotEmpty;
+  inherit (__.debug.assertions) withContext;
+  inherit (__.lists.access) elemAt length;
+  inherit (__.lists.aggregation) foldl';
+  inherit (__.lists.predicates) isIn;
+  inherit (__.lists.selection) filter;
+  inherit (__.strings.construction) concat;
+  inherit (__.strings.transformation) toLowerCase toTitleCase;
+  inherit (__.types.access) typeOf;
+  inherit (__.types.predicates) isAttrs isFunction isList isString;
   catppuccin =
     mapAttrs (_: filterAttrs (_: entry: (entry.family or null) == "catppuccin"))
-    _.styles.registry.data.source.value;
+    __.styles.registry.data.source.value;
 
   mkRegistry = {
     group,

@@ -1,4 +1,4 @@
-{_, ...}: let
+{__, ...}: let
   __doc = ''
     Input Overlays Generation
 
@@ -7,8 +7,8 @@
     extracts named variants to avoid broad evaluation errors.
   '';
 
-  inherit (_.hardware.system) systemOf;
-  inherit (_.attrsets.transformation) mapAttrs mapAttrs' removeNulls;
+  inherit (__.hardware.system) systemOf;
+  inherit (__.attrsets.transformation) mapAttrs mapAttrs' removeNulls;
 
   __exports = {
     internal = {

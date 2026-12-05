@@ -1,4 +1,4 @@
-{_, ...}: let
+{__, ...}: let
   meta = let
     doc = ''
       Application runtime operations (Layer 5).
@@ -18,12 +18,12 @@
     inherit doc exports functions;
   };
 
-  inherit (_.applications.registry) entries;
-  inherit (_.applications.primitives) toValue;
-  inherit (_.attrsets.access) attrByPath;
-  inherit (_.attrsets.predicates) isAttrs;
-  inherit (_.attrsets.transformation) mapAttrs;
-  inherit (_.strings.construction) tokenize;
+  inherit (__.applications.registry) entries;
+  inherit (__.applications.primitives) toValue;
+  inherit (__.attrsets.access) attrByPath;
+  inherit (__.attrsets.predicates) isAttrs;
+  inherit (__.attrsets.transformation) mapAttrs;
+  inherit (__.strings.construction) tokenize;
 
   /**
   Resolve executable command string for a given TTY wrapper.

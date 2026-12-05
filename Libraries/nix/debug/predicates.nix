@@ -1,5 +1,5 @@
-{_, ...}: let
-  inherit (_.attrsets.predicates) isAttrs;
+{__, ...}: let
+  inherit (__.attrsets.predicates) isAttrs;
 
   /**
   Check whether a value is a test result record produced by `mkTest`.

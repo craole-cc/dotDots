@@ -1,5 +1,5 @@
-{_, ...}: let
-  inherit (_.attrsets.aggregation) recursiveUpdate;
+{__, ...}: let
+  inherit (__.attrsets.aggregation) recursiveUpdate;
 
   getTheme = definition:
     recursiveUpdate (definition.theme or {}) (definition.interface.theme or {});

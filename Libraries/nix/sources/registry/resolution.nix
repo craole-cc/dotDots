@@ -1,4 +1,4 @@
-{_, ...}: let
+{__, ...}: let
   meta = let
     doc = ''
       Source registry resolution helpers.
@@ -38,16 +38,16 @@
     inherit doc exports;
   };
 
-  inherit (_.attrsets.access) getAttr;
-  inherit (_.attrsets.predicates) hasAttr;
-  inherit (_.debug.assertions) withContext;
-  inherit (_.filesystem.traversal) importRegistry;
-  inherit (_.lists.selection) filter;
-  inherit (_.lists.transformation) unique;
-  inherit (_.lists.access) head tail;
-  inherit (_.strings.transformation) toLowerCase;
+  inherit (__.attrsets.access) getAttr;
+  inherit (__.attrsets.predicates) hasAttr;
+  inherit (__.debug.assertions) withContext;
+  inherit (__.filesystem.traversal) importRegistry;
+  inherit (__.lists.selection) filter;
+  inherit (__.lists.transformation) unique;
+  inherit (__.lists.access) head tail;
+  inherit (__.strings.transformation) toLowerCase;
   inherit
-    (_.types.predicates)
+    (__.types.predicates)
     isAttrs
     isPath
     isList

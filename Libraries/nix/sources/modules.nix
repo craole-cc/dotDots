@@ -1,6 +1,6 @@
 {
-  _,
-  _default,
+  __,
+  __defaults,
   ...
 }: let
   __doc = ''
@@ -30,11 +30,11 @@
     };
   };
 
-  inherit (_.sources.inputs) resolveInputs;
-  inherit (_.filesystems.paths) normalizePath;
-  inherit (_.attrsets.construction) genAttrs;
-  inherit (_.content.emptiness) isEmpty;
-  inherit (_.lists.construction) optionals;
+  inherit (__.sources.inputs) resolveInputs;
+  inherit (__.filesystems.paths) normalizePath;
+  inherit (__.attrsets.construction) genAttrs;
+  inherit (__.content.emptiness) isEmpty;
+  inherit (__.lists.construction) optionals;
   classes = ["nixos" "darwin" "home-manager"];
 
   /**
@@ -129,7 +129,7 @@
   /**
   Attrset of all home-manager modules provided by flake inputs.
   */
-  mkHomeModules = {inputs ? _default.inputs}:
+  mkHomeModules = {inputs ? __defaults.inputs}:
     with inputs; {
       dms-shell = dux-shell.homeModules or {};
       dsearch = dux-search.homeModules or {};
@@ -170,10 +170,10 @@
     resolved = {
       inherit class;
 
-      inputs =
-        if inputs ? nixpkgs && inputs ? _raw
-        then inputs
-        else (resolveInputs {}).inputs;
+      inputs = resolveInputs inputs;
+      # if inputs ? nixpkgs && inputs ? _raw
+      # then inputs
+      # else resolveInputs {};
     };
 
     aliased = {

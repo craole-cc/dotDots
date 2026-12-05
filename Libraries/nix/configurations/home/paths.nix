@@ -1,15 +1,15 @@
-{_, ...}: let
-  inherit (_.types.predicates) isList;
-  inherit (_.content.fallback) orDefault;
-  inherit (_.attrsets.access) nestedOr;
-  inherit (_.filesystem.tree) wallman;
-  inherit (_.strings.access) getEnv;
-  inherit (_.attrsets.transformation) mapAttrs mapAttrsToList;
-  inherit (_.lists.access) elemAt head;
-  inherit (_.lists.construction) toList;
-  inherit (_.strings.construction) concat splitString;
-  inherit (_.strings.transformation) removePrefix removeSuffix;
-  inherit (_.strings.predicates) hasPrefix;
+{__, ...}: let
+  inherit (__.types.predicates) isList;
+  inherit (__.content.fallback) orDefault;
+  inherit (__.attrsets.access) nestedOr;
+  inherit (__.filesystem.tree) wallman;
+  inherit (__.strings.access) getEnv;
+  inherit (__.attrsets.transformation) mapAttrs mapAttrsToList;
+  inherit (__.lists.access) elemAt head;
+  inherit (__.lists.construction) toList;
+  inherit (__.strings.construction) concat splitString;
+  inherit (__.strings.transformation) removePrefix removeSuffix;
+  inherit (__.strings.predicates) hasPrefix;
 
   exports = rec {
     internal = {
@@ -277,7 +277,7 @@
             current = primary + "/current-${name}.jpg";
 
             manager = replaceVarsWith {
-              src = wallman; # _.filesystem.meta.wallman = ./wallman.sh (in filesystem/)
+              src = wallman; # __.filesystem.meta.wallman = ./wallman.sh (in filesystem/)
               name = "wallman-${name}";
               replacements = {
                 inherit

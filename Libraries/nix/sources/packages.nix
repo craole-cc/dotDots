@@ -1,6 +1,6 @@
 {
-  _,
-  _default,
+  __,
+  __defaults,
   ...
 }: let
   meta = {
@@ -37,34 +37,34 @@
     };
   };
 
-  inherit (_.attrsets.access) attrNames attrValues;
-  inherit (_.attrsets.aggregation) mergeSafe;
-  inherit (_.attrsets.construction) genAttrs nameValuePair listToAttrs optionalAttrs;
-  inherit (_.attrsets.predicates) hasAttr;
-  inherit (_.attrsets.transformation) filterAttrs functionArgs mapAttrs mapAttrs';
-  inherit (_.content.emptiness) isNotEmpty;
-  inherit (_.debug.assertions) withContext;
-  inherit (_.filesystem.access) readDir;
-  inherit (_.hardware.system) getSystemOrDefault;
-  inherit (_.lists.access) findFirst head;
-  inherit (_.lists.aggregation) concatMap;
-  inherit (_.lists.construction) asList optionals;
-  inherit (_.lists.predicates) elem;
-  inherit (_.lists.selection) filter;
-  inherit (_.lists.transformation) unique;
-  inherit (_.sources.access) getBin getExe';
-  inherit (_.sources.inputs) normalizeInputs mkSource;
-  inherit (_.sources.overlays) mkOverlays;
-  inherit (_.strings.access) match;
-  inherit (_.strings.construction) concat;
-  inherit (_.strings.predicates) hasPrefix hasSuffix isString;
-  inherit (_.strings.transformation) removePrefix removeSuffix unsafeDiscardStringContext;
+  inherit (__.attrsets.access) attrNames attrValues;
+  inherit (__.attrsets.aggregation) mergeSafe;
+  inherit (__.attrsets.construction) genAttrs nameValuePair listToAttrs optionalAttrs;
+  inherit (__.attrsets.predicates) hasAttr;
+  inherit (__.attrsets.transformation) filterAttrs functionArgs mapAttrs mapAttrs';
+  inherit (__.content.emptiness) isNotEmpty;
+  inherit (__.debug.assertions) withContext;
+  inherit (__.filesystem.access) readDir;
+  inherit (__.hardware.system) getSystemOrDefault;
+  inherit (__.lists.access) findFirst head;
+  inherit (__.lists.aggregation) concatMap;
+  inherit (__.lists.construction) asList optionals;
+  inherit (__.lists.predicates) elem;
+  inherit (__.lists.selection) filter;
+  inherit (__.lists.transformation) unique;
+  inherit (__.sources.access) getBin getExe';
+  inherit (__.sources.inputs) normalizeInputs mkSource;
+  inherit (__.sources.overlays) mkOverlays;
+  inherit (__.strings.access) match;
+  inherit (__.strings.construction) concat;
+  inherit (__.strings.predicates) hasPrefix hasSuffix isString;
+  inherit (__.strings.transformation) removePrefix removeSuffix unsafeDiscardStringContext;
 
   _mk = target: {
     inputs ? {},
     names ? [],
   }: let
-    default = _default.inputs.${target};
+    default = __defaults.inputs.${target};
   in
     mkOne {
       inherit inputs;
@@ -446,7 +446,7 @@
               inherit (init) inputs;
               source = src.outPath or null;
               builders = {inherit (init.source.legacy) applyPatches;};
-              libraries = _;
+              libraries = __;
             };
 
         src =
@@ -740,7 +740,7 @@
       host.settings.forNixpkgs or host.settings.pkg or host.settings.packages or host.packages or host.pkg
           or {};
 
-    config' = _default.inputs.config // pkgSettings // config;
+    config' = __defaults.inputs.config // pkgSettings // config;
 
     # Dynamically pick input based on `unstable = true`
     nixpkgsInput =

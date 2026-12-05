@@ -1,18 +1,18 @@
-{_, ...}: let
-  inherit (_.applications.registry) resolve;
-  inherit (_.attrsets.access) attrByPath;
-  inherit (_.attrsets.construction) genAttrs;
-  inherit (_.attrsets.predicates) isAttrs;
-  inherit (_.attrsets.transformation) mapAttrs;
-  inherit (_.debug.tracing) tryEval;
-  inherit (_.lists.access) head;
-  inherit (_.lists.predicates) any isIn;
-  inherit (_.lists.transformation) filter;
-  inherit (_.schema.packages) selectedPackages;
-  inherit (_.sources.modules) mkModule;
-  inherit (_.strings.construction) splitString;
-  inherit (_.strings.predicates) hasInfix;
-  inherit (_.strings.transformation) replaceStrings toLower;
+{__, ...}: let
+  inherit (__.applications.registry) resolve;
+  inherit (__.attrsets.access) attrByPath;
+  inherit (__.attrsets.construction) genAttrs;
+  inherit (__.attrsets.predicates) isAttrs;
+  inherit (__.attrsets.transformation) mapAttrs;
+  inherit (__.debug.tracing) tryEval;
+  inherit (__.lists.access) head;
+  inherit (__.lists.predicates) any isIn;
+  inherit (__.lists.transformation) filter;
+  inherit (__.schema.packages) selectedPackages;
+  inherit (__.sources.modules) mkModule;
+  inherit (__.strings.construction) splitString;
+  inherit (__.strings.predicates) hasInfix;
+  inherit (__.strings.transformation) replaceStrings toLower;
 
   __exports = rec {
     internal = {
@@ -153,7 +153,7 @@
     modules,
     ...
   }: let
-    groups = user.packages or (_.schema.packages.resolve {record = user;});
+    groups = user.packages or (__.schema.packages.resolve {record = user;});
     appsAllowed = normalizeNames (selectedPackages user);
     ai = groups.ai-agent or [];
     ui = user.interface or {};

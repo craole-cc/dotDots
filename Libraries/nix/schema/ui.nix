@@ -1,4 +1,4 @@
-{_, ...}: let
+{__, ...}: let
   __exports = {
     internal = composites // functions;
     external = {
@@ -26,38 +26,38 @@
       ;
   };
 
-  inherit (_.attrsets.access) attrNames;
-  inherit (_.attrsets.transformation) removeAttrs;
-  inherit (_.attrsets.construction) genAttrs listToAttrs optionalAttrs;
-  inherit (_.attrsets.aggregation) recursiveUpdate;
-  inherit (_.attrsets.predicates) hasAttr isAttrs;
-  inherit (_.attrsets.transformation) filterAttrs;
-  inherit (_.lists.access) head;
-  inherit (_.lists.construction) optional toList;
-  inherit (_.lists.predicates) any elem;
-  inherit (_.types.predicates) isList;
-  inherit (_.lists.selection) filter;
-  inherit (_.lists.aggregation) concatMap;
-  inherit (_.lists.transformation) unique;
+  inherit (__.attrsets.access) attrNames;
+  inherit (__.attrsets.transformation) removeAttrs;
+  inherit (__.attrsets.construction) genAttrs listToAttrs optionalAttrs;
+  inherit (__.attrsets.aggregation) recursiveUpdate;
+  inherit (__.attrsets.predicates) hasAttr isAttrs;
+  inherit (__.attrsets.transformation) filterAttrs;
+  inherit (__.lists.access) head;
+  inherit (__.lists.construction) optional toList;
+  inherit (__.lists.predicates) any elem;
+  inherit (__.types.predicates) isList;
+  inherit (__.lists.selection) filter;
+  inherit (__.lists.aggregation) concatMap;
+  inherit (__.lists.transformation) unique;
   inherit
-    (_.options.construction)
+    (__.options.construction)
     mkOptionEnum
     mkOptionEnums
     mkOption
     mkTrue
     ;
-  inherit (_.schema) io;
-  appSchema = _.schema.applications;
-  inherit (_.schema.io) keyboardDefaults mergeKeyboards normalizeKeyboard;
-  inherit (_.schema.fonts) getFonts mkFonts;
-  inherit (_.strings.construction) optionalString;
-  inherit (_.types.combinators) submodule attrsOf;
-  inherit (_.types.primitives) str anything;
-  inherit (_.types.combinators) nullOr;
-  registry = _.applications.filters.queries.interface;
-  # sh = _.applications.shell;
-  appEnums = _.applications.enums;
-  iface = _.applications.filters.queries.interface;
+  inherit (__.schema) io;
+  appSchema = __.schema.applications;
+  inherit (__.schema.io) keyboardDefaults mergeKeyboards normalizeKeyboard;
+  inherit (__.schema.fonts) getFonts mkFonts;
+  inherit (__.strings.construction) optionalString;
+  inherit (__.types.combinators) submodule attrsOf;
+  inherit (__.types.primitives) str anything;
+  inherit (__.types.combinators) nullOr;
+  registry = __.applications.filters.queries.interface;
+  # sh = __.applications.shell;
+  appEnums = __.applications.enums;
+  iface = __.applications.filters.queries.interface;
 
   #|------------------------------------------------------|
   #| Data ------------------------------------------------|
@@ -931,7 +931,7 @@
     })
     // {
       fonts = mkFonts {inherit host user;};
-      theme = _.schema.theme.mkTheme {inherit host user;};
+      theme = __.schema.theme.mkTheme {inherit host user;};
       boot = interface.boot or {};
     };
 

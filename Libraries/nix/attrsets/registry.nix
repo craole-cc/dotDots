@@ -1,4 +1,4 @@
-{_, ...}: let
+{__, ...}: let
   meta = let
     doc = ''
       Style registry data (Layer 0).
@@ -37,25 +37,25 @@
     inherit doc exports functions;
   };
 
-  inherit (_.attrsets.access) attrNames attrValues getAttr;
-  inherit (_.attrsets.predicates) hasAttr;
-  inherit (_.attrsets.construction) genAttrs listToAttrs;
-  inherit (_.attrsets.transformation) filterAttrs mapAttrs;
-  inherit (_.content.emptiness) isEmpty isNotEmpty;
-  inherit (_.debug.assertions) withContext;
-  inherit (_.filesystem.traversal) importRegistry;
-  inherit (_.lists.access) elemAt head length;
-  inherit (_.lists.aggregation) concatMap foldl';
-  inherit (_.lists.construction) optionals toList;
-  inherit (_.lists.predicates) isList isIn;
-  inherit (_.lists.selection) filter;
-  inherit (_.lists.transformation) unique;
-  inherit (_.strings.construction) concat optionalString toDomainName;
-  inherit (_.strings.transformation) toTitleCase wrap;
-  inherit (_.strings.predicates) isValidPosixName;
-  inherit (_.types.access) typeOf;
+  inherit (__.attrsets.access) attrNames attrValues getAttr;
+  inherit (__.attrsets.predicates) hasAttr;
+  inherit (__.attrsets.construction) genAttrs listToAttrs;
+  inherit (__.attrsets.transformation) filterAttrs mapAttrs;
+  inherit (__.content.emptiness) isEmpty isNotEmpty;
+  inherit (__.debug.assertions) withContext;
+  inherit (__.filesystem.traversal) importRegistry;
+  inherit (__.lists.access) elemAt head length;
+  inherit (__.lists.aggregation) concatMap foldl';
+  inherit (__.lists.construction) optionals toList;
+  inherit (__.lists.predicates) isList isIn;
+  inherit (__.lists.selection) filter;
+  inherit (__.lists.transformation) unique;
+  inherit (__.strings.construction) concat optionalString toDomainName;
+  inherit (__.strings.transformation) toTitleCase wrap;
+  inherit (__.strings.predicates) isValidPosixName;
+  inherit (__.types.access) typeOf;
   inherit
-    (_.types.predicates)
+    (__.types.predicates)
     isAttrs
     isFunction
     isPath

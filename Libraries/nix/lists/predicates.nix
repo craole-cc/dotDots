@@ -1,6 +1,6 @@
 {
   # __moduleRef,
-  _,
+  __,
   ...
 }: let
   __exports = {
@@ -38,18 +38,18 @@
     };
   };
 
-  inherit (_.attrsets.access) attrValues;
-  inherit (_.debug.assertions) mkTest mkTest';
-  inherit (_.debug.runners) runTests;
-  inherit (_.lists.access) head tail length;
-  inherit (_.lists.construction) mkCheckList;
-  inherit (_.lists.selection) filter;
-  inherit (_.lists.predicates) all any;
-  inherit (_.lists.aggregation) foldl';
-  inherit (_.lists.transformation) sort;
-  inherit (_.strings.access) stringLength;
-  inherit (_.lists.construction) toList;
-  inherit (_.types.predicates) isList isAttrs;
+  inherit (__.attrsets.access) attrValues;
+  inherit (__.debug.assertions) mkTest mkTest';
+  inherit (__.debug.runners) runTests;
+  inherit (__.lists.access) head tail length;
+  inherit (__.lists.construction) mkCheckList;
+  inherit (__.lists.selection) filter;
+  inherit (__.lists.predicates) all any;
+  inherit (__.lists.aggregation) foldl';
+  inherit (__.lists.transformation) sort;
+  inherit (__.strings.access) stringLength;
+  inherit (__.lists.construction) toList;
+  inherit (__.types.predicates) isList isAttrs;
 
   isEnum = value: isAttrs value && value ? allValues && value ? validator;
 

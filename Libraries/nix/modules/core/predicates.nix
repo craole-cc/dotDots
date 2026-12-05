@@ -1,6 +1,6 @@
-{_, ...}: let
-  inherit (_.lists.predicates) elem;
-  inherit (_.strings.predicates) hasPrefix;
+{__, ...}: let
+  inherit (__.lists.predicates) elem;
+  inherit (__.strings.predicates) hasPrefix;
 
   isSystemDefaultUser = name:
     (hasPrefix "nixbld" name)

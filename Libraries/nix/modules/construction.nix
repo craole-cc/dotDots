@@ -1,7 +1,7 @@
 {
-  _,
-  _default,
-  name ? _default.names.lib,
+  __,
+  __defaults,
+  name ? __defaults.names.lib,
   ...
 }: let
   meta = let
@@ -45,36 +45,36 @@
     '';
     functions = {
       inherit mkConfig mkConfigurations mkUtilities mkContext mkFlake mkLayer;
-      inherit (_.modules.core.construction) mkCore;
-      inherit (_.modules.home.construction) mkHome;
+      inherit (__.modules.core.construction) mkCore;
+      inherit (__.modules.home.construction) mkHome;
     };
     exports = {
       local = functions;
       store = functions;
     };
   in {inherit doc exports functions;};
-  inherit (_.attrsets.access) attrNames attrValues getAttrFromPath;
-  inherit (_.attrsets.aggregation) mergeDisjoint mergeSafe;
-  inherit (_.attrsets.construction) genAttrs listToAttrs optionalAttrs;
-  inherit (_.attrsets.predicates) isDerivation;
-  inherit (_.attrsets.transformation) filterAttrs mapAttrs mapAttrsRecursiveCond setAttrByPath;
-  inherit (_.debug.assertions) withContext;
-  inherit (_.hardware.system) getSystems;
-  inherit (_.lists.access) tail;
-  inherit (_.lists.construction) concatLists optional optionals;
-  inherit (_.lists.predicates) all elem isIn;
-  inherit (_.modules.construction) mkIf mkMerge mkOverride;
-  inherit (_.modules.evaluation) evalModules extend;
-  inherit (_.modules.home.users) mkUsers;
-  inherit (_.options.construction) mkOption mkOptionType;
-  inherit (_.schema.construction) mkSchema;
-  inherit (_.sources.modules) mkInputModules;
-  inherit (_.strings.construction) concat;
-  inherit (_.strings.transformation) toPascal;
-  inherit (_.tools.construction) mkToolkit;
-  inherit (_.types.combinators) attrsOf listOf;
-  inherit (_.types.predicates) isAttrs isList;
-  inherit (_.types.primitives) anything;
+  inherit (__.attrsets.access) attrNames attrValues getAttrFromPath;
+  inherit (__.attrsets.aggregation) mergeDisjoint mergeSafe;
+  inherit (__.attrsets.construction) genAttrs listToAttrs optionalAttrs;
+  inherit (__.attrsets.predicates) isDerivation;
+  inherit (__.attrsets.transformation) filterAttrs mapAttrs mapAttrsRecursiveCond setAttrByPath;
+  inherit (__.debug.assertions) withContext;
+  inherit (__.hardware.system) getSystems;
+  inherit (__.lists.access) tail;
+  inherit (__.lists.construction) concatLists optional optionals;
+  inherit (__.lists.predicates) all elem isIn;
+  inherit (__.modules.construction) mkIf mkMerge mkOverride;
+  inherit (__.modules.evaluation) evalModules extend;
+  inherit (__.modules.home.users) mkUsers;
+  inherit (__.options.construction) mkOption mkOptionType;
+  inherit (__.schema.construction) mkSchema;
+  inherit (__.sources.modules) mkInputModules;
+  inherit (__.strings.construction) concat;
+  inherit (__.strings.transformation) toPascal;
+  inherit (__.tools.construction) mkToolkit;
+  inherit (__.types.combinators) attrsOf listOf;
+  inherit (__.types.predicates) isAttrs isList;
+  inherit (__.types.primitives) anything;
 
   derivedValueType = mkOptionType {
     name = "derived module output";
@@ -113,7 +113,7 @@
       (removeAttrs hostArgs ["config" "lib" name "name" "options" "pkgs"])
       {
         inherit toolkit;
-        ${name} = _ // {inherit toolkit;};
+          ${name} = __ // {inherit toolkit;};
       }
     ];
   in
@@ -135,7 +135,7 @@
       mkGroup = group: let
         enableAttr = "enable" + toPascal group;
         overrides = cfg.${group} or {};
-        enable = overrides.enable or cfg.${enableAttr} or (_default.${group}.enable or true);
+        enable = overrides.enable or cfg.${enableAttr} or (__defaults.${group}.enable or true);
         defined = overrides // {inherit enable;};
         derived = args // {inherit mkCoreConfiguration;} // removeAttrs defined ["enable"];
         resolved = optionalAttrs enable (builders.${group} derived);
@@ -176,13 +176,13 @@
     mkSpecialArgs = {
       pkgs,
       host ? {},
-      srcName ? _default.names.top or "_",
-      libName ? _default.names.lib or "lix",
+      srcName ? __defaults.names.top or "_",
+      libName ? __defaults.names.lib or "lix",
       ...
     } @ extraArgs: let
       toolkit = mkToolkit {inherit host inputs pkgs;};
       lix = mergeSafe [
-        _
+        __
         {inherit toolkit;}
         (removeAttrs extraArgs ["pkgs" "host" "srcName" "libName"])
       ];
@@ -205,7 +205,7 @@
         mkHostArgs {
           inherit inputs;
           inherit (args) paths;
-          top = _default.names.top or "_";
+          top = __defaults.names.top or "_";
           passthru = args;
         }
         host;
@@ -222,7 +222,7 @@
             hostArgs.specialArgs
             // {modules = classified;}
             // specialArgs;
-          modules = classified.core ++ [core] ++ modules;
+          modules = classified.coreModules ++ [core] ++ modules;
         }
       );
 
@@ -257,7 +257,7 @@
   in
     mergeDisjoint {inherit context sets;};
 
-  # mkModules = {paths ? _default.paths, ...}: let
+  # mkModules = {paths ? __defaults.paths, ...}: let
   #   inherit (paths.store.mod) core home;
   # in {
   #   nixosModules.default = core;
@@ -272,9 +272,9 @@
     filterAttrs (_: host: (host.class or "nixos") == class) hosts;
 
   mkConfigurations = {
-    inputs ? _default.inputs or null,
-    paths ? _default.paths,
-    top ? _default.names.top or "_",
+    inputs ? __defaults.inputs or null,
+    paths ? __defaults.paths,
+    top ? __defaults.names.top or "_",
     schema ? passthru.schema or mkSchema {},
     hosts ? schema.hosts or {},
     ...
@@ -310,7 +310,7 @@
         ])
         {
           inherit toolkit;
-          ${name} = _ // {inherit toolkit;};
+          ${name} = __ // {inherit toolkit;};
         }
       ];
 
@@ -437,8 +437,8 @@
   mkUtilities = {
     inputs ? {},
     hosts ? schema.hosts or {},
-    paths ? _default.paths or {},
-    schema ? _default.schema or {},
+    paths ? __defaults.paths or {},
+    schema ? __defaults.schema or {},
     ...
   } @ passthru: let
     systems = getSystems {
@@ -465,7 +465,7 @@
         passthru
         // {
           inherit pkgs system toolkit;
-          ${name} = _ // {inherit toolkit;};
+          ${name} = __ // {inherit toolkit;};
         }
         // optionalAttrs (host != null) {
           inherit host;
@@ -584,7 +584,7 @@
   mkContext = {
     config,
     host ? null,
-    top ? _default.names.top,
+    top ? __defaults.names.top,
     dom,
     sub ? null,
     mod,
@@ -630,7 +630,7 @@
       hasLabwc = maybeWaylandWM "labwc";
       hasMango = maybeWaylandWM "mango";
 
-      isWayland = config._.resolved.interface.displayProtocol == "wayland";
+      isWayland = config.__.resolved.interface.displayProtocol == "wayland";
       wantsCosmic = mkWantsDesktop "cosmic" desktopEnvironments;
       wantsDmsShell = mkWants ["dms-shell" "dux-shell"] panels;
       wantsGnome = mkWantsDesktop "gnome" desktopEnvironments;

@@ -3,17 +3,17 @@
 # Per-module debug helper factory.
 # Binds a namespace path to a set of error-formatting functions so every
 # throw/trace in a module automatically includes its fully-qualified location.
-{_, ...}: let
+{__, ...}: let
   exports = {
     inherit mkModule mkFn;
     mkModuleDebug = mkModule;
   };
 
-  inherit (_.debug.format) mkRef mkThrownUsage mkExample;
-  inherit (_.debug.tracing) traceFn;
-  inherit (_.types.predicates) isAttrs isList isString;
-  inherit (_.debug.tracing) addErrorContext;
-  inherit (_.strings.construction) splitString toJSON;
+  inherit (__.debug.format) mkRef mkThrownUsage mkExample;
+  inherit (__.debug.tracing) traceFn;
+  inherit (__.types.predicates) isAttrs isList isString;
+  inherit (__.debug.tracing) addErrorContext;
+  inherit (__.strings.construction) splitString toJSON;
 
   /**
   Tag a function value with its name so `withDoc` / `withLoc` can both
@@ -75,8 +75,8 @@
 
   # Usage
   ```nix
-  {_, __moduleRef, ...}: let
-    _debug = _.debug.module.mkModuleDebug __moduleRef;
+  {__, __moduleRef, ...}: let
+    _debug = __.debug.module.mkModuleDebug __moduleRef;
     inherit (_debug) mkFn mkExample;
   in {
     myFn = input:

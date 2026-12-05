@@ -1,15 +1,15 @@
 {
-  _,
+  __,
   __moduleRef,
   ...
 }: let
-  inherit (_.content.emptiness) isEmpty;
-  inherit (_.debug.assertions) mkTest;
-  inherit (_.debug.module) mkModuleDebug;
-  inherit (_.debug.runners) runTests;
-  inherit (_.debug.tracing) tryEval;
-  inherit (_.lists.access) findFirst;
-  inherit (_.lists.access) length;
+  inherit (__.content.emptiness) isEmpty;
+  inherit (__.debug.assertions) mkTest;
+  inherit (__.debug.module) mkModuleDebug;
+  inherit (__.debug.runners) runTests;
+  inherit (__.debug.tracing) tryEval;
+  inherit (__.lists.access) findFirst;
+  inherit (__.lists.access) length;
 
   exports = rec {
     internal = {

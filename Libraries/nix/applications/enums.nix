@@ -1,4 +1,4 @@
-{_, ...}: let
+{__, ...}: let
   meta = let
     doc = ''
       Application enums (Layer 4).
@@ -22,10 +22,10 @@
     inherit doc exports functions;
   };
 
-  inherit (_.applications.filters.queries) shell interface;
-  inherit (_.applications.registry) isRegistryAttrset;
-  inherit (_.attrsets.transformation) mapAttrs;
-  inherit (_.lists.construction) mkEnum;
+  inherit (__.applications.filters.queries) shell interface;
+  inherit (__.applications.registry) isRegistryAttrset;
+  inherit (__.attrsets.transformation) mapAttrs;
+  inherit (__.lists.construction) mkEnum;
 
   /**
       Recursively convert a registry tree into enums.

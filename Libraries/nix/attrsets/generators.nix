@@ -1,8 +1,8 @@
-{_, ...}: let
-  inherit (_.attrsets.transformation) mapAttrs;
-  inherit (_.debug.assertions) mkTest mkThrows;
-  inherit (_.debug.runners) runTests;
-  inherit (_.types.predicates) isAttrs isString typeOf;
+{__, ...}: let
+  inherit (__.attrsets.transformation) mapAttrs;
+  inherit (__.debug.assertions) mkTest mkThrows;
+  inherit (__.debug.runners) runTests;
+  inherit (__.types.predicates) isAttrs isString typeOf;
 
   /**
   Lock attribute values with metadata.

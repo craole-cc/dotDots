@@ -1,4 +1,4 @@
-{_, ...}: let
+{__, ...}: let
   meta = {
     # TODO: Add the correct doc
     doc = "";
@@ -16,10 +16,10 @@
     };
   };
 
-  inherit (_.lists.predicates) isIn;
-  inherit (_.applications.resolution) editors browsers terminals launchers bars;
-  inherit (_.attrsets.construction) optionalAttrs;
-  inherit (_.modules.construction) mkDefault;
+  inherit (__.lists.predicates) isIn;
+  inherit (__.applications.resolution) editors browsers terminals launchers bars;
+  inherit (__.attrsets.construction) optionalAttrs;
+  inherit (__.modules.construction) mkDefault;
 
   mkEnvironment = {
     host,

@@ -1,5 +1,5 @@
-{_, ...}: let
-  inherit (_.attrsets.construction) optionalAttrs;
+{__, ...}: let
+  inherit (__.attrsets.construction) optionalAttrs;
 
   exports = {
     internal = {inherit mkServices;};

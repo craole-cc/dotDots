@@ -54,7 +54,7 @@
               homeDirectory = "/tmp/hermes-module-check";
               stateVersion = "26.05";
             };
-            _.resolved.ai.agents.hermes-agent.defined = lib.mkMerge [
+            __.resolved.ai.agents.hermes-agent.defined = lib.mkMerge [
               (lib.mkIf isolated {
                 profiles = lib.mkForce (extra.profiles or {});
                 kanban = {
@@ -81,7 +81,7 @@
         else declared declaration)
       declarations;
   in
-    evaluated.config // {declaredHermesDefaults = declared evaluated.options._.resolved.ai.agents.hermes-agent.defined;};
+    evaluated.config // {declaredHermesDefaults = declared evaluated.options.__.resolved.ai.agents.hermes-agent.defined;};
   evaluate = toolkit: isolated:
     evaluateSchema {
       user =
@@ -279,32 +279,32 @@ in
           then {inherit (profile.bot) title;}
           else null;
       };
-    }) (lix.attrsets.transformation.filterAttrs (_name: profile: profile.enable) team._.resolved.ai.agents.hermes-agent.defined.profiles);
+    }) (lix.attrsets.transformation.filterAttrs (_name: profile: profile.enable) team.__.resolved.ai.agents.hermes-agent.defined.profiles);
   }
   else {
     profileNameRules =
       all lix.schema.hermes.isValidProfileName ["planner" "reviewer-2" "agent_1" "a" "0"]
       && all (name: !lix.schema.hermes.isValidProfileName name) ["" "default" "Default" "Planner" "-planner" "_planner" "with space" "with/slash" "é"];
-    baselineDeclarations = baseline.declaredHermesDefaults == baseline._.defaults.ai.agents.hermes-agent;
+    baselineDeclarations = baseline.declaredHermesDefaults == baseline.__.defaults.ai.agents.hermes-agent;
     independentDefaults =
-      hostConfigured._.defaults.ai.agents.hermes-agent
-      == baseline._.defaults.ai.agents.hermes-agent
-      && userConfigured._.defaults.ai.agents.hermes-agent == baseline._.defaults.ai.agents.hermes-agent;
+      hostConfigured.__.defaults.ai.agents.hermes-agent
+      == baseline.__.defaults.ai.agents.hermes-agent
+      && userConfigured.__.defaults.ai.agents.hermes-agent == baseline.__.defaults.ai.agents.hermes-agent;
     hostPrecedence =
-      hostConfigured._.resolved.ai.agents.hermes-agent.defined.restart.seconds
+      hostConfigured.__.resolved.ai.agents.hermes-agent.defined.restart.seconds
       == 12
-      && !hostConfigured._.resolved.ai.agents.hermes-agent.defined.gateway.enable;
+      && !hostConfigured.__.resolved.ai.agents.hermes-agent.defined.gateway.enable;
     userPrecedence =
-      userConfigured._.resolved.ai.agents.hermes-agent.defined.restart.seconds
+      userConfigured.__.resolved.ai.agents.hermes-agent.defined.restart.seconds
       == 8
       && userConfigured.services.hermes-agent.settings.model.default == "user-model"
       && userConfigured.services.hermes-agent.settings.model.provider == "custom";
     schemaSiblings =
       !userConfigured.services.hermes-agent.settings.memory.memory_enabled
       && userConfigured.services.hermes-agent.settings.memory.user_profile_enabled
-      && userConfigured._.resolved.ai.agents.hermes-agent.defined.profiles.worker.description == "Host worker";
+      && userConfigured.__.resolved.ai.agents.hermes-agent.defined.profiles.worker.description == "Host worker";
     schemaExplicitValues = let
-      cfg = userConfigured._.resolved.ai.agents.hermes-agent.defined;
+      cfg = userConfigured.__.resolved.ai.agents.hermes-agent.defined;
     in
       !cfg.profiles.worker.enable && cfg.auth.file == null && cfg.environment.files == [] && cfg.kanban.profiles == [];
     schemaPackageOverrides = let
@@ -317,23 +317,23 @@ in
       == alternatePackage
       && configured.programs.hermes-agent.desktop.package == desktopPackage;
     schemaEmptySelections =
-      emptyConfigured._.resolved.ai.agents.hermes-agent.defined.profiles
+      emptyConfigured.__.resolved.ai.agents.hermes-agent.defined.profiles
       == {}
-      && emptyConfigured._.resolved.ai.agents.hermes-agent.defined.settings == {};
+      && emptyConfigured.__.resolved.ai.agents.hermes-agent.defined.settings == {};
     featureComposition =
-      team._.resolved.ai.agents.hermes-agent.derived.home.activation ? hermesProfiles
-      && any (package: package.name == "hermes-team-report") team._.resolved.ai.agents.hermes-agent.derived.home.packages
-      && team._.resolved.ai.agents.hermes-agent.derived.services.hermes-agent.settings.kanban.dispatch_in_gateway
-      && team._.resolved.ai.agents.hermes-agent.derived.services.hermes-agent.settings.multiplex_profiles;
+      team.__.resolved.ai.agents.hermes-agent.derived.home.activation ? hermesProfiles
+      && any (package: package.name == "hermes-team-report") team.__.resolved.ai.agents.hermes-agent.derived.home.packages
+      && team.__.resolved.ai.agents.hermes-agent.derived.services.hermes-agent.settings.kanban.dispatch_in_gateway
+      && team.__.resolved.ai.agents.hermes-agent.derived.services.hermes-agent.settings.multiplex_profiles;
     botFiles =
       failures botFiles
       == []
-      && botFiles._.resolved.ai.agents.hermes-agent.defined.profiles.worker.settings.model.default == "local-skill-model"
-      && !(botFiles._.resolved.ai.agents.hermes-agent.defined.profiles ? hermes)
-      && !(botFiles._.resolved.ai.agents.hermes-agent.defined.profiles ? receptionist)
-      && !(botFiles._.resolved.ai.agents.hermes-agent.defined.profiles ? disabled)
-      && botFiles._.resolved.ai.agents.hermes-agent.defined.profiles.worker.bot.enable
-      && hasInfix "You are the test worker." botFiles._.resolved.ai.agents.hermes-agent.defined.profiles.worker.home.file."SOUL.md"
+      && botFiles.__.resolved.ai.agents.hermes-agent.defined.profiles.worker.settings.model.default == "local-skill-model"
+      && !(botFiles.__.resolved.ai.agents.hermes-agent.defined.profiles ? hermes)
+      && !(botFiles.__.resolved.ai.agents.hermes-agent.defined.profiles ? receptionist)
+      && !(botFiles.__.resolved.ai.agents.hermes-agent.defined.profiles ? disabled)
+      && botFiles.__.resolved.ai.agents.hermes-agent.defined.profiles.worker.bot.enable
+      && hasInfix "You are the test worker." botFiles.__.resolved.ai.agents.hermes-agent.defined.profiles.worker.home.file."SOUL.md"
       && hasInfix "/profiles/worker/skills/example/SKILL.md" botFiles.home.activation.hermesProfiles.data;
     hostHomeOverride = let
       configured = schemaHome {
@@ -370,10 +370,10 @@ in
     in
       configured.services.hermes-agent.hermesHome == "${configured.home.homeDirectory}/ResolvedWork/hermes";
     botLocalSkillAssets =
-      botFiles._.resolved.ai.agents.hermes-agent.defined.profiles.worker.home.file ? "skills/example/SKILL.md"
-      && botFiles._.resolved.ai.agents.hermes-agent.defined.profiles.worker.home.file ? "skills/example/references/evidence.md"
-      && botFiles._.resolved.ai.agents.hermes-agent.defined.profiles.worker.home.file."skills/example/references/evidence.md" == "Explicit bot override"
-      && botFiles._.resolved.ai.agents.hermes-agent.defined.profiles.worker.home.file."home-path.txt" == "/tmp/bot-home"
+      botFiles.__.resolved.ai.agents.hermes-agent.defined.profiles.worker.home.file ? "skills/example/SKILL.md"
+      && botFiles.__.resolved.ai.agents.hermes-agent.defined.profiles.worker.home.file ? "skills/example/references/evidence.md"
+      && botFiles.__.resolved.ai.agents.hermes-agent.defined.profiles.worker.home.file."skills/example/references/evidence.md" == "Explicit bot override"
+      && botFiles.__.resolved.ai.agents.hermes-agent.defined.profiles.worker.home.file."home-path.txt" == "/tmp/bot-home"
       && !(botFiles.services.hermes-agent.hermesHomeFiles ? "skills/example/SKILL.md");
     freshHome =
       production.services.hermes-agent.hermesHome
@@ -431,8 +431,8 @@ in
     botLocalInstructions =
       hasInfix "Receptionist is an alias" production.services.hermes-agent.hermesHomeFiles."AGENTS.md"
       && !(hasInfix "# Local Team Operating Policy" production.services.hermes-agent.hermesHomeFiles."SOUL.md")
-      && hasInfix "# Developer Operations" production._.resolved.ai.agents.hermes-agent.defined.profiles.developer.home.file."AGENTS.md"
-      && hasInfix "# Local Team Operating Policy" production._.resolved.ai.agents.hermes-agent.defined.profiles.developer.home.file."AGENTS.md";
+      && hasInfix "# Developer Operations" production.__.resolved.ai.agents.hermes-agent.defined.profiles.developer.home.file."AGENTS.md"
+      && hasInfix "# Local Team Operating Policy" production.__.resolved.ai.agents.hermes-agent.defined.profiles.developer.home.file."AGENTS.md";
     rootIdentity =
       hasInfix "You are Hermes, the gateway" production.services.hermes-agent.hermesHomeFiles."SOUL.md"
       && !(production.services.hermes-agent.settings.model ? base_url)
@@ -441,12 +441,12 @@ in
     productionRoster =
       failures production
       == []
-      && lix.attrsets.access.attrNames production._.resolved.ai.agents.hermes-agent.defined.profiles
+      && lix.attrsets.access.attrNames production.__.resolved.ai.agents.hermes-agent.defined.profiles
       == ["anthropologist" "architect" "assistant" "auditor" "coordinator" "developer" "intern" "librarian" "scribe"]
-      && production._.resolved.ai.agents.hermes-agent.defined.kanban.enable
-      && production._.resolved.ai.agents.hermes-agent.defined.gateway.multiplex;
+      && production.__.resolved.ai.agents.hermes-agent.defined.kanban.enable
+      && production.__.resolved.ai.agents.hermes-agent.defined.gateway.multiplex;
     sharedCredentials = let
-      cfg = production._.resolved.ai.agents.hermes-agent.defined;
+      cfg = production.__.resolved.ai.agents.hermes-agent.defined;
       destination = "${cfg.home.path}/credentials.env";
       private = "${production.home.homeDirectory}/Private";
     in
@@ -458,7 +458,7 @@ in
       && lix.lists.predicates.elem "hermesProfiles" production.home.activation.hermesCredentials.before
       && lix.lists.predicates.elem "hermesAgentSetup" production.home.activation.hermesCredentials.before;
     coordinatorDelegation = let
-      cfg = production._.resolved.ai.agents.hermes-agent.defined;
+      cfg = production.__.resolved.ai.agents.hermes-agent.defined;
       coordinator = cfg.profiles.coordinator;
     in
       coordinator.extra.plugins
@@ -471,7 +471,7 @@ in
       ["cli" "telegram" "api_server"]
       && coordinator.settings.agent.max_turns == 12;
     sharedCcki = let
-      cfg = production._.resolved.ai.agents.hermes-agent.defined;
+      cfg = production.__.resolved.ai.agents.hermes-agent.defined;
     in
       cfg.knowledge.enable
       && cfg.knowledge.root == "${production.home.homeDirectory}/Projects/craole-cc/ccki"
@@ -479,7 +479,7 @@ in
       && production.services.hermes-agent.environment.CCKI_COMMAND == "ccki"
       && production.home.sessionVariables.CCKI == cfg.knowledge.root;
     scheduledProfiles = let
-      profiles = production._.resolved.ai.agents.hermes-agent.defined.profiles;
+      profiles = production.__.resolved.ai.agents.hermes-agent.defined.profiles;
       scheduled = lix.attrsets.transformation.filterAttrs (_name: profile: profile.settings.scheduled_routes.enabled or false) profiles;
     in
       lix.attrsets.access.attrNames scheduled
@@ -499,7 +499,7 @@ in
         && profiles.${name}.environment.files == ["${production.services.hermes-agent.hermesHome}/credentials.env"]
         && hasInfix "deepseek" profiles.${name}.home.file."routing-policy.json") (lix.attrsets.access.attrNames scheduled);
     routineQuotaRoutes = let
-      cfg = production._.resolved.ai.agents.hermes-agent.defined;
+      cfg = production.__.resolved.ai.agents.hermes-agent.defined;
       routes =
         [production.services.hermes-agent.settings]
         ++ map (name: cfg.profiles.${name}.settings) ["coordinator"];
@@ -521,7 +521,7 @@ in
       && hasInfix "Be concise. No filler" cfg.home.file."SOUL.md"
       && cfg.profiles.auditor.settings.model.provider == "openai-codex";
     boundedDispatch = let
-      cfg = production._.resolved.ai.agents.hermes-agent.defined;
+      cfg = production.__.resolved.ai.agents.hermes-agent.defined;
       settings = production.services.hermes-agent.settings;
     in
       cfg.kanban.enable
@@ -572,7 +572,7 @@ in
       && cfg.profiles.auditor.settings.agent.max_turns == 30
       && lix.lists.predicates.elem "sdlc-review" cfg.profiles.auditor.settings.skills.allowed;
     portedProfileContracts = let
-      profiles = production._.resolved.ai.agents.hermes-agent.defined.profiles;
+      profiles = production.__.resolved.ai.agents.hermes-agent.defined.profiles;
     in
       all (name:
         profiles.${name}.bot.enable
@@ -588,29 +588,29 @@ in
       && hasInfix "/profiles/coordinator/config.yaml" production.home.activation.hermesProfiles.data;
     partialRosterOverride = let
       configured = evaluate toolkit false {profiles.planner.settings.memory.memory_enabled = false;};
-      profiles = configured._.resolved.ai.agents.hermes-agent.defined.profiles;
+      profiles = configured.__.resolved.ai.agents.hermes-agent.defined.profiles;
     in
       !(profiles ? researcher)
       && !profiles.planner.settings.memory.memory_enabled;
-    normalizedBaseline = !(baseline._.updates.ai.agents.hermes-agent or {} ? profiles);
+    normalizedBaseline = !(baseline.__.updates.ai.agents.hermes-agent or {} ? profiles);
     resolvedOutputs =
-      production._.resolved.ai.agents.hermes-agent.derived.services.hermes-agent.hermesHome
+      production.__.resolved.ai.agents.hermes-agent.derived.services.hermes-agent.hermesHome
       == production.services.hermes-agent.hermesHome;
-    aggregateOutputs = production._.outputs.programs.hermes-agent.enable == production.programs.hermes-agent.enable;
+    aggregateOutputs = production.__.outputs.programs.hermes-agent.enable == production.programs.hermes-agent.enable;
     computedUpdates =
-      production._.updates.ai.agents.hermes-agent.enable
-      && production._.updates.ai.agents.hermes-agent.home.path == "${production.home.homeDirectory}/Projects/hermes";
+      production.__.updates.ai.agents.hermes-agent.enable
+      && production.__.updates.ai.agents.hermes-agent.home.path == "${production.home.homeDirectory}/Projects/hermes";
     explicitUpdates =
       (home {
         gateway.multiplex = false;
         restart.seconds = 9;
-      })._.updates.ai.agents.hermes-agent.restart.seconds
+      }).__.updates.ai.agents.hermes-agent.restart.seconds
       == 9;
-    disabledOutputs = (home {enable = false;})._.resolved.ai.agents.hermes-agent.derived == {};
+    disabledOutputs = (home {enable = false;}).__.resolved.ai.agents.hermes-agent.derived == {};
     flatOptions =
-      !(baseline._.resolved.ai.agents.hermes-agent.defined ? services)
-      && baseline._.resolved.ai.agents.hermes-agent.defined.package == toolkit.packages.hermes;
-    flatGateway = baseline._.resolved.ai.agents.hermes-agent.defined.gateway.enable;
+      !(baseline.__.resolved.ai.agents.hermes-agent.defined ? services)
+      && baseline.__.resolved.ai.agents.hermes-agent.defined.package == toolkit.packages.hermes;
+    flatGateway = baseline.__.resolved.ai.agents.hermes-agent.defined.gateway.enable;
     groupedHome =
       grouped.services.hermes-agent.hermesHome
       == "/tmp/grouped-hermes"
@@ -633,13 +633,13 @@ in
     groupedConfig =
       fileConfigured.services.hermes-agent.configFile
       == configuration
-      && baseline._.resolved.ai.agents.hermes-agent.defined.config.file == null;
+      && baseline.__.resolved.ai.agents.hermes-agent.defined.config.file == null;
     profileEnvironment =
       hasInfix "/run/secrets/worker.env" grouped.home.activation.hermesProfiles.data
-      && !(grouped._.resolved.ai.agents.hermes-agent.defined.profiles.worker ? environmentFiles);
+      && !(grouped.__.resolved.ai.agents.hermes-agent.defined.profiles.worker ? environmentFiles);
     groupedBackend = grouped.services.hermes-agent.backend.extraArgs == ["--no-browser"];
     restartDefaults =
-      baseline._.resolved.ai.agents.hermes-agent.defined.restart
+      baseline.__.resolved.ai.agents.hermes-agent.defined.restart
       == {
         when = "always";
         seconds = 5;
@@ -653,7 +653,7 @@ in
       && hasInfix "/run/secrets/worker-auth.json" grouped.home.activation.hermesProfiles.data
       && failures grouped == [];
     groupedNames = let
-      cfg = grouped._.resolved.ai.agents.hermes-agent.defined;
+      cfg = grouped.__.resolved.ai.agents.hermes-agent.defined;
     in
       !(cfg ? hermesHome)
       && !(cfg ? hermesHomeFiles)
@@ -696,14 +696,14 @@ in
       && serviceOverride.programs.hermes-agent.package == toolkit.hermes.effectivePackage serviceOverride.services.hermes-agent;
     desktopOverride = desktopOverride.programs.hermes-agent.desktop.package == desktopPackage;
     unifiedPrograms = let
-      cfg = baseline._.resolved.ai.agents.hermes-agent.defined;
+      cfg = baseline.__.resolved.ai.agents.hermes-agent.defined;
     in
       !(cfg ? programs)
-      && !(baseline._.defaults.ai.agents.hermes-agent ? programs)
+      && !(baseline.__.defaults.ai.agents.hermes-agent ? programs)
       && cfg.enable == baseline.programs.hermes-agent.enable;
     defaults =
-      !baseline._.defaults.ai.agents.hermes-agent.enable
-      && baseline._.defaults.ai.agents.hermes-agent.package == toolkit.packages.hermes;
+      !baseline.__.defaults.ai.agents.hermes-agent.enable
+      && baseline.__.defaults.ai.agents.hermes-agent.package == toolkit.packages.hermes;
     disabled = let
       configured = home {enable = false;};
     in
@@ -712,10 +712,10 @@ in
       && !configured.programs.hermes-agent.desktop.enable;
     baseline =
       baseline.services.hermes-agent.gateway.enable
-      && baseline.services.hermes-agent.settings == baseline._.defaults.ai.agents.hermes-agent.settings
+      && baseline.services.hermes-agent.settings == baseline.__.defaults.ai.agents.hermes-agent.settings
       && !(baseline.home.activation ? hermesProfiles);
     completeModuleDefaults = let
-      defaults = baseline._.defaults.ai.agents.hermes-agent;
+      defaults = baseline.__.defaults.ai.agents.hermes-agent;
       upstream = toolkit.hermes.sharedOptions {
         defaultPackage = toolkit.packages.hermes;
         defaultPackageText = "toolkit";
@@ -726,12 +726,12 @@ in
     in
       builtins.attrNames (interface.config upstream defaults) == builtins.attrNames upstream;
     neutralProfileDefaults =
-      !team._.defaults.ai.agents.hermes-agent.gateway.multiplex
-      && team._.defaults.ai.agents.hermes-agent.kanban.profiles == ["default"];
+      !team.__.defaults.ai.agents.hermes-agent.gateway.multiplex
+      && team.__.defaults.ai.agents.hermes-agent.kanban.profiles == ["default"];
     defaultPrograms =
-      baseline._.defaults.ai.agents.hermes-agent.package
+      baseline.__.defaults.ai.agents.hermes-agent.package
       == baseline.programs.hermes-agent.package
-      && baseline._.defaults.ai.agents.hermes-agent.desktop.package == baseline.programs.hermes-agent.desktop.package;
+      && baseline.__.defaults.ai.agents.hermes-agent.desktop.package == baseline.programs.hermes-agent.desktop.package;
     headless = let
       configured = home {
         desktop.enable = false;
@@ -739,7 +739,7 @@ in
     in
       configured.services.hermes-agent.enable && configured.programs.hermes-agent.enable && !configured.programs.hermes-agent.desktop.enable;
     memoryDefaults =
-      baseline._.defaults.ai.agents.hermes-agent.settings.memory
+      baseline.__.defaults.ai.agents.hermes-agent.settings.memory
       == {
         memory_enabled = true;
         user_profile_enabled = true;
@@ -789,7 +789,7 @@ in
       configured.services.hermes-agent.settings.multiplex_profiles
       && configured.services.hermes-agent.settings.profile_routes == settings.profile_routes
       && configured.services.hermes-agent.settings.kanban.dispatch_profiles == settings.kanban.dispatch_profiles
-      && configured._.resolved.ai.agents.hermes-agent.derived.services.hermes-agent.settings.multiplex_profiles;
+      && configured.__.resolved.ai.agents.hermes-agent.derived.services.hermes-agent.settings.multiplex_profiles;
     rawSettings = settings.example.preserved;
     profileActivation =
       activation.after

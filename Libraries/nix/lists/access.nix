@@ -1,9 +1,9 @@
-{_, ...}: let
+{__, ...}: let
   exports = {
     inherit findFirstOrNull;
   };
 
-  inherit (_.lists.access) head tail;
+  inherit (__.lists.access) head tail;
 
   /*
   Finds the first element in a list matching a predicate function,

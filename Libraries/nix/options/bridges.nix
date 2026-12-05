@@ -1,4 +1,4 @@
-{_, ...}: let
+{__, ...}: let
   __exports = {
     internal = {
       inherit toOptionType;
@@ -8,7 +8,7 @@
   };
 
   inherit
-    (_.options)
+    (__.options)
     mkOptionType
     mergeUniqueOption
     str
@@ -17,13 +17,13 @@
     float
     path
     ;
-  inherit (_.types.predicates) isString;
-  customTypes = _.types.checks;
+  inherit (__.types.predicates) isString;
+  customTypes = __.types.checks;
 
   /**
-  Bridges a `_.types.checks` type into a `lib.types`-compatible option type
+  Bridges a `__.types.checks` type into a `lib.types`-compatible option type
   for use with `mkOption`. Accepts either a type attrset directly or a string
-  name resolved from `_.types.checks`.
+  name resolved from `__.types.checks`.
 
   Primitive types are mapped to their `lib.types` equivalents to preserve
   correct merge semantics. Constrained types fall back to `mkOptionType`
@@ -32,7 +32,7 @@
   Primitive mappings: `"str"` | `"string"` → `str`, `"bool"` → `bool`,
   `"int"` → `int`, `"float"` → `float`, `"path"` → `path`.
 
-  Note: `customTypeOrName` must be a `_.types.checks` attrset or a string key
+  Note: `customTypeOrName` must be a `__.types.checks` attrset or a string key
   into it. Passing a bare `lib.types` value is not supported and will fail at
   evaluation time.
 
@@ -40,7 +40,7 @@
   `toOptionType :: (CustomType | String) -> OptionType`
 
   # Arguments
-  - `customTypeOrName`: A `_.types.checks` attrset, or a string key into `_.types.checks`.
+  - `customTypeOrName`: A `__.types.checks` attrset, or a string key into `__.types.checks`.
 
   # Examples
   ```nix
@@ -48,13 +48,13 @@
     mkOption { type = toOptionType "str"; }
 
     # Primitive via attrset
-    mkOption { type = toOptionType _.types.checks.bool; }
+    mkOption { type = toOptionType __.types.checks.bool; }
 
     # Constrained type via string
     mkOption { type = toOptionType "port"; }
 
     # Constrained type via attrset
-    mkOption { type = toOptionType (_.types.intBetween 1 100); }
+    mkOption { type = toOptionType (__.types.intBetween 1 100); }
   ```
   */
   toOptionType = customTypeOrName: let

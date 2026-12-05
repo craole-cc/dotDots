@@ -1,14 +1,14 @@
-{_, ...}: let
+{__, ...}: let
   __exports = {
     internal = {inherit mkHermes profileNames isValidProfileName;};
     external = {};
   };
 
-  inherit (_.attrsets.aggregation) recursiveUpdateUntil;
-  inherit (_.attrsets.predicates) isDerivation;
-  inherit (_.types.predicates) isAttrs isFunction;
-  inherit (_.strings.access) match;
-  inherit (_.lists.predicates) elem;
+  inherit (__.attrsets.aggregation) recursiveUpdateUntil;
+  inherit (__.attrsets.predicates) isDerivation;
+  inherit (__.types.predicates) isAttrs isFunction;
+  inherit (__.strings.access) match;
+  inherit (__.lists.predicates) elem;
 
   profileNames = {
     pattern = "[a-z0-9][a-z0-9_-]{0,63}";

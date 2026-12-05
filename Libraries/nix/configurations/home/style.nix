@@ -1,12 +1,12 @@
-{_, ...}: let
-  inherit (_.attrsets.access) attrNames;
-  inherit (_.attrsets.transformation) mapAttrs;
-  inherit (_.lists.access) findFirstOrNull head;
-  inherit (_.lists.predicates) any;
-  inherit (_.schema.fonts) mkFonts;
-  inherit (_.strings.construction) optionalString;
-  inherit (_.strings.predicates) hasInfix;
-  inherit (_.strings.transformation) toLower;
+{__, ...}: let
+  inherit (__.attrsets.access) attrNames;
+  inherit (__.attrsets.transformation) mapAttrs;
+  inherit (__.lists.access) findFirstOrNull head;
+  inherit (__.lists.predicates) any;
+  inherit (__.schema.fonts) mkFonts;
+  inherit (__.strings.construction) optionalString;
+  inherit (__.strings.predicates) hasInfix;
+  inherit (__.strings.transformation) toLower;
 
   mkStyle = {
     host,

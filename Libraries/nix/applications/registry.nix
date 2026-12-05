@@ -1,4 +1,4 @@
-{_, ...}: let
+{__, ...}: let
   meta = let
     doc = ''
       Application registry data (Layer 0).
@@ -35,16 +35,16 @@
     inherit doc exports functions;
   };
 
-  inherit (_.applications.primitives) normalizeList normalizeOptional;
-  inherit (_.attrsets.access) attrNames attrValues;
-  inherit (_.attrsets.transformation) filterAttrs mapAttrs;
-  inherit (_.filesystem.importers) importAllMerged;
-  inherit (_.lists.access) head;
-  inherit (_.lists.predicates) elem;
-  inherit (_.lists.selection) filter;
-  inherit (_.lists.transformation) unique;
-  inherit (_.strings.predicates) isString;
-  inherit (_.types.predicates) isAttrs;
+  inherit (__.applications.primitives) normalizeList normalizeOptional;
+  inherit (__.attrsets.access) attrNames attrValues;
+  inherit (__.attrsets.transformation) filterAttrs mapAttrs;
+  inherit (__.filesystem.importers) importAllMerged;
+  inherit (__.lists.access) head;
+  inherit (__.lists.predicates) elem;
+  inherit (__.lists.selection) filter;
+  inherit (__.lists.transformation) unique;
+  inherit (__.strings.predicates) isString;
+  inherit (__.types.predicates) isAttrs;
 
   /**
       Normalize raw registry data into consistent application records.
@@ -214,8 +214,8 @@ in
     __docs = meta.doc;
     __rootAliases = meta.exports.alias;
     __tests = let
-      inherit (_.debug.assertions) mkTest;
-      inherit (_.debug.runners) runTests;
+      inherit (__.debug.assertions) mkTest;
+      inherit (__.debug.runners) runTests;
     in
       runTests {
         canonicalRecord = mkTest {

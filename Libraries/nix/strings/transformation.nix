@@ -1,6 +1,6 @@
 {
   __moduleRef,
-  _,
+  __,
   ...
 }: let
   functions = {
@@ -65,21 +65,21 @@
   _debug = mkModuleDebug __moduleRef;
   inherit (_debug) mkFn mkExample;
 
-  inherit (_.content.emptiness) isNotEmpty;
-  inherit (_.debug.module) mkModuleDebug;
-  inherit (_.lists.access) head tail;
-  inherit (_.lists.construction) toList;
-  inherit (_.debug.testing) mkTest;
-  inherit (_.debug.assertions) withContext;
-  inherit (_.debug.testing.runners) runTests;
-  inherit (_.lists.construction) genList;
-  inherit (_.lists.predicates) any;
-  inherit (_.types.predicates) isAttrs isList isString;
-  inherit (_.strings.transformation) removePrefix removeSuffix replaceStrings toLower toUpper;
-  inherit (_.strings.construction) concat splitString optionalString;
-  inherit (_.strings.access) stringLength substring;
-  inherit (_.strings.predicates) hasPrefix hasSuffix;
-  inherit (_.content.emptiness) isEmpty;
+  inherit (__.content.emptiness) isNotEmpty;
+  inherit (__.debug.module) mkModuleDebug;
+  inherit (__.lists.access) head tail;
+  inherit (__.lists.construction) toList;
+  inherit (__.debug.testing) mkTest;
+  inherit (__.debug.assertions) withContext;
+  inherit (__.debug.testing.runners) runTests;
+  inherit (__.lists.construction) genList;
+  inherit (__.lists.predicates) any;
+  inherit (__.types.predicates) isAttrs isList isString;
+  inherit (__.strings.transformation) removePrefix removeSuffix replaceStrings toLower toUpper;
+  inherit (__.strings.construction) concat splitString optionalString;
+  inherit (__.strings.access) stringLength substring;
+  inherit (__.strings.predicates) hasPrefix hasSuffix;
+  inherit (__.content.emptiness) isEmpty;
 
   #? Internal: apply a string transform to a string or each item in a list.
   _applyStr = fn: input:

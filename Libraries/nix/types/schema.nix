@@ -1,9 +1,9 @@
-{_, ...}: let
-  inherit (_.attrsets) attrNames attrValues mapAttrs recursiveUpdate;
-  inherit (_.lists) elem filter foldl';
-  inherit (_.strings) concatStringsSep;
-  inherit (_.types) nullOr;
-  inherit (_.types) generators;
+{__, ...}: let
+  inherit (__.attrsets) attrNames attrValues mapAttrs recursiveUpdate;
+  inherit (__.lists) elem filter foldl';
+  inherit (__.strings) concatStringsSep;
+  inherit (__.types) nullOr;
+  inherit (__.types) generators;
 
   # Extract default values from a schema
   extractDefaults = schema:

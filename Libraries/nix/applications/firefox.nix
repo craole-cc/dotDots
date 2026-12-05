@@ -1,12 +1,12 @@
-{_, ...}: let
-  inherit (_.attrsets.predicates) isAttrs;
-  inherit (_.attrsets.construction) optionalAttrs;
-  inherit (_.attrsets.transformation) mapAttrs;
-  inherit (_.lists.predicates) elem;
-  inherit (_.strings.access) substring stringLength;
-  inherit (_.strings.predicates) hasInfix;
-  inherit (_.content.emptiness) isEmpty isNotEmpty;
-  inherit (_.attrsets.resolution) getNestedAttrByPaths getPackage getAttr;
+{__, ...}: let
+  inherit (__.attrsets.predicates) isAttrs;
+  inherit (__.attrsets.construction) optionalAttrs;
+  inherit (__.attrsets.transformation) mapAttrs;
+  inherit (__.lists.predicates) elem;
+  inherit (__.strings.access) substring stringLength;
+  inherit (__.strings.predicates) hasInfix;
+  inherit (__.content.emptiness) isEmpty isNotEmpty;
+  inherit (__.attrsets.resolution) getNestedAttrByPaths getPackage getAttr;
 
   /**
   Create a Firefox extension download URL.
@@ -479,7 +479,7 @@
       inherit program package allowed;
       variant = detectedVariant;
     }
-    // _.optionalAttr zen "module";
+    // __.optionalAttr zen "module";
 
   /**
   Extract Zen Browser variant from user input string.

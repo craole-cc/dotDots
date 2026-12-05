@@ -1,4 +1,4 @@
-{_, ...}: let
+{__, ...}: let
   meta = let
     doc = ''
       Input Source Resolution
@@ -32,17 +32,17 @@
     };
   in {inherit doc exports;};
 
-  inherit (_.attrsets.access) attrNames;
-  inherit (_.attrsets.construction) listToAttrs optionalAttrs;
-  inherit (_.attrsets.predicates) hasAttr;
-  inherit (_.attrsets.resolution) byPaths;
-  inherit (_.attrsets.transformation) filterAttrs mapAttrs;
-  inherit (_.content.emptiness) isNotEmpty;
-  inherit (_.debug.assertions) withContext;
-  inherit (_.sources.predicates) lockFileHas;
-  inherit (_.strings.predicates) hasInfix;
-  inherit (_.strings.transformation) toLowerCase pipe;
-  inherit (_.types.predicates) isAttrs isPath isString;
+  inherit (__.attrsets.access) attrNames;
+  inherit (__.attrsets.construction) listToAttrs optionalAttrs;
+  inherit (__.attrsets.predicates) hasAttr;
+  inherit (__.attrsets.resolution) byPaths;
+  inherit (__.attrsets.transformation) filterAttrs mapAttrs;
+  inherit (__.content.emptiness) isNotEmpty;
+  inherit (__.debug.assertions) withContext;
+  inherit (__.sources.predicates) lockFileHas;
+  inherit (__.strings.predicates) hasInfix;
+  inherit (__.strings.transformation) toLowerCase pipe;
+  inherit (__.types.predicates) isAttrs isPath isString;
 
   /**
   Builds the registry source configuration attribute for a given input.
@@ -201,14 +201,43 @@
   */
   normalize = value: let
     args =
-      if
-        isAttrs value
-        && (value ? flake || value ? path || value ? inputs)
+      if isAttrs value && (value ? _all && value ? raw)
+      then value
+      else if isAttrs value && (value ? flake || value ? path || value ? inputs)
       then value
       else if isAttrs value
       then {inputs = value;}
       else if isPath value || isString value
-      then {path = value;}
+      then
+        # TODO: resolve path/string flake refs into an inputs attrset.
+        #
+        # Currently unimplemented — `args = {path = value;}` has no
+        # `inputs` key, so `inherit (args) inputs;` below would either
+        # reference an undefined variable or silently pick up an outer
+        # binding. Reject loudly instead of producing a malformed result.
+        #
+        # Implementation notes for when this is picked up:
+        #   1. Build a flakeref: `"path:${toString value}"` for a `path`
+        #      value; for a `string`, decide whether it's already a valid
+        #      flakeref (`github:...`, `path:...`) and pass through, or
+        #      coerce to `path:` if it looks like a local path.
+        #   2. Resolve with `builtins.getFlake ref` and take `.inputs`.
+        #      This requires the flake to be locked (flake.lock present)
+        #      or evaluation to be impure; document that requirement.
+        #   3. Recursively call `normalize` on the resulting inputs if
+        #      you want the `? _all && ? raw` idempotency guard above to
+        #      short-circuit; otherwise return `{inputs = <resolved>;}`
+        #      and let the `isAttrs value && ? inputs` branch do the work.
+        #   4. Add a test: `normalize "/path/to/flake"` yields the same
+        #      shape as `normalize { inputs = (getFlake ...).inputs; }`.
+        throw (
+          withContext {
+            name = "normalize";
+            context = "resolving a path/string flake ref into inputs";
+            assertion = false;
+            message = "path/string flake refs are not yet supported by `normalize`; pass `{ inputs = ...; }` or `{ flake = ...; }` explicitly. See the TODO in sources/inputs.nix.";
+          }
+        )
       else
         assert withContext {
           name = "normalize";
@@ -217,9 +246,6 @@
           message = "expected `value` to be an inputs attrset, path, or string";
         }; null;
 
-    # flake = args.flake or null;
-    # path = args.home or (args.path or (args.src or null));
-    # inputs = args.inputs or((getFlake {inherit flake path;}).inputs or {});
     inherit (args) inputs;
     raw = inputs;
 
@@ -706,8 +732,10 @@
           key = "niks3.numtide.com-1:DTx8wZduET09hRmMtKdQDxNNthLQETkc/yaX7M4qK0g=";
         };
       };
+
+    _all = raw // core // home;
   in
-    {inherit raw caches selection;} // core // home;
+    {inherit _all raw caches selection;} // core // home;
 in
   with meta.exports;
     internal

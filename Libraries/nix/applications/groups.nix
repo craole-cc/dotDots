@@ -1,4 +1,4 @@
-{_, ...}: let
+{__, ...}: let
   meta = let
     doc = ''
       Application group builders (Layer 3).
@@ -32,18 +32,18 @@
     inherit doc exports functions;
   };
 
-  all = _.applications.filters.groups;
-  inherit (_.applications.predicates) hasField hasListField;
-  inherit (_.applications.primitives) toValue toName;
-  inherit (_.applications.queries) mkEq mkMember;
-  inherit (_.applications.selection) withFlag;
-  inherit (_.attrsets.access) attrValues;
-  inherit (_.attrsets.construction) genAttrs listToAttrs;
-  inherit (_.attrsets.construction) optionalAttrs;
-  inherit (_.attrsets.transformation) filterAttrs;
-  inherit (_.lists.predicates) isIn;
-  inherit (_.lists.selection) filter;
-  inherit (_.lists.transformation) unique;
+  all = __.applications.filters.groups;
+  inherit (__.applications.predicates) hasField hasListField;
+  inherit (__.applications.primitives) toValue toName;
+  inherit (__.applications.queries) mkEq mkMember;
+  inherit (__.applications.selection) withFlag;
+  inherit (__.attrsets.access) attrValues;
+  inherit (__.attrsets.construction) genAttrs listToAttrs;
+  inherit (__.attrsets.construction) optionalAttrs;
+  inherit (__.attrsets.transformation) filterAttrs;
+  inherit (__.lists.predicates) isIn;
+  inherit (__.lists.selection) filter;
+  inherit (__.lists.transformation) unique;
 
   /**
   Partition an application set by the distinct values of the `maturity` field.

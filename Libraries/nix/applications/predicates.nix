@@ -1,4 +1,4 @@
-{_, ...}: let
+{__, ...}: let
   meta = let
     doc = ''
       Set-membership predicates (Layer 2).
@@ -20,10 +20,10 @@
     inherit doc exports functions;
   };
 
-  inherit (_.attrsets.access) attrValues;
-  inherit (_.lists.predicates) isList;
-  inherit (_.lists.selection) filter;
-  inherit (_.applications.primitives) toValue;
+  inherit (__.attrsets.access) attrValues;
+  inherit (__.lists.predicates) isList;
+  inherit (__.lists.selection) filter;
+  inherit (__.applications.primitives) toValue;
 
   /**
     Return `true` when at least one entry in `set` has a non-null value at

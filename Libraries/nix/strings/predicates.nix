@@ -1,6 +1,6 @@
 {
   __moduleRef,
-  _,
+  __,
   lib,
   ...
 }: let
@@ -35,15 +35,15 @@
     };
   };
 
-  inherit (_.debug.assertions) mkTest;
-  inherit (_.debug.format) mkExample;
-  inherit (_.debug.module) mkModuleDebug mkFn;
-  inherit (_.debug.runners) runTests;
-  inherit (_.lists.construction) toList;
-  inherit (_.lists.predicates) any all isList;
-  inherit (_.strings.predicates) hasInfix hasPrefix hasSuffix;
-  inherit (_.strings.transformation) toLower;
-  inherit (_.types.predicates) isAttrs isValidPosixName typeOf;
+  inherit (__.debug.assertions) mkTest;
+  inherit (__.debug.format) mkExample;
+  inherit (__.debug.module) mkModuleDebug mkFn;
+  inherit (__.debug.runners) runTests;
+  inherit (__.lists.construction) toList;
+  inherit (__.lists.predicates) any all isList;
+  inherit (__.strings.predicates) hasInfix hasPrefix hasSuffix;
+  inherit (__.strings.transformation) toLower;
+  inherit (__.types.predicates) isAttrs isValidPosixName typeOf;
 
   debug = mkModuleDebug __moduleRef;
 

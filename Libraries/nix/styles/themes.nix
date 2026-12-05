@@ -1,4 +1,4 @@
-{_, ...}: let
+{__, ...}: let
   meta = let
     doc = ''
       Theme resolution (Layer 3).
@@ -22,20 +22,20 @@
     };
   in {inherit doc exports;};
 
-  inherit (_.attrsets.access) attrNames;
-  inherit (_.attrsets.predicates) hasAttr;
-  inherit (_.attrsets.resolution) getPackage;
-  inherit (_.content.emptiness) isNotEmpty;
-  inherit (_.debug.assertions) withContext;
-  inherit (_.lists.access) elemAt;
-  inherit (_.lists.selection) filter;
-  inherit (_.options.construction) mkOption;
-  inherit (_.styles.registry) mkData mkPolarity;
-  inherit (_.types.combinators) nullOr submodule;
-  inherit (_.types.primitives) package str;
-  inherit (_.types.predicates) isAttrs;
+  inherit (__.attrsets.access) attrNames;
+  inherit (__.attrsets.predicates) hasAttr;
+  inherit (__.attrsets.resolution) getPackage;
+  inherit (__.content.emptiness) isNotEmpty;
+  inherit (__.debug.assertions) withContext;
+  inherit (__.lists.access) elemAt;
+  inherit (__.lists.selection) filter;
+  inherit (__.options.construction) mkOption;
+  inherit (__.styles.registry) mkData mkPolarity;
+  inherit (__.types.combinators) nullOr submodule;
+  inherit (__.types.primitives) package str;
+  inherit (__.types.predicates) isAttrs;
 
-  mkCatppuccin = _.styles.catppuccin.themes.mkOne;
+  mkCatppuccin = __.styles.catppuccin.themes.mkOne;
 
   data = mkData {
     domain = "themes";

@@ -47,7 +47,7 @@
           ../../Modules/nix/home/default.nix
           ../../Modules/nix/home/terminal/core/ghostty/default.nix
           {
-            options._.resolved.interface.panels.active = lib.mkOption {
+            options.__.resolved.interface.panels.active = lib.mkOption {
               type = lib.types.str;
               default = "none";
             };
@@ -83,7 +83,7 @@
                 default = {};
               };
             };
-            options._.resolved.example.defined = {
+            options.__.resolved.example.defined = {
               value = lib.mkOption {
                 type = lib.types.str;
                 default = "baseline";
@@ -103,7 +103,7 @@
                 default = ["one" "two"];
               };
             };
-            config._.resolved.example.defined = {
+            config.__.resolved.example.defined = {
               value = "selected";
               required = "provided";
               settings = {
@@ -117,7 +117,7 @@
           }
         ]
         ++ lib.optional (override != null) {
-          _.resolved.terminal.emulators.ghostty.defined.enable = override;
+          __.resolved.terminal.emulators.ghostty.defined.enable = override;
         };
     };
   expectedChanges = {
@@ -137,7 +137,7 @@
     ((evaluate true null).extendModules {
       modules = [
         {
-          _.resolved.terminal.emulators.ghostty.defined = {
+          __.resolved.terminal.emulators.ghostty.defined = {
             settings.font-size = 17;
             settings.keybind = lib.mkForce ["ctrl+q=quit"];
             home.sessionVariables.GHOSTTY_TEST = "configured";
@@ -155,26 +155,26 @@
   themed =
     ((evaluate true null).extendModules {
       specialArgs.style.opacity.terminal.dark = 0.75;
-      modules = [{_.resolved.interface.panels.active = "dms-shell";}];
+      modules = [{__.resolved.interface.panels.active = "dms-shell";}];
     }).config;
 in
-  assert enabled._.defaults.terminal.emulators.ghostty.enable == false;
-  assert disabled._.defaults == enabled._.defaults;
-  assert enabled._.defaults.example.value == "baseline";
-  assert enabled._.defaults.example.nested.list == ["one" "two"];
-  assert enabled._.resolved.example.defined.value == "selected";
-  assert !(enabled._.defaults.terminal.emulators.ghostty ? defined);
-  assert enabled._.updates
+  assert enabled.__.defaults.terminal.emulators.ghostty.enable == false;
+  assert disabled.__.defaults == enabled.__.defaults;
+  assert enabled.__.defaults.example.value == "baseline";
+  assert enabled.__.defaults.example.nested.list == ["one" "two"];
+  assert enabled.__.resolved.example.defined.value == "selected";
+  assert !(enabled.__.defaults.terminal.emulators.ghostty ? defined);
+  assert enabled.__.updates
   == {
     example = expectedChanges;
     terminal.emulators.ghostty.enable = true;
   };
-  assert disabled._.updates == {example = expectedChanges;};
-  assert overridden._.updates == {example = expectedChanges;};
+  assert disabled.__.updates == {example = expectedChanges;};
+  assert overridden.__.updates == {example = expectedChanges;};
   assert themed.programs.ghostty.settings.theme == "dankcolors";
   assert themed.programs.ghostty.settings.config-file == "?/tmp/ghostty-test/ghostty/dotdots-opacity";
-  assert themed._.defaults.terminal.emulators.ghostty.settings.background-opacity == 1.0;
-  assert themed._.updates.terminal.emulators.ghostty.settings
+  assert themed.__.defaults.terminal.emulators.ghostty.settings.background-opacity == 1.0;
+  assert themed.__.updates.terminal.emulators.ghostty.settings
   == {
     background-opacity = 0.75;
     theme = "dankcolors";
@@ -186,9 +186,9 @@ in
   assert configured.programs.ghostty.package.name == "alternate-ghostty";
   assert configured.home.sessionVariables.GHOSTTY_TEST == "configured";
   assert configured.home.shellAliases.gt == "ghostty";
-  assert configured._.defaults.terminal.emulators.ghostty.settings.font-size == 10;
-  assert configured._.updates.terminal.emulators.ghostty.settings.font-size == 17;
+  assert configured.__.defaults.terminal.emulators.ghostty.settings.font-size == 10;
+  assert configured.__.updates.terminal.emulators.ghostty.settings.font-size == 17;
   assert enabled.programs.ghostty.enable;
   assert !disabled.programs.ghostty.enable;
   assert !overridden.programs.ghostty.enable;
-  assert overridden._.resolved.terminal.emulators.ghostty.defined.enable == false; {passed = true;}
+  assert overridden.__.resolved.terminal.emulators.ghostty.defined.enable == false; {passed = true;}

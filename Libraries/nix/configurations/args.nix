@@ -1,7 +1,7 @@
 {
-  _,
-  _default,
-  name ? _default.names.lib,
+  __,
+  __defaults,
+  name ? __defaults.names.lib,
   ...
 }: let
   meta = let
@@ -51,28 +51,28 @@
       store = functions;
     };
   in {inherit doc exports functions;};
-  inherit (_.attrsets.access) attrNames attrValues getAttrFromPath;
-  inherit (_.attrsets.aggregation) recursiveUpdate mergeSafe;
-  inherit (_.attrsets.construction) genAttrs listToAttrs optionalAttrs;
-  inherit (_.attrsets.predicates) isDerivation;
-  inherit (_.attrsets.transformation) filterAttrs mapAttrs mapAttrsRecursiveCond setAttrByPath;
-  inherit (_.debug.assertions) withContext;
-  inherit (_.hardware.system) getSystems;
-  inherit (_.lists.access) tail;
-  inherit (_.lists.construction) concatLists optional optionals;
-  inherit (_.lists.predicates) all elem isIn;
-  inherit (_.modules.construction) mkIf mkMerge mkOverride;
-  inherit (_.modules.evaluation) evalModules extend;
-  inherit (_.modules.assembly) mkConfigurations mkUtilities;
-  inherit (_.configuration.core) mkCoreConfiguration;
-  inherit (_.modules.home.users) mkUsers;
-  inherit (_.options.construction) mkOption mkOptionType;
-  inherit (_.schema.construction) mkSchema;
-  inherit (_.sources.modules) modulesByClass;
-  inherit (_.sources.inputs) resolveInputs;
-  inherit (_.strings.construction) concat;
-  inherit (_.strings.transformation) toPascal;
-  inherit (_.tools.construction) mkToolkit;
+  inherit (__.attrsets.access) attrNames attrValues getAttrFromPath;
+  inherit (__.attrsets.aggregation) recursiveUpdate mergeSafe;
+  inherit (__.attrsets.construction) genAttrs listToAttrs optionalAttrs;
+  inherit (__.attrsets.predicates) isDerivation;
+  inherit (__.attrsets.transformation) filterAttrs mapAttrs mapAttrsRecursiveCond setAttrByPath;
+  inherit (__.debug.assertions) withContext;
+  inherit (__.hardware.system) getSystems;
+  inherit (__.lists.access) tail;
+  inherit (__.lists.construction) concatLists optional optionals;
+  inherit (__.lists.predicates) all elem isIn;
+  inherit (__.modules.construction) mkIf mkMerge mkOverride;
+  inherit (__.modules.evaluation) evalModules extend;
+  inherit (__.modules.assembly) mkConfigurations mkUtilities;
+  inherit (__.configuration.core) mkCoreConfiguration;
+  inherit (__.modules.home.users) mkUsers;
+  inherit (__.options.construction) mkOption mkOptionType;
+  inherit (__.schema.construction) mkSchema;
+  inherit (__.sources.modules) modulesByClass;
+  inherit (__.sources.inputs) resolveInputs;
+  inherit (__.strings.construction) concat;
+  inherit (__.strings.transformation) toPascal;
+  inherit (__.tools.construction) mkToolkit;
 
   mkFlakeArgs = {
     inputs,
@@ -127,8 +127,8 @@
   # in {};
 
   mkSpecialArgs = {
-    names ? _default.names,
-    paths ? _default.paths or {},
+    names ? __defaults.names,
+    paths ? __defaults.paths or {},
     libName ? names.lib or "lix",
     srcName ? names.top or "dots",
     top ? srcName,
@@ -184,7 +184,7 @@
   mkModuleArgs = {
     config,
     host ? null,
-    top ? _default.names.top,
+    top ? __defaults.names.top,
     dom,
     sub ? null,
     mod,
@@ -230,7 +230,7 @@
       hasLabwc = maybeWaylandWM "labwc";
       hasMango = maybeWaylandWM "mango";
 
-      isWayland = config._.resolved.interface.displayProtocol == "wayland";
+      isWayland = config.__.resolved.interface.displayProtocol == "wayland";
       wantsCosmic = mkWantsDesktop "cosmic" desktopEnvironments;
       wantsDmsShell = mkWants ["dms-shell" "dux-shell"] panels;
       wantsGnome = mkWantsDesktop "gnome" desktopEnvironments;

@@ -1,4 +1,4 @@
-{_, ...}: let
+{__, ...}: let
   meta = let
     doc = ''
       Opacity resolution (Layer 3).
@@ -16,10 +16,10 @@
     inherit doc exports;
   };
 
-  inherit (_.attrsets) recursiveUpdate;
-  inherit (_.options.construction) mkOption;
-  inherit (_.types.combinators) submodule;
-  inherit (_.types.primitives) float;
+  inherit (__.attrsets) recursiveUpdate;
+  inherit (__.options.construction) mkOption;
+  inherit (__.types.combinators) submodule;
+  inherit (__.types.primitives) float;
 
   types = let
     common = submodule {

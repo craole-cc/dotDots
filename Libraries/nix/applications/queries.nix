@@ -1,4 +1,4 @@
-{_, ...}: let
+{__, ...}: let
   meta = let
     doc = ''
       Application query builders (Layer 3).
@@ -44,24 +44,24 @@
     inherit doc exports functions;
   };
 
-  all = _.applications.filters.queries;
-  groupMkCapability = _.applications.groups.mkCapability;
-  groupMkMaturity = _.applications.groups.mkMaturity;
-  groupMkProtocol = _.applications.groups.mkProtocol;
-  groupMkScope = _.applications.groups.mkScope;
-  inherit (_.applications.predicates) hasField hasListField;
-  inherit (_.applications.primitives) toValue toName;
-  inherit (_.applications.selection) withFlag withoutFlag;
-  inherit (_.attrsets.access) attrNames attrValues;
-  inherit (_.attrsets.construction) genAttrs listToAttrs optionalAttrs;
-  inherit (_.attrsets.predicates) isAttrs;
-  inherit (_.attrsets.transformation) filterAttrs;
-  inherit (_.lists.access) length;
-  inherit (_.lists.predicates) isIn;
-  inherit (_.lists.aggregation) concatMap foldl';
-  inherit (_.lists.selection) filter;
-  inherit (_.lists.transformation) unique;
-  inherit (_.strings.transformation) toPascal;
+  all = __.applications.filters.queries;
+  groupMkCapability = __.applications.groups.mkCapability;
+  groupMkMaturity = __.applications.groups.mkMaturity;
+  groupMkProtocol = __.applications.groups.mkProtocol;
+  groupMkScope = __.applications.groups.mkScope;
+  inherit (__.applications.predicates) hasField hasListField;
+  inherit (__.applications.primitives) toValue toName;
+  inherit (__.applications.selection) withFlag withoutFlag;
+  inherit (__.attrsets.access) attrNames attrValues;
+  inherit (__.attrsets.construction) genAttrs listToAttrs optionalAttrs;
+  inherit (__.attrsets.predicates) isAttrs;
+  inherit (__.attrsets.transformation) filterAttrs;
+  inherit (__.lists.access) length;
+  inherit (__.lists.predicates) isIn;
+  inherit (__.lists.aggregation) concatMap foldl';
+  inherit (__.lists.selection) filter;
+  inherit (__.lists.transformation) unique;
+  inherit (__.strings.transformation) toPascal;
 
   /**
   Partition an attribute set into two subsets based on the presence or absence

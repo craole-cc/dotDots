@@ -1,6 +1,6 @@
-{_, ...}: let
-  inherit (_.lists.construction) mkEnum;
-  inherit (_.trivial.tests) mkTest runTests;
+{__, ...}: let
+  inherit (__.lists.construction) mkEnum;
+  inherit (__.trivial.tests) mkTest runTests;
 
   /**
   Boot loaders - system boot manager options.
@@ -153,13 +153,13 @@
   # Usage
   ```nix
   # Validate a desktop environment
-  _.lists.enums.desktop.desktopEnvironments.validator.check "GNOME"  # => true
+  __.lists.enums.desktop.desktopEnvironments.validator.check "GNOME"  # => true
 
   # Get all values
-  _.lists.enums.desktop.desktopEnvironments.values
+  __.lists.enums.desktop.desktopEnvironments.values
 
   # Check membership
-  _.lists.predicates.isIn "plasma" _.lists.enums.desktop.desktopEnvironments.values
+  __.lists.predicates.isIn "plasma" __.lists.enums.desktop.desktopEnvironments.values
   ```
   */
   desktopEnvironments = mkEnum [
@@ -209,8 +209,8 @@
 
   # Usage
   ```nix
-  _.lists.enums.desktop.windowManagers.validator.check "Hyprland"  # => true
-  _.lists.predicates.isIn "sway" _.lists.enums.desktop.windowManagers.values
+  __.lists.enums.desktop.windowManagers.validator.check "Hyprland"  # => true
+  __.lists.predicates.isIn "sway" __.lists.enums.desktop.windowManagers.values
   ```
   */
   windowManagers = mkEnum [
@@ -258,9 +258,9 @@
   # Usage
   ```nix
   # Check if DE/WM supports Wayland
-  _.lists.predicates.isIn config.desktop _.lists.enums.desktop.waylandSupport.values
+  __.lists.predicates.isIn config.desktop __.lists.enums.desktop.waylandSupport.values
 
-  _.lists.enums.desktop.waylandSupport.validator.check "sway"  # => true
+  __.lists.enums.desktop.waylandSupport.validator.check "sway"  # => true
   ```
   */
   waylandSupport = mkEnum [
@@ -344,11 +344,11 @@ in {
       };
       containsNone = mkTest {
         desired = true;
-        outcome = _.lists.predicates.isIn "none" desktopEnvironments.values;
+        outcome = __.lists.predicates.isIn "none" desktopEnvironments.values;
       };
       containsAllMajor = mkTest {
         desired = true;
-        outcome = _.lists.predicates.hasAll ["gnome" "plasma" "xfce"] desktopEnvironments.values;
+        outcome = __.lists.predicates.hasAll ["gnome" "plasma" "xfce"] desktopEnvironments.values;
       };
       correctCount = mkTest {
         desired = 13;
@@ -371,11 +371,11 @@ in {
       };
       containsWaylandCompositors = mkTest {
         desired = true;
-        outcome = _.lists.predicates.hasAll ["hyprland" "sway" "river"] windowManagers.values;
+        outcome = __.lists.predicates.hasAll ["hyprland" "sway" "river"] windowManagers.values;
       };
       containsTilingWMs = mkTest {
         desired = true;
-        outcome = _.lists.predicates.hasAll ["i3" "bspwm" "awesome"] windowManagers.values;
+        outcome = __.lists.predicates.hasAll ["i3" "bspwm" "awesome"] windowManagers.values;
       };
       correctCount = mkTest {
         desired = 16;
@@ -398,11 +398,11 @@ in {
       };
       containsCompositors = mkTest {
         desired = true;
-        outcome = _.lists.predicates.hasAll ["hyprland" "sway" "river"] waylandSupport.values;
+        outcome = __.lists.predicates.hasAll ["hyprland" "sway" "river"] waylandSupport.values;
       };
       containsDEs = mkTest {
         desired = true;
-        outcome = _.lists.predicates.hasAll ["gnome" "plasma"] waylandSupport.values;
+        outcome = __.lists.predicates.hasAll ["gnome" "plasma"] waylandSupport.values;
       };
       correctCount = mkTest {
         desired = 8;
