@@ -354,7 +354,7 @@
           useUserPackages = true;
           users = mkUsers {
             inherit inputs host;
-            modules = classified.home;
+            modules = classified.homeModules;
           };
         };
       };

@@ -31,9 +31,9 @@
 
   context = mkContext {inherit config dom sub mod;};
   inherit (context) cfg;
-  localProvider = config.__.resolved.ai.providers.llmhop.defined;
+  localProvider = config._.resolved.ai.providers.llmhop.defined;
   localModels = localProvider.models.chat.names;
-  ollamaProvider = config.__.resolved.ai.providers.ollama.defined;
+  ollamaProvider = config._.resolved.ai.providers.ollama.defined;
   ollamaModels = ollamaProvider.models.chat.includes;
   settings = recursiveUpdate cfg.settings (
     optionalAttrs (cfg.defaults.provider != null) {defaultProvider = cfg.defaults.provider;}
