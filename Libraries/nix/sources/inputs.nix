@@ -502,21 +502,30 @@
 
   /**
     Resolve a one-level flake input by trying the provided aliases in order.
-    The lookup is case-insensitive. It builds a lowercased-key -> original-key
-    map from `inputs`, then uses `findFirst` over `names` (lowercased) to
-    find the first match. The original-cased key is used to index `inputs`,
-    and if the result is an attrset, it is tagged with `name` = the original key.
+    The lookup is case-insensitive. It lowercases the actual keys in `inputs`,
+    lowercases each candidate name, then delegates ordered resolution to `byPaths`.
+    This catches case-only variations such as:
+  ```nix
+    ai
+    AI
+    llm
+    LLM
+    editorVscode
+    editorVSCode
+    EDITORVSCODE
+  ```
 
     Semantic aliases must still be listed explicitly. For example,
     nixPackagesStable, nixpkgsStable, and nixpkgs-stable are different
     names, not merely case variants.
 
-    Empty matches (where the resolved value is falsy/empty) are skipped —
-    the search continues to the next name. This preserves the prior behavior
-    where a missing or empty input does not count as a match.
+    When the resolved value is an attribute set (e.g. a flake), the actual
+    matched key from `inputs` — original casing preserved — is appended as
+    `name`. Values resolved to `default` (i.e. none of `names` matched) are
+    never tagged, since no lookup actually succeeded.
 
     # Dependencies
-    - lists.access.findFirst
+    - attrsets.resolution.byPaths
     - strings.transformation.toLowerCase
 
     # Type
@@ -553,24 +562,37 @@
     names,
     default ? {},
   }: let
-    keyMap = listToAttrs (
+    keys = attrNames inputs;
+    paths = map (name: [(toLowerCase name)]) names;
+
+    lowered = listToAttrs (
+      map (name: {
+        name = toLowerCase name;
+        value = inputs.${name};
+      })
+      keys
+    );
+
+    originals = listToAttrs (
       map (name: {
         name = toLowerCase name;
         value = name;
       })
-      (attrNames inputs)
+      keys
     );
 
-    match = findFirst
-      (name: hasAttr (toLowerCase name) keyMap && isNotEmpty inputs.${keyMap.${toLowerCase name}})
-      null
-      names;
-
-    originalKey = if match != null then keyMap.${toLowerCase match} else null;
-    value = if originalKey != null then inputs.${originalKey} else default;
+    value = byPaths {
+      attrset = lowered;
+      inherit paths default;
+    };
+    found = byPaths {
+      attrset = originals;
+      inherit paths;
+      default = null;
+    };
   in
-    if originalKey != null && isAttrs value
-    then value // {name = originalKey;}
+    if isNotEmpty value && found != null && isAttrs value
+    then value // {name = found;}
     else value;
 
   /**
@@ -601,151 +623,155 @@
   normalize :: AttrSet | Path | String -> AttrSet
   ```
   */
-  normalize = value: let
-    args =
-      if isAttrs value && (value ? __meta)
-      then value
-      else if isAttrs value && (value ? flake || value ? path || value ? inputs)
-      then value
-      else if isAttrs value
-      then {inputs = value;}
-      else if isPath value || isString value
-      then
-        # TODO: resolve path/string flake refs into an inputs attrset.
-        #
-        # Currently unimplemented — `args = {path = value;}` has no
-        # `inputs` key, so the lookup below would fail. Reject loudly
-        # instead of producing a malformed result.
-        #
-        # Implementation notes for when this is picked up:
-        #   1. Build a flakeref: `"path:${toString value}"` for a `path`
-        #      value; for a `string`, decide whether it's already a valid
-        #      flakeref (`github:...`, `path:...`) and pass through, or
-        #      coerce to `path:` if it looks like a local path.
-        #   2. Resolve with `builtins.getFlake ref` and take `.inputs`.
-        #      This requires the flake to be locked (flake.lock present)
-        #      or evaluation to be impure; document that requirement.
-        #   3. Recursively call `normalize` on the resulting inputs if
-        #      you want the `? __meta` idempotency guard above to
-        #      short-circuit; otherwise return `{inputs = <resolved>;}`
-        #      and let the `isAttrs value && ? inputs` branch do the work.
-        #   4. Add a test: `normalize "/path/to/flake"` yields the same
-        #      shape as `normalize { inputs = (getFlake ...).inputs; }`.
-        throw (
-          withContext {
-            name = "normalize";
-            context = "resolving a path/string flake ref into inputs";
-            assertion = false;
-            message = "path/string flake refs are not yet supported by `normalize`; pass `{ inputs = ...; }` or `{ flake = ...; }` explicitly. See the TODO in sources/inputs.nix.";
-          }
-        )
-      else
-        throw (
-          withContext {
-            name = "normalize";
-            context = "validating normalize value";
-            assertion = false;
-            message = "expected `value` to be an inputs attrset, `{ inputs }`, `{ flake }`, `{ path }`, a previous normalize result, or a path/string";
-          }
-        );
-
-    inputs =
-      if args ? __meta
-      then args.__meta.defined
-      else if args ? inputs
-      then args.inputs
-      else if args ? flake && (args.flake ? inputs)
-      then args.flake.inputs
-      else
-        throw (
-          withContext {
-            name = "normalize";
-            context = "extracting inputs from argument";
-            assertion = false;
-            message = "argument has no resolvable `inputs` (tried __meta.defined, inputs, flake.inputs)";
-          }
-        );
-    tags = {nixpkgs = "nixpkgs";} // (args.tags or {});
-
-    resolved = let
-      tryNames = names: byNames {inherit inputs names;};
-      resolve = canonical: spec:
-        tryNames ((optional (tags ? ${canonical}) tags.${canonical}) ++ spec.names);
-
-      flat = mapAttrs resolve (specs.core // specs.home);
-
-      core = let
-        inherit (flat) nixpkgs nixpkgs-stable nixpkgs-unstable;
-        primary = findFirst
-          (x: isNotEmpty x)
-          (throw (
+  normalize = value:
+    if isAttrs value && (value ? __meta.defined)
+    then value
+    else let
+      args =
+        if isAttrs value && (value ? flake || value ? path || value ? inputs)
+        then value
+        else if isAttrs value
+        then {inputs = value;}
+        else if isPath value || isString value
+        then
+          # TODO: resolve path/string flake refs into an inputs attrset.
+          #
+          # Currently unimplemented — `args = {path = value;}` has no
+          # `inputs` key, so the lookup below would fail. Reject loudly
+          # instead of producing a malformed result.
+          #
+          # Implementation notes for when this is picked up:
+          #   1. Build a flakeref: `"path:${toString value}"` for a `path`
+          #      value; for a `string`, decide whether it's already a valid
+          #      flakeref (`github:...`, `path:...`) and pass through, or
+          #      coerce to `path:` if it looks like a local path.
+          #   2. Resolve with `builtins.getFlake ref` and take `.inputs`.
+          #      This requires the flake to be locked (flake.lock present)
+          #      or evaluation to be impure; document that requirement.
+          #   3. Recursively call `normalize` on the resulting inputs if
+          #      you want the `? __meta` idempotency guard above to
+          #      short-circuit; otherwise return `{inputs = <resolved>;}`
+          #      and let the `isAttrs value && ? inputs` branch do the work.
+          #   4. Add a test: `normalize "/path/to/flake"` yields the same
+          #      shape as `normalize { inputs = (getFlake ...).inputs; }`.
+          throw (
             withContext {
               name = "normalize";
-              context = "selecting primary nixpkgs";
+              context = "resolving a path/string flake ref into inputs";
               assertion = false;
-              message = "nixpkgs is required (tried nixpkgs, nixpkgs-unstable, nixpkgs-stable)";
+              message = "path/string flake refs are not yet supported by `normalize`; pass `{ inputs = ...; }` or `{ flake = ...; }` explicitly. See the TODO in sources/inputs.nix.";
             }
-          ))
-          [nixpkgs nixpkgs-unstable nixpkgs-stable];
-      in
-        {nixpkgs = primary;}
-        // optionalAttrs (differentRev nixpkgs-unstable primary) {inherit nixpkgs-unstable;}
-        // optionalAttrs (differentRev nixpkgs-stable primary) {inherit nixpkgs-stable;};
+          )
+        else
+          throw (
+            withContext {
+              name = "normalize";
+              context = "validating normalize value";
+              assertion = false;
+              message = "expected an inputs attrset, `{ inputs }`, `{ flake }`, `{ path }`, a previous normalize result, or a path/string";
+            }
+          );
 
-      home = intersectAttrs specs.home flat;
-    in {
-      inherit core home;
-      flat = core // home;
-    };
-    inherit (resolved) core home;
+      inputs =
+        if (args ? inputs) || (args ? flake.inputs)
+        then args.inputs or args.flake.inputs
+        else
+          throw (
+            withContext {
+              name = "normalize";
+              context = "extracting inputs from argument";
+              assertion = false;
+              message = "argument has no resolvable `inputs` (tried inputs, flake.inputs)";
+            }
+          );
 
-    selection = {
-      core = {
-        attrs = "legacyPackages";
-        names = attrNames core;
+      inputMap =
+        {nixpkgs = args.nixpkgsTag or "nixpkgs";}
+        // (args.inputMap or (args.maps or (args.tags or {})));
+
+      resolved = let
+        tryNames = names: byNames {inherit inputs names;};
+        resolve = canonical: spec:
+          tryNames (
+            optional (inputMap ? ${canonical}) inputMap.${canonical}
+            ++ spec.names
+          );
+
+        flat = mapAttrs resolve (specs.core // specs.home);
+
+        core = let
+          inherit (flat) nixpkgs nixpkgs-stable nixpkgs-unstable;
+          primary =
+            findFirst
+            isNotEmpty
+            (throw (
+              withContext {
+                name = "normalize";
+                context = "selecting primary nixpkgs";
+                assertion = false;
+                message = "nixpkgs is required (tried nixpkgs, nixpkgs-unstable, nixpkgs-stable)";
+              }
+            ))
+            [nixpkgs nixpkgs-unstable nixpkgs-stable];
+        in
+          {nixpkgs = primary;}
+          // optionalAttrs (differentRev nixpkgs-unstable primary) {inherit nixpkgs-unstable;}
+          // optionalAttrs (differentRev nixpkgs-stable primary) {inherit nixpkgs-stable;};
+
+        home = intersectAttrs specs.home flat;
+      in {
+        inherit core home;
+        flat = core // home;
       };
-      home = {
-        attrs = "packages";
-        names = attrNames (filterAttrs (_: isNotEmpty) home);
-      };
-    };
+      inherit (resolved) core home;
 
-    caches =
-      (pipe specs.home [
-        (filterAttrs (name: spec: spec ? cache && isNotEmpty home.${name}))
-        (mapAttrs (_: spec: spec.cache))
-      ])
-      // {
-        niri = {
-          when = {path ? null, ...}:
-            lockFileHas {
-              inherit path;
-              field = "url";
-              value = "https://codeberg.org/BANanaD3V/niri-nix";
-            };
-          sub = "https://niri-nix.cachix.org";
-          key = "niri-nix.cachix.org-1:SvFtqpDcf7Sm1SMJdby1/+Y+6f3Yt3/3PMcSTKPJNJ0=";
+      selection = {
+        core = {
+          attrs = "legacyPackages";
+          names = attrNames core;
         };
-        numtide = {
-          when = {path ? null, ...}:
-            lockFileHas {
-              inherit path;
-              field = "owner";
-              value = "numtide";
-            };
-          sub = "https://cache.numtide.com";
-          key = "niks3.numtide.com-1:DTx8wZduET09hRmMtKdQDxNNthLQETkc/yaX7M4qK0g=";
+        home = {
+          attrs = "packages";
+          names = attrNames (filterAttrs (_: isNotEmpty) home);
         };
       };
 
-    defined = inputs;
-    derived = {inherit caches selection;} // core // home;
-    __meta = {
-      resolution = resolved;
-      inherit derived defined;
-    };
-  in
-    derived // {inherit __meta;};
+      caches =
+        (pipe specs.home [
+          (filterAttrs (name: spec: spec ? cache && isNotEmpty home.${name}))
+          (mapAttrs (_: spec: spec.cache))
+        ])
+        // {
+          niri = {
+            when = {path ? null, ...}:
+              lockFileHas {
+                inherit path;
+                field = "url";
+                value = "https://codeberg.org/BANanaD3V/niri-nix";
+              };
+            sub = "https://niri-nix.cachix.org";
+            key = "niri-nix.cachix.org-1:SvFtqpDcf7Sm1SMJdby1/+Y+6f3Yt3/3PMcSTKPJNJ0=";
+          };
+          numtide = {
+            when = {path ? null, ...}:
+              lockFileHas {
+                inherit path;
+                field = "owner";
+                value = "numtide";
+              };
+            sub = "https://cache.numtide.com";
+            key = "niks3.numtide.com-1:DTx8wZduET09hRmMtKdQDxNNthLQETkc/yaX7M4qK0g=";
+          };
+        };
+
+      defined = inputs;
+      derived = {inherit caches selection;} // core // home;
+      __meta = {
+        resolution = resolved;
+        inherit derived defined;
+      };
+    in
+      derived // {inherit __meta;};
 in
   with meta.exports;
     internal

@@ -13,7 +13,7 @@ Import helpers built on top of filesystem path discovery.
     mergeAttrsList
     ;
   inherit (lib.filesystem) isPath collectPaths;
-  inherit (lib.lists) elem map isList;
+  inherit (lib.lists) elem  isList;
   inherit (lib.strings) removeSuffix;
   inherit (lib.trivial) functionArgs isFunction;
 

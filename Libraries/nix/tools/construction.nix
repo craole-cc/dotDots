@@ -62,7 +62,8 @@
   };
 
   registry = let
-    tools = import ./data {inherit _ paths;};
+    # TODO: Why am i passing in __?
+    tools = import ./data {inherit __ paths;};
     describe = entries: {
       inherit entries;
       names = attrNames entries;
@@ -324,7 +325,7 @@
     helpers = {
       hermes = let
         common = import "${derived.records.hermes.paths.outPath}/nix/moduleCommon.nix" {
-          inherit (_) lib; #TODO: Why do we need this?
+          inherit (__) lib; #TODO: Why do we need this?
         };
       in
         common

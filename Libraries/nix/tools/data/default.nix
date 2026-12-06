@@ -24,7 +24,7 @@
     paths;
 
   args = {
-    inherit _;
+    inherit __;
     inherit (__.attrsets.transformation) mapAttrs mapAttrsToList;
     inherit (__.filesystem.access) readFile;
     inherit (__.strings.transformation) replaceStrings;
