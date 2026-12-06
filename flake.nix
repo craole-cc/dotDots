@@ -2,20 +2,19 @@
   description = "dotDots Flake Configuration";
 
   outputs = {self, ...} @ inputs: let
-    nixpkgsTag = "nixPackages";
-    lib = import ./. {
-      inherit nixpkgsTag inputs self;
-      inherit (inputs.${nixpkgsTag}) lib;
+    tags = {
+      nixpkgs = "nixPackagesUnstable";
+      home-manager = "nixHomeManager";
+      treefmt = "treeFormatter";
     };
+    lib = import ./. {inherit tags inputs;};
+    configurations.enable = true;
+    utilities.enable = true;
   in
     lib.libraries.default.modules.construction.mkFlake
-    lib {
-      configurations.enable = true;
-      utilities.enable = true;
-    };
+    lib {inherit configurations utilities;};
 
   inputs = {
-    nixPackages.url = "nixpkgs/nixos-unstable";
     nixPackagesUnstable.url = "nixpkgs/nixos-unstable";
     nixPackagesStable.url = "nixpkgs/nixos-25.11";
 

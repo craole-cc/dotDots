@@ -169,11 +169,7 @@
   }: let
     resolved = {
       inherit class;
-
       inputs = resolveInputs inputs;
-      # if inputs ? nixpkgs && inputs ? _raw
-      # then inputs
-      # else resolveInputs {};
     };
 
     aliased = {
