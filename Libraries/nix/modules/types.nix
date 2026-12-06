@@ -39,14 +39,14 @@
       that composes them, and `flake.nix` never sees the split at all.
     '';
     functions = {
-      combinators = {
-        inherit derivedValueType derivedValueAttrs;
-        attrsOfDerivedValue = derivedValueAttrs;
-      };
+      inherit derivedValueType derivedValueAttrs;
+      attrsOfDerivedValue = derivedValueAttrs;
     };
     exports = {
       local = functions;
-      store = functions;
+      store = {
+        types.combinators = {inherit derivedValueType derivedValueAttrs;};
+      };
     };
   in {inherit doc exports functions;};
   inherit (__.attrsets.predicates) isDerivation;
