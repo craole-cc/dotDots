@@ -133,7 +133,7 @@
 
     resolved = {
       inherit (resolved.inputs.raw) self;
-      inputs = resolveInputs inputs;
+      inputs = mkInputs inputs;
       inherit nixpkgsTag;
       lib =
         if lib != null

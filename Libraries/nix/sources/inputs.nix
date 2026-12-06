@@ -13,12 +13,14 @@
 
     exports = let
       internal = {
-        inherit mkInputs mkCaches mkSource;
+        inherit mkInputs mkCaches mkSource mkLibs;
         normalize = mkInputs;
         resolve = mkInputs;
       };
       external = {
         mkFlakeInputs = mkInputs;
+        mkFlakeLibraries = mkLibs;
+        mkFlakeLibs = mkLibs;
         mkFlakeInputSource = mkSource;
         mkFlakeCaches = mkCaches;
       };
@@ -127,6 +129,11 @@
           "home"
           "home-manager"
         ];
+
+        lib = input:
+          optionalAttrs (input ? lib.hm) (
+            input.lib.hm // removeAttrs input.lib ["hm"]
+          );
       };
 
       age = {
@@ -400,6 +407,7 @@
           "treefmt-nix"
           "treefmt"
         ];
+        lib = input: optionalAttrs (input ? lib) input.lib;
       };
 
       typix = {
@@ -494,6 +502,18 @@
     ))
     // registry.caches;
 
+  mkLibs = normalized:
+    mapAttrs
+    (name: spec: spec.lib normalized.${name})
+    (
+      filterAttrs
+      (
+        name: spec:
+          (spec ? lib)
+          && (isNotEmpty (normalized.${name} or null))
+      )
+      registry.home
+    );
   /**
   Builds the registry source configuration attribute for a given input.
 

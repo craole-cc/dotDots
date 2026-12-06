@@ -69,7 +69,7 @@
   inherit (__.options.construction) mkOption mkOptionType;
   inherit (__.schema.construction) mkSchema;
   inherit (__.sources.modules) modulesByClass;
-  inherit (__.sources.inputs) resolveInputs;
+  inherit (__.sources.inputs) mkInputs;
   inherit (__.strings.construction) concat;
   inherit (__.strings.transformation) toPascal;
   inherit (__.tools.construction) mkToolkit;
@@ -87,7 +87,7 @@
 
     resolved = {
       inherit (resolved.inputs.raw) self;
-      inputs = resolveInputs inputs;
+      inputs = mkInputs inputs;
       inherit nixpkgsTag;
       lib =
         if lib != null
