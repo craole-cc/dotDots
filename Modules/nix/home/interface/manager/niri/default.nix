@@ -32,7 +32,7 @@
   inherit (lix.options.construction) mkEnable;
   inherit (lix.schema.io) mkNiriKeybindings;
   inherit (lix.schema.ui) mkUI;
-  inherit (lix.types.predicates) isAttrs isList;
+  inherit (lix.types.predicates) isList;
 
   niriInterface =
     (mkUI {
@@ -42,7 +42,7 @@
 
   # TODO: This is SO wrong. I never want to load files like this. This should come from the schema keyboard/actions, not a file stored in the schema
   niriActions = import ../../../../../../Libraries/nix/schema/keyboard/niri.nix {
-    #T_ = lix;
+    __ = lix;
     terminals = apps.terminal or [];
   };
 

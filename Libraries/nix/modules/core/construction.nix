@@ -24,16 +24,21 @@
 
     exports = {
       internal = {
-        inherit mkCoreConfiguration mkCoreModules mkStagedCore;
+        inherit mkCoreConfiguration mkCoreConfigurations mkCoreModules mkStagedCore;
         mkStaged = mkStagedCore;
         mkModules = mkCoreModules;
         mkConfiguration = mkCoreConfiguration;
       };
-      external = {inherit mkCoreConfiguration mkCoreModules;};
+      external = {inherit mkCoreConfiguration mkCoreConfigurations mkCoreModules;};
     };
   };
 
   inherit (__.modules.construction) mkHome mkIf;
+  inherit (__.attrsets.construction) optionalAttrs;
+  inherit (__.attrsets.transformation) mapAttrs;
+  inherit (__.modules.evaluation) evalModules;
+  inherit (__.modules.home) mkHomeModules;
+  inherit (__.modules.home.users) mkUsers;
 
   mkStagedCore = {
     top ? __defaults.names.top,
@@ -63,7 +68,6 @@
   */
   mkCoreModules = {
     host,
-    # nixpkgs,
     inputs,
     modules,
     specialArgs,
@@ -77,6 +81,60 @@
     })
   ];
 
+  mkCoreConfigurations = {
+    inputs,
+    hosts,
+    paths,
+    mkArgs,
+    modulesOf,
+    wireHome ? true,
+  }:
+    mapAttrs (
+      _name: host: let
+        class = host.class or "nixos";
+        args = mkArgs host;
+        inherit (args) specialArgs;
+        classified = modulesOf class;
+
+        core = optionalAttrs wireHome {
+          home-manager = {
+            inherit (args) extraSpecialArgs;
+            backupFileExtension = "hm-backup";
+            overwriteBackup = true;
+            useGlobalPkgs = true;
+            useUserPackages = true;
+            users = mkUsers {
+              inherit inputs host;
+              modules = classified.homeModules;
+            };
+          };
+        };
+
+        evaluated = evalModules {
+          specialArgs =
+            specialArgs
+            // {
+              inherit (classified) modulesPath baseModules;
+              modules = classified // {hostModules = core;};
+            };
+          modules =
+            classified.baseModules
+            ++ classified.coreModules
+            ++ [core]
+            ++ (host.imports or [])
+            ++ [paths.repo.mod.default.store]
+            ++ [{config._module.args = specialArgs;}];
+        };
+      in
+        (
+          if class == "darwin"
+          then evaluated // {system = evaluated.config.system.build.toplevel;}
+          else evaluated
+        )
+        // {hostSystem = host.system;}
+    )
+    hosts;
+
   mkCoreConfiguration = {
     specialArgs,
     extraModules ? [],
@@ -88,7 +146,10 @@
     nixosSystem {
       inherit (host) system;
       specialArgs = specialArgs // {inherit modules;};
-      modules = modules.core ++ [paths.core] ++ extraModules;
+      modules =
+        modules.coreModules
+        ++ [(paths.store.mod or paths).core]
+        ++ extraModules;
     };
 in
   with meta.exports;

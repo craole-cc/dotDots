@@ -70,47 +70,85 @@
   inherit (__.options.construction) mkOption mkOptionType;
   inherit (__.schema.construction) mkSchema;
   inherit (__.sources.modules) modulesByClass;
-  inherit (__.sources.inputs) mkInputs;
+  inherit (__.sources.inputs) mkInputs mkLib;
   inherit (__.strings.construction) concat;
   inherit (__.strings.transformation) toPascal;
   inherit (__.tools.construction) mkToolkit;
 
   mkFlakeArgs = {
-    inputs,
     self ? null,
-    lib ? null,
-    apiPath ? null,
-    libPath ? null,
-    srcPath ? self,
-    nixpkgsTag,
+    inputs ? {},
+    srcPath ? args.src or null,
+    apiPath ? args.api or null,
+    libPath ? args.libDir or null,
+    srcName ? null,
+    libName ? null,
+    ...
   } @ args: let
-    inherit (resolved.paths) src;
-
     resolved = {
-      inherit (resolved.inputs.raw) self;
-      inputs = mkInputs inputs;
-      inherit nixpkgsTag;
-      lib =
-        if lib != null
-        then null
-        else resolved.inputs.nixpkgs.lib;
-      paths = {
-        src =
-          if srcPath != null
-          then srcPath
-          else args.stores.src or resolved.inputs.raw.self;
-        api =
-          if apiPath != null
-          then apiPath
-          else args.stores.api.default or (src + "/API/nix");
-        lib =
-          if libPath != null
-          then libPath
-          else args.stores.lib or (src + "/Libraries/nix");
+      inputs = mkInputs (
+        {inherit inputs;}
+        // removeAttrs args ["self" "srcPath" "apiPath" "libPath" "srcName" "libName" "api" "src"]
+      );
+      lib = mkLib {
+        inherit (resolved) inputs;
+        lib = args.lib or null;
       };
     };
+    rawInputs = resolved.inputs.__meta.defined;
   in
-    import src (args // resolved);
+    {
+      inherit (resolved) lib;
+      inputs = rawInputs;
+      self =
+        if self != null
+        then self
+        else rawInputs.self or null;
+    }
+    // optionalAttrs (args ? inputMap) {inherit (args) inputMap;}
+    // optionalAttrs (args ? nixpkgsTag) {inherit (args) nixpkgsTag;}
+    // optionalAttrs (srcPath != null) {paths.repo.src.store = srcPath;}
+    // optionalAttrs (apiPath != null) {paths.repo.api.default.store = apiPath;}
+    // optionalAttrs (libPath != null) {paths.repo.lib.default.store = libPath;}
+    // optionalAttrs (srcName != null || libName != null) {
+      names =
+        optionalAttrs (srcName != null) {src = srcName;}
+        // optionalAttrs (libName != null) {lib = libName;};
+    };
+
+  mkHostArgs = {
+    inputs,
+    host ? {},
+    paths ? __defaults.paths,
+    top ? __defaults.names.top or "_",
+    passthru ? {},
+    extra ? {},
+    ...
+  }: let
+    hostArgs = import paths.repo.src.store (passthru // {inherit host top;} // host);
+
+    toolkit = mkToolkit {
+      inherit inputs host;
+      inherit (hostArgs) pkgs;
+    };
+
+    hm = inputs.home-manager.lib.hm or {};
+    lib = extend (_self: _super: {inherit hm;});
+
+    specialArgs =
+      removeAttrs hostArgs ["config" "lib" name "name" "options" "pkgs"]
+      // {
+        inherit toolkit;
+        ${name} = __ // {inherit toolkit;};
+      }
+      // extra;
+
+    extraSpecialArgs =
+      specialArgs
+      // {inherit lib;}
+      // optionalAttrs (hm ? dag) {inherit (hm.dag) entryBefore entryBetween entryAfter;};
+  in
+    hostArgs // {inherit hostArgs specialArgs extraSpecialArgs;};
 
   # argsOf = host: let
   #   #   hostArgs = import paths.repo.src.store (
@@ -146,7 +184,7 @@
   } @ args: let
     resolved = {
       inherit inputs top;
-      extraArgs = removeAttrs args [];
+      extraArgs = removeAttrs (args // extra) [];
       paths = recursiveUpdate resolved.paths paths;
       host = import src (recursiveUpdate host hosts.${hostName});
       libraries = let
@@ -235,13 +273,11 @@
       #TODO: Add wantsCatppuccin (condition is if isIn "catppuccin"theme.mode.<mode>.palette)
     };
 
-    ctx =
-      cfgTop
-      // {
-        inherit cfgTop config derived dom kind mod name sub top;
-        inherit (derived) path cfg;
-        inherit (flags) bar de desktopEnvironments hasHyprland hasNiri ice panels isWayland wantsCosmic wantsDmsShell wantsGnome wantsHyprland wantsNiri wantsPlasma windowManagers wm;
-      };
+    ctx = {
+      inherit cfgTop config derived dom kind mod name resolved sub top;
+      inherit (derived) path cfg;
+      inherit (flags) bar de desktopEnvironments hasHyprland hasNiri ice panels isWayland wantsCosmic wantsDmsShell wantsGnome wantsHyprland wantsNiri wantsPlasma windowManagers wm;
+    };
   in
     ctx // {inherit ctx;};
 in

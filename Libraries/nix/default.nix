@@ -71,28 +71,14 @@
 
     schema = mkSchema {api = init.paths.repo.api.default.store;};
 
-    # flake = optionalAttrs (inputs ? treefmt) {inherit (inputs) treefmt;};
-
     # API-owned structural tree used when no physical host is selected.
     # Its repository store projection is sufficient for importing modules,
     # while host-specific local paths are supplied only by explicit hosts.
-    # structuralPaths = mkTree {
-    #   inherit (schema.paths) roots stems;
-    # };
-
-    # selected =
-    #   if args ? host
-    #   then {
-    #     inherit (args) host;
-    #     inherit (args.host) paths;
-    #   }
-    #   else {paths = structuralPaths;};
     selected = {
       inherit host;
       paths =
-        host.paths or (mkTree {
-          inherit (schema.paths) roots stems;
-        });
+        host.paths or
+          (mkTree {inherit (schema.paths) roots stems;});
     };
   in
     recursiveUpdate init ({inherit schema;} // selected);

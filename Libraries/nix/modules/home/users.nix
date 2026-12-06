@@ -17,9 +17,7 @@
 
   __exports = {
     internal = {inherit mkUsers;};
-    external = {
-      mkHomeUsers = mkUsers;
-    };
+    external = {mkHomeUsers = mkUsers;};
   };
 
   /**

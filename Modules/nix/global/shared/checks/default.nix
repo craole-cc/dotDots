@@ -2,8 +2,7 @@
   lix,
   pkgs,
   system,
-  schema,
-  mkCoreConfiguration,
+  configurations ? {},
   ...
 }: let
   inherit (lix.attrsets.construction) listToAttrs;
@@ -11,12 +10,13 @@
   inherit (lix.attrsets.transformation) filterAttrs;
   inherit (lix.strings.transformation) unsafeDiscardStringContext;
 
-  hosts = filterAttrs (_: host: host.system == system) schema.hosts;
+  systems = configurations.nixosConfigurations or {};
+  hosts = filterAttrs (_: sys: sys.hostSystem == system) systems;
 
   mk = name: {
     name = "core-export-${name}";
     value = let
-      drv = (mkCoreConfiguration {host = hosts.${name};}).config.system.build.toplevel.drvPath;
+      drv = hosts.${name}.config.system.build.toplevel.drvPath;
     in
       pkgs.runCommand "core-export-${name}" {} ''
         echo ${unsafeDiscardStringContext drv} > $out

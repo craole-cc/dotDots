@@ -21,6 +21,7 @@
         mkFlakeInputs = mkInputs;
         mkFlakeLibraries = mkLibs;
         mkFlakeLibs = mkLibs;
+        mkFlakeLib = mkLib;
         mkFlakeInputSource = mkSource;
         mkFlakeCaches = mkCaches;
       };
@@ -49,6 +50,7 @@
           "nixPackages"
           "nixosPackages"
         ];
+        lib = input: input.lib or {};
       };
 
       nixpkgs-stable = {
@@ -67,6 +69,7 @@
           "nixpkgs-25.05"
           "nixpkgs-25.11"
         ];
+        lib = input: input.lib or {};
       };
 
       nixpkgs-unstable = {
@@ -79,6 +82,7 @@
           "betaNix"
           "nixpkgs-unstable"
         ];
+        lib = input: input.lib or {};
       };
     };
 
@@ -512,8 +516,44 @@
           (spec ? lib)
           && (isNotEmpty (normalized.${name} or null))
       )
-      registry.home
+      (registry.core // registry.home)
     );
+
+  mkLib = value: let
+    isNixLib = target:
+      isAttrs target
+      && target ? trivial.id
+      && target ? attrsets.attrNames
+      && target ? lists.foldl'
+      && target ? strings.concatStringsSep
+      && target ? fixedPoints.fix;
+
+    # `lib` is only an override when the value is args-shaped. A raw inputs
+    # attrset or a normalized result never supplies one.
+    override =
+      if isAttrs value && (value ? inputs || value ? flake)
+      then value.lib or null
+      else null;
+
+    libs = mkLibs (mkInputs (value.inputs or value));
+
+    base =
+      if isNixLib override
+      then override
+      else if isNixLib (libs.nixpkgs or {})
+      then libs.nixpkgs
+      else
+        throw (
+          withContext {
+            name = "mkLib";
+            context = "resolving the base nixpkgs lib";
+            assertion = false;
+            message = "no valid Nix lib found: tried the `lib` override and `nixpkgs.lib` from the resolved inputs. A valid lib must expose `trivial.id`, `attrsets.attrNames`, `lists.foldl'`, `strings.concatStringsSep` and `fixedPoints.fix`.";
+          }
+        );
+  in
+    base // removeAttrs libs (attrNames registry.core);
+
   /**
   Builds the registry source configuration attribute for a given input.
 
