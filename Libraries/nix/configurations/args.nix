@@ -149,7 +149,7 @@
       paths = recursiveUpdate resolved.paths paths;
       host = import src (recursiveUpdate host hosts.${hostName});
       libraries = let
-        lix = _;
+        lix = __;
         toolkit = mkToolkit {inherit (resolved) inputs host pkgs;};
       in {
         inherit lix toolkit;
