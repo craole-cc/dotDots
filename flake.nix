@@ -22,14 +22,14 @@
       repo = "home-manager";
       owner = "nix-community";
       type = "github";
-      inputs.nixpkgs.follows = "nixPackages";
+      inputs.nixpkgs.follows ="nixPackagesUnstable";
     };
 
     nixDarwin = {
       repo = "nix-darwin";
       owner = "LnL7";
       type = "github";
-      inputs.nixpkgs.follows = "nixPackages";
+      inputs.nixpkgs.follows ="nixPackagesUnstable";
     };
 
     nixChaotic = {
@@ -37,14 +37,14 @@
       repo = "nyx";
       owner = "chaotic-cx";
       type = "github";
-      inputs.nixpkgs.follows = "nixPackages";
+      inputs.nixpkgs.follows ="nixPackagesUnstable";
     };
 
     nixIndex = {
       repo = "nix-index-database";
       owner = "nix-community";
       type = "github";
-      inputs.nixpkgs.follows = "nixPackages";
+      inputs.nixpkgs.follows ="nixPackagesUnstable";
     };
 
     wmNiri = {
@@ -52,7 +52,7 @@
       # owner = "sodiboo";
       # type = "github";
       url = "git+https://codeberg.org/BANanaD3V/niri-nix";
-      inputs.nixpkgs.follows = "nixPackages";
+      inputs.nixpkgs.follows ="nixPackagesUnstable";
     };
 
     wmNiriFloatSticky = {
@@ -60,7 +60,7 @@
       repo = "niri-float-sticky";
       owner = "probeldev";
       type = "github";
-      inputs.nixpkgs.follows = "nixPackages";
+      inputs.nixpkgs.follows ="nixPackagesUnstable";
     };
 
     browserZen = {
@@ -68,7 +68,7 @@
       owner = "0xc000022070";
       type = "github";
       inputs = {
-        nixpkgs.follows = "nixPackages";
+        nixpkgs.follows ="nixPackagesUnstable";
         home-manager.follows = "nixHomeManager";
       };
     };
@@ -77,61 +77,61 @@
     #   repo = "affinity-nix";
     #   owner = "mrshmllow";
     #   type = "github";
-    #   inputs.nixpkgs.follows = "nixPackages";
+    #   inputs.nixpkgs.follows ="nixPackagesUnstable";
     # };
 
     # editorHelix = {
     #   repo = "helix";
     #   owner = "helix-editor";
     #   type = "github";
-    #   inputs.nixpkgs.follows = "nixPackages";
+    #   inputs.nixpkgs.follows ="nixPackagesUnstable";
     # };
 
     # editorFresh = {
     #   repo = "fresh";
     #   owner = "sinelaw";
     #   type = "github";
-    #   inputs.nixpkgs.follows = "nixPackages";
+    #   inputs.nixpkgs.follows ="nixPackagesUnstable";
     # };
 
     # editorNeovim = {
     #   repo = "nvf";
     #   owner = "notashelf";
     #   type = "github";
-    #   inputs.nixpkgs.follows = "nixPackages";
+    #   inputs.nixpkgs.follows ="nixPackagesUnstable";
     # };
 
     editorTypix = {
       repo = "typix";
       owner = "loqusion";
       type = "github";
-      inputs.nixpkgs.follows = "nixPackages";
+      inputs.nixpkgs.follows ="nixPackagesUnstable";
     };
 
     editorVSCode = {
       repo = "vscode-insiders-nix";
       owner = "auguwu";
       type = "github";
-      inputs.nixpkgs.follows = "nixPackages";
+      inputs.nixpkgs.follows ="nixPackagesUnstable";
     };
 
     editorVSCodeExtensions = {
       repo = "nix-vscode-extensions";
       owner = "nix-community";
       type = "github";
-      inputs.nixpkgs.follows = "nixPackages";
+      inputs.nixpkgs.follows ="nixPackagesUnstable";
     };
     secretsManager = {
       repo = "agenix";
       owner = "ryantm";
       type = "github";
-      inputs.nixpkgs.follows = "nixPackages";
+      inputs.nixpkgs.follows ="nixPackagesUnstable";
     };
     treeFormatter = {
       repo = "treefmt-nix";
       owner = "numtide";
       type = "github";
-      inputs.nixpkgs.follows = "nixPackages";
+      inputs.nixpkgs.follows ="nixPackagesUnstable";
     };
 
     # shellDankMaterial = {
@@ -139,21 +139,21 @@
     #   repo = "DankMaterialShell";
     #   owner = "AvengeMedia";
     #   type = "github";
-    #   inputs.nixpkgs.follows = "nixPackages";
+    #   inputs.nixpkgs.follows ="nixPackagesUnstable";
     # };
 
     greeterDankMaterial = {
       repo = "dank-greeter";
       owner = "AvengeMedia";
       type = "github";
-      inputs.nixpkgs.follows = "nixPackages";
+      inputs.nixpkgs.follows ="nixPackagesUnstable";
     };
 
     # shellDankMaterialPlugins = {
     #   repo = "dms-plugin-registry";
     #   owner = "AvengeMedia";
     #   type = "github";
-    #   inputs.nixpkgs.follows = "nixPackages";
+    #   inputs.nixpkgs.follows ="nixPackagesUnstable";
     # };
 
     shellDUX = {
@@ -161,43 +161,43 @@
       repo = "dux-shell";
       owner = "duxlabs-dev";
       type = "github";
-      inputs.nixpkgs.follows = "nixPackages";
+      inputs.nixpkgs.follows ="nixPackagesUnstable";
     };
     shellDUXCalendar = {
       repo = "dux-calendar";
       owner = "duxlabs-dev";
       type = "github";
-      inputs.nixpkgs.follows = "nixPackages";
+      inputs.nixpkgs.follows ="nixPackagesUnstable";
     };
     shellDUXFiles = {
       repo = "dux-files";
       owner = "duxlabs-dev";
       type = "github";
-      inputs.nixpkgs.follows = "nixPackages";
+      inputs.nixpkgs.follows ="nixPackagesUnstable";
     };
     shellDUXGop = {
       repo = "dux-gop";
       owner = "duxlabs-dev";
       type = "github";
-      inputs.nixpkgs.follows = "nixPackages";
+      inputs.nixpkgs.follows ="nixPackagesUnstable";
     };
     shellDUXGreeter = {
       repo = "dux-greeter";
       owner = "duxlabs-dev";
       type = "github";
-      inputs.nixpkgs.follows = "nixPackages";
+      inputs.nixpkgs.follows ="nixPackagesUnstable";
     };
     shellDUXSearch = {
       repo = "dux-search";
       owner = "duxlabs-dev";
       type = "github";
-      inputs.nixpkgs.follows = "nixPackages";
+      inputs.nixpkgs.follows ="nixPackagesUnstable";
     };
     shellDUXPlugins = {
       repo = "dux-plugin-registry";
       owner = "duxlabs-dev";
       type = "github";
-      inputs.nixpkgs.follows = "nixPackages";
+      inputs.nixpkgs.follows ="nixPackagesUnstable";
     };
 
     # shellCaelestia = {
@@ -217,7 +217,7 @@
     #   repo = "noctalia-shell";
     #   owner = "noctalia-dev";
     #   type = "github";
-    #   inputs.nixpkgs.follows = "nixPackages";
+    #   inputs.nixpkgs.follows ="nixPackagesUnstable";
     # };
 
     # shellPlasma = {
@@ -225,7 +225,7 @@
     #   owner = "pjones";
     #   type = "github";
     #   inputs = {
-    #     nixpkgs.follows = "nixPackages";
+    #     nixpkgs.follows ="nixPackagesUnstable";
     #     home-manager.follows = "nixHomeManager";
     #   };
     # };
@@ -234,21 +234,21 @@
       repo = "quickshell";
       owner = "outfoxxed";
       type = "github";
-      inputs.nixpkgs.follows = "nixPackages";
+      inputs.nixpkgs.follows ="nixPackagesUnstable";
     };
 
     styleManager = {
       repo = "stylix";
       owner = "nix-community";
       type = "github";
-      inputs.nixpkgs.follows = "nixPackages";
+      inputs.nixpkgs.follows ="nixPackagesUnstable";
     };
 
     styleCatppuccin = {
       repo = "nix";
       owner = "catppuccin";
       type = "github";
-      inputs.nixpkgs.follows = "nixPackages";
+      inputs.nixpkgs.follows ="nixPackagesUnstable";
     };
 
     buufIcons = {
@@ -278,7 +278,7 @@
     #   repo = "codex";
     #   owner = "openai";
     #   type = "github";
-    #   inputs.nixpkgs.follows = "nixPackages";
+    #   inputs.nixpkgs.follows ="nixPackagesUnstable";
     # };
     codex-plugins = {
       repo = "plugins";
@@ -297,21 +297,21 @@
       repo = "llmhop";
       owner = "mirkolenz";
       type = "github";
-      inputs.nixpkgs.follows = "nixPackages";
+      inputs.nixpkgs.follows ="nixPackagesUnstable";
     };
 
     rustOverlay = {
       repo = "rust-overlay";
       owner = "oxalica";
       type = "github";
-      inputs.nixpkgs.follows = "nixPackages";
+      inputs.nixpkgs.follows ="nixPackagesUnstable";
     };
 
     terminalWarp = {
       repo = "warp-preview-flake";
       owner = "jordangarrison";
       type = "github";
-      inputs.nixpkgs.follows = "nixPackages";
+      inputs.nixpkgs.follows ="nixPackagesUnstable";
     };
   };
 
