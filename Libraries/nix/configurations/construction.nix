@@ -182,7 +182,7 @@
     } @ extraArgs: let
       toolkit = mkToolkit {inherit host inputs pkgs;};
       lix = mergeSafe [
-        _
+        __
         {inherit toolkit;}
         (removeAttrs extraArgs ["pkgs" "host" "srcName" "libName"])
       ];

@@ -76,6 +76,9 @@
   inherit (__.types.predicates) isAttrs isList;
   inherit (__.types.primitives) anything;
 
+  # Delegate to configurations.args for module args
+  inherit (__.configurations.args) mkModuleArgs mkSpecialArgs mkExtraSpecialArgs;
+
   derivedValueType = mkOptionType {
     name = "derived module output";
     description = "recursively merged module output with concatenated lists";
@@ -581,92 +584,16 @@
     ];
   };
 
-  mkContext = {
-    config,
-    host ? null,
-    top ? __defaults.names.top,
-    dom,
-    sub ? null,
-    mod,
-    kind ?
-      if sub == "core"
-      then dom
-      else null,
-    name ? mod,
-  }: let
-    # `config.<top>.resolved` is the only place the resolved namespace is
-    # spelled out; callers read it back as `context.resolved`.
-    resolved = config.${top}.resolved;
-
-    derived = rec {
-      path =
-        [top "resolved" dom]
-        ++ (optionals (sub != null) [sub])
-        ++ [mod];
-      cfg = (getAttrFromPath path config).defined;
-    };
-
-    flags = let
-      ice = resolved.interface or {};
-
-      windowManagers = ice.windowManager or null;
-      desktopEnvironments = ice.desktopEnvironment or null;
-      panels = ice.panels.active or null;
-
-      maybeWaylandWM = wm:
-        (windowManagers == wm)
-        || config.programs.${wm}.enable or false
-        || config.wayland.windowManager.${wm}.enable or false;
-
-      desktops = optionals (host != null) (host.interface.desktops or []);
-      mkWantsDesktop = name: value: {condition = isIn name desktops || value == name;};
-      mkWants = name: value: {condition = isIn name value;};
-    in {
-      inherit desktopEnvironments ice panels windowManagers;
-      wm = windowManagers;
-      de = desktopEnvironments;
-      bar = panels;
-
-      hasHyprland = maybeWaylandWM "hyprland";
-      hasNiri = maybeWaylandWM "niri";
-      hasLabwc = maybeWaylandWM "labwc";
-      hasMango = maybeWaylandWM "mango";
-
-      isWayland = resolved.interface.displayProtocol == "wayland";
-      wantsCosmic = mkWantsDesktop "cosmic" desktopEnvironments;
-      wantsDmsShell = mkWants ["dms-shell" "dux-shell"] panels;
-      wantsGnome = mkWantsDesktop "gnome" desktopEnvironments;
-      wantsHyprland = mkWantsDesktop "hyprland" windowManagers;
-      wantsNiri = mkWantsDesktop "niri" windowManagers;
-      wantsPlasma = mkWantsDesktop "plasma" desktopEnvironments;
-      #TODO: Add wantsCatppuccin (condition is if isIn "catppuccin"theme.mode.<mode>.palette)
-    };
-
-    ctx = {
-      inherit config derived dom kind mod name resolved sub top;
-      inherit (derived) path cfg;
-      inherit
-        (flags)
-        bar
-        de
-        desktopEnvironments
-        hasHyprland
-        hasNiri
-        ice
-        panels
-        isWayland
-        wantsCosmic
-        wantsDmsShell
-        wantsGnome
-        wantsHyprland
-        wantsNiri
-        wantsPlasma
-        windowManagers
-        wm
-        ;
-    };
+  # mkContext combines configurations.args.mkModuleArgs flags with full resolved config
+  mkContext = args: let
+    base = mkModuleArgs args;
+    fullResolved = args.config.${args.top or __defaults.names.top}.resolved;
   in
-    ctx // {inherit ctx;};
+    base
+    // {
+      inherit fullResolved;
+      resolved = fullResolved;
+    };
 in
   meta.exports.local
   // {
