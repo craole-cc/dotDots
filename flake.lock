@@ -96,7 +96,7 @@
           "nixHomeManager"
         ],
         "nixpkgs": [
-          "nixPackages"
+          "nixPackagesUnstable"
         ]
       },
       "locked": {
@@ -381,7 +381,7 @@
     "editorTypix": {
       "inputs": {
         "nixpkgs": [
-          "nixPackages"
+          "nixPackagesUnstable"
         ]
       },
       "locked": {
@@ -401,7 +401,7 @@
     "editorVSCode": {
       "inputs": {
         "nixpkgs": [
-          "nixPackages"
+          "nixPackagesUnstable"
         ]
       },
       "locked": {
@@ -421,7 +421,7 @@
     "editorVSCodeExtensions": {
       "inputs": {
         "nixpkgs": [
-          "nixPackages"
+          "nixPackagesUnstable"
         ]
       },
       "locked": {
@@ -644,7 +644,7 @@
         "dank-qml-common": "dank-qml-common",
         "dux-qt-base": "dux-qt-base",
         "nixpkgs": [
-          "nixPackages"
+          "nixPackagesUnstable"
         ]
       },
       "locked": {
@@ -730,7 +730,7 @@
       "inputs": {
         "flake-parts": "flake-parts_3",
         "nixpkgs": [
-          "nixPackages"
+          "nixPackagesUnstable"
         ],
         "pyproject-build-systems": "pyproject-build-systems_2",
         "pyproject-nix": "pyproject-nix_2",
@@ -757,7 +757,7 @@
         "flake-schemas": "flake-schemas",
         "home-manager": "home-manager_2",
         "nixpkgs": [
-          "nixPackages"
+          "nixPackagesUnstable"
         ]
       },
       "locked": {
@@ -778,7 +778,7 @@
     "nixDarwin": {
       "inputs": {
         "nixpkgs": [
-          "nixPackages"
+          "nixPackagesUnstable"
         ]
       },
       "locked": {
@@ -798,7 +798,7 @@
     "nixHomeManager": {
       "inputs": {
         "nixpkgs": [
-          "nixPackages"
+          "nixPackagesUnstable"
         ]
       },
       "locked": {
@@ -818,7 +818,7 @@
     "nixIndex": {
       "inputs": {
         "nixpkgs": [
-          "nixPackages"
+          "nixPackagesUnstable"
         ]
       },
       "locked": {
@@ -833,20 +833,6 @@
         "owner": "nix-community",
         "repo": "nix-index-database",
         "type": "github"
-      }
-    },
-    "nixPackages": {
-      "locked": {
-        "lastModified": 1795234589,
-        "narHash": "sha256-pAEASBc6wof0S58XcSEdZoQ2iFQDkCnZwH+wFLrkd1Q=",
-        "rev": "2786a2a72088ecf32aea5b3ec52099e6a7cff78f",
-        "type": "tarball",
-        "url": "https://releases.nixos.org/nixos/unstable/nixos-26.11pre1125864.2786a2a72088/nixexprs.tar.zst"
-      },
-      "original": {
-        "id": "nixpkgs",
-        "ref": "nixos-unstable",
-        "type": "indirect"
       }
     },
     "nixPackagesStable": {
@@ -1091,7 +1077,6 @@
         "nixDarwin": "nixDarwin",
         "nixHomeManager": "nixHomeManager",
         "nixIndex": "nixIndex",
-        "nixPackages": "nixPackages",
         "nixPackagesStable": "nixPackagesStable",
         "nixPackagesUnstable": "nixPackagesUnstable",
         "rustOverlay": "rustOverlay",
@@ -1115,7 +1100,7 @@
     "rustOverlay": {
       "inputs": {
         "nixpkgs": [
-          "nixPackages"
+          "nixPackagesUnstable"
         ]
       },
       "locked": {
@@ -1135,7 +1120,7 @@
     "secretsManager": {
       "inputs": {
         "nixpkgs": [
-          "nixPackages"
+          "nixPackagesUnstable"
         ]
       },
       "locked": {
@@ -1157,7 +1142,7 @@
         "dank-qml-common": "dank-qml-common_2",
         "flake-compat": "flake-compat",
         "nixpkgs": [
-          "nixPackages"
+          "nixPackagesUnstable"
         ]
       },
       "locked": {
@@ -1180,7 +1165,7 @@
         "dank-qml-common": "dank-qml-common_3",
         "dux-qt-base": "dux-qt-base_2",
         "nixpkgs": [
-          "nixPackages"
+          "nixPackagesUnstable"
         ]
       },
       "locked": {
@@ -1202,7 +1187,7 @@
         "dank-qml-common": "dank-qml-common_4",
         "dux-qt-base": "dux-qt-base_3",
         "nixpkgs": [
-          "nixPackages"
+          "nixPackagesUnstable"
         ]
       },
       "locked": {
@@ -1222,7 +1207,7 @@
     "shellDUXGop": {
       "inputs": {
         "nixpkgs": [
-          "nixPackages"
+          "nixPackagesUnstable"
         ]
       },
       "locked": {
@@ -1244,7 +1229,7 @@
         "dank-qml-common": "dank-qml-common_5",
         "dux-qt-base": "dux-qt-base_4",
         "nixpkgs": [
-          "nixPackages"
+          "nixPackagesUnstable"
         ]
       },
       "locked": {
@@ -1264,7 +1249,7 @@
     "shellDUXPlugins": {
       "inputs": {
         "nixpkgs": [
-          "nixPackages"
+          "nixPackagesUnstable"
         ]
       },
       "locked": {
@@ -1284,7 +1269,7 @@
     "shellDUXSearch": {
       "inputs": {
         "nixpkgs": [
-          "nixPackages"
+          "nixPackagesUnstable"
         ]
       },
       "locked": {
@@ -1304,7 +1289,7 @@
     "shellQuick": {
       "inputs": {
         "nixpkgs": [
-          "nixPackages"
+          "nixPackagesUnstable"
         ]
       },
       "locked": {
@@ -1324,7 +1309,7 @@
     "styleCatppuccin": {
       "inputs": {
         "nixpkgs": [
-          "nixPackages"
+          "nixPackagesUnstable"
         ]
       },
       "locked": {
@@ -1351,7 +1336,7 @@
         "flake-parts": "flake-parts_4",
         "gnome-shell": "gnome-shell",
         "nixpkgs": [
-          "nixPackages"
+          "nixPackagesUnstable"
         ],
         "nur": "nur",
         "systems": "systems_4",
@@ -1453,7 +1438,7 @@
     "terminalWarp": {
       "inputs": {
         "nixpkgs": [
-          "nixPackages"
+          "nixPackagesUnstable"
         ]
       },
       "locked": {
@@ -1537,7 +1522,7 @@
     "treeFormatter": {
       "inputs": {
         "nixpkgs": [
-          "nixPackages"
+          "nixPackagesUnstable"
         ]
       },
       "locked": {
@@ -1628,7 +1613,7 @@
     "wmNiri": {
       "inputs": {
         "nixpkgs": [
-          "nixPackages"
+          "nixPackagesUnstable"
         ]
       },
       "locked": {
@@ -1649,7 +1634,7 @@
       "inputs": {
         "flake-utils": "flake-utils_2",
         "nixpkgs": [
-          "nixPackages"
+          "nixPackagesUnstable"
         ]
       },
       "locked": {
