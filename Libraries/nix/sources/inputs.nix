@@ -12,24 +12,17 @@
     '';
 
     exports = let
-      internal = let
-        functions = {inherit normalize mkSource;};
-        aliases = {
-          normalizeInputs = normalize;
-          sourceInput = mkSource;
-          resolveInputs = normalize;
-          mkInputSource = mkSource;
-        };
-      in
-        {inherit functions aliases;} // functions // aliases;
-
-      external = {
-        resolveInputs = normalize;
-        mkInputSource = mkSource;
+      internal = {
+        inherit mkInputs mkCaches mkSource;
+        normalize = mkInputs;
+        resolve = mkInputs;
       };
-    in {
-      inherit internal external;
-    };
+      external = {
+        mkFlakeInputs = mkInputs;
+        mkFlakeInputSource = mkSource;
+        mkFlakeCaches = mkCaches;
+      };
+    in {inherit internal external;};
   in {inherit doc exports;};
 
   inherit (__.attrsets.access) attrNames;
@@ -40,14 +33,13 @@
   inherit (__.attrsets.transformation) filterAttrs mapAttrs;
   inherit (__.content.emptiness) isNotEmpty;
   inherit (__.debug.assertions) withContext;
-  inherit (__.lists.access) findFirst;
   inherit (__.lists.construction) optional;
   inherit (__.sources.predicates) lockFileHas;
   inherit (__.strings.predicates) hasInfix;
-  inherit (__.strings.transformation) toLowerCase pipe;
+  inherit (__.strings.transformation) toLowerCase;
   inherit (__.types.predicates) isAttrs isPath isString;
 
-  specs = {
+  registry = {
     core = {
       nixpkgs = {
         names = [
@@ -97,7 +89,6 @@
           "nix-darwin"
         ];
       };
-
       niri = {
         names = [
           "wmNiri"
@@ -105,6 +96,16 @@
           "niri-nix"
           "niri"
         ];
+        cache = {
+          sub = "https://niri-nix.cachix.org";
+          key = "niri-nix.cachix.org-1:SvFtqpDcf7Sm1SMJdby1/+Y+6f3Yt3/3PMcSTKPJNJ0=";
+          when = {path ? null, ...}:
+            lockFileHas {
+              inherit path;
+              field = "url";
+              value = "https://codeberg.org/BANanaD3V/niri-nix";
+            };
+        };
       };
 
       niri-float-sticky = {
@@ -466,7 +467,32 @@
         ];
       };
     };
+
+    caches = {
+      numtide = {
+        sub = "https://cache.numtide.com";
+        key = "niks3.numtide.com-1:DTx8wZduET09hRmMtKdQDxNNthLQETkc/yaX7M4qK0g=";
+        when = {path ? null, ...}:
+          lockFileHas {
+            inherit path;
+            field = "owner";
+            value = "numtide";
+          };
+      };
+    };
   };
+
+  mkCaches = normalized:
+    (mapAttrs (_: spec: spec.cache) (
+      filterAttrs
+      (
+        name: spec:
+          spec ? cache
+          && isNotEmpty (normalized.${name} or null)
+      )
+      registry.home
+    ))
+    // registry.caches;
 
   /**
   Builds the registry source configuration attribute for a given input.
@@ -600,9 +626,9 @@
 
   Accepts one of:
     - an inputs attrset
-    - `{ inputs, flake?, path? }`
-    - `{ flake = { inputs, ... }; ... }`
-    - a previous `normalize` result (has `__meta`)
+    - `{ inputs, inputMap? }`
+    - `{ flake = { inputs, ... }; inputMap? }`
+    - a previous `mkInputs` result (has `__meta.defined`; returned as is)
     - a path or string (not yet resolved; throws with guidance)
 
   # Returns
@@ -620,10 +646,10 @@
 
   # Type
   ```nix
-  normalize :: AttrSet | Path | String -> AttrSet
+  mkInputs :: AttrSet | Path | String -> AttrSet
   ```
   */
-  normalize = value:
+  mkInputs = value:
     if isAttrs value && (value ? __meta.defined)
     then value
     else let
@@ -697,28 +723,26 @@
             ++ spec.names
           );
 
-        flat = mapAttrs resolve (specs.core // specs.home);
+        flat = mapAttrs resolve (registry.core // registry.home);
 
         core = let
           inherit (flat) nixpkgs nixpkgs-stable nixpkgs-unstable;
-          primary =
-            findFirst
-            isNotEmpty
-            (throw (
-              withContext {
-                name = "normalize";
-                context = "selecting primary nixpkgs";
-                assertion = false;
-                message = "nixpkgs is required (tried nixpkgs, nixpkgs-unstable, nixpkgs-stable)";
-              }
-            ))
-            [nixpkgs nixpkgs-unstable nixpkgs-stable];
+          nixpkgs' =
+            if isNotEmpty nixpkgs
+            then nixpkgs
+            else if isNotEmpty nixpkgs-unstable
+            then nixpkgs-unstable
+            else if isNotEmpty nixpkgs-stable
+            then nixpkgs-stable
+            else throw "nixpkgs is required";
         in
-          {nixpkgs = primary;}
-          // optionalAttrs (differentRev nixpkgs-unstable primary) {inherit nixpkgs-unstable;}
-          // optionalAttrs (differentRev nixpkgs-stable primary) {inherit nixpkgs-stable;};
+          {nixpkgs = nixpkgs';}
+          // optionalAttrs (differentRev nixpkgs-unstable nixpkgs')
+          {inherit nixpkgs-unstable;}
+          // optionalAttrs (differentRev nixpkgs-stable nixpkgs')
+          {inherit nixpkgs-stable;};
 
-        home = intersectAttrs specs.home flat;
+        home = intersectAttrs registry.home flat;
       in {
         inherit core home;
         flat = core // home;
@@ -735,34 +759,7 @@
           names = attrNames (filterAttrs (_: isNotEmpty) home);
         };
       };
-
-      caches =
-        (pipe specs.home [
-          (filterAttrs (name: spec: spec ? cache && isNotEmpty home.${name}))
-          (mapAttrs (_: spec: spec.cache))
-        ])
-        // {
-          niri = {
-            when = {path ? null, ...}:
-              lockFileHas {
-                inherit path;
-                field = "url";
-                value = "https://codeberg.org/BANanaD3V/niri-nix";
-              };
-            sub = "https://niri-nix.cachix.org";
-            key = "niri-nix.cachix.org-1:SvFtqpDcf7Sm1SMJdby1/+Y+6f3Yt3/3PMcSTKPJNJ0=";
-          };
-          numtide = {
-            when = {path ? null, ...}:
-              lockFileHas {
-                inherit path;
-                field = "owner";
-                value = "numtide";
-              };
-            sub = "https://cache.numtide.com";
-            key = "niks3.numtide.com-1:DTx8wZduET09hRmMtKdQDxNNthLQETkc/yaX7M4qK0g=";
-          };
-        };
+      caches = mkCaches resolved.flat;
 
       defined = inputs;
       derived = {inherit caches selection;} // core // home;
