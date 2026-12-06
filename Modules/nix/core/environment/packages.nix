@@ -26,7 +26,7 @@
   context = mkContext {inherit config dom mod top;};
   inherit (context) cfg ice;
 
-  interface = config.${top}.resolved.interface or {};
+  interface = context.resolved.interface or {};
   session = config.interface.common.session or {};
   resolvedProtocol = interface.displayProtocol or null;
   sessionProtocol = session.protocol or null;

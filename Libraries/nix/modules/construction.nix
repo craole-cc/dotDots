@@ -594,6 +594,10 @@
       else null,
     name ? mod,
   }: let
+    # `config.<top>.resolved` is the only place the resolved namespace is
+    # spelled out; callers read it back as `context.resolved`.
+    resolved = config.${top}.resolved;
+
     derived = rec {
       path =
         [top "resolved" dom]
@@ -602,10 +606,8 @@
       cfg = (getAttrFromPath path config).defined;
     };
 
-    resolved = let
-      cfg = getAttrFromPath [top "resolved"] config;
-      dom = cfg.${dom} or {};
-      ice = cfg.interface or {};
+    flags = let
+      ice = resolved.interface or {};
 
       windowManagers = ice.windowManager or null;
       desktopEnvironments = ice.desktopEnvironment or null;
@@ -630,7 +632,7 @@
       hasLabwc = maybeWaylandWM "labwc";
       hasMango = maybeWaylandWM "mango";
 
-      isWayland = config.__.resolved.interface.displayProtocol == "wayland";
+      isWayland = resolved.interface.displayProtocol == "wayland";
       wantsCosmic = mkWantsDesktop "cosmic" desktopEnvironments;
       wantsDmsShell = mkWants ["dms-shell" "dux-shell"] panels;
       wantsGnome = mkWantsDesktop "gnome" desktopEnvironments;
@@ -644,7 +646,7 @@
       inherit config derived dom kind mod name resolved sub top;
       inherit (derived) path cfg;
       inherit
-        (resolved)
+        (flags)
         bar
         de
         desktopEnvironments

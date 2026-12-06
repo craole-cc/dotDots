@@ -1,12 +1,16 @@
-{lix, ...}: {
+{
+  top,
+  lix,
+  ...
+}: {
   # The selected user's Home Manager module owns the router and workers.
-  __.resolved.ai.providers.llmhop.defined.enable = false;
+  "${top}".resolved.ai.providers.llmhop.defined.enable = false;
 
   #? Pi's own options live in the user's Home Manager scope, not the host schema.
   #? Startup stays on the free NVIDIA endpoint; the Codex plan/implement router
   #? (`codex/auto`, from the codex-router.ts extension) is one `/model` away.
   home-manager.users.craole = {
-    __.resolved.ai.agents.pi.defined = {
+    "${top}".resolved.ai.agents.pi.defined = {
       defaults = {
         provider = "nvidia";
         model = "nvidia/nemotron-3-ultra-550b-a55b";
@@ -39,7 +43,7 @@
     MemoryMax = "10G";
     MemorySwapMax = "0";
   };
-  # __.resolved.ai.agents.ollama.defined = {
+  # "${top}".resolved.ai.agents.ollama.defined = {
   #   enable = true;
   #   package = lix.toolkit.packages.ollama-cpu;
   #   host = "127.0.0.1";

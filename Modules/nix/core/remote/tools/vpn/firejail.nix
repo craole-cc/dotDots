@@ -15,7 +15,7 @@
     mod = "vpn-firejail";
   };
 
-  vpnRoot = config.${context.top}.resolved.remote.tools;
+  vpnRoot = context.resolved.remote.tools;
   apps = vpnRoot.vpn-openvpn.defined.apps or [];
 
   mkWrapped = app: {
