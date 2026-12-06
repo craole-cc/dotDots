@@ -113,7 +113,7 @@
       (removeAttrs hostArgs ["config" "lib" name "name" "options" "pkgs"])
       {
         inherit toolkit;
-          ${name} = __ // {inherit toolkit;};
+        ${name} = __ // {inherit toolkit;};
       }
     ];
   in

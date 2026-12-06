@@ -23,7 +23,7 @@
   inherit (lix.attrsets.access) attrNames;
   inherit (lix.attrsets.construction) optionalAttrs;
   inherit (lix.attrsets.aggregation) recursiveUpdate;
-  inherit (lix.attrsets.transformation) mapAttrs ;
+  inherit (lix.attrsets.transformation) mapAttrs;
   inherit (lix.lists.access) elemAt length;
   inherit (lix.lists.aggregation) foldl';
   inherit (lix.lists.predicates) isIn;
