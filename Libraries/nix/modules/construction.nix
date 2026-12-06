@@ -245,6 +245,7 @@
           modules = [home] ++ modules;
         }
       );
+
     lib = {
       inherit
         flake
