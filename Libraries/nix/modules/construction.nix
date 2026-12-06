@@ -362,13 +362,13 @@
         specialArgs =
           specialArgs
           // {
-            inherit (classified.all) modulesPath baseModules;
-            modules = classified // {host = core;};
+            inherit (classified) modulesPath baseModules;
+            modules = classified // {hostModules = core;};
           };
 
         modules =
-          classified.base
-          ++ classified.core
+          classified.baseModules
+          ++ classified.coreModules
           ++ [core]
           ++ (host.imports or [])
           ++ [paths.repo.mod.default.store]

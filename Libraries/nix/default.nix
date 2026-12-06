@@ -10,8 +10,11 @@
   ...
 } @ args: let
   derived = let
+    inputMap =
+      {nixpkgs = args.nixpkgsTag or "nixpkgs";}
+      // (args.inputMap or (args.maps or (args.tags or {})));
     lib = let
-      nixpkgs = args.inputs.${args.nixpkgsTag or "nixPackages"} or {};
+      nixpkgs = args.inputs.${inputMap.nixpkgs} or {};
       isNixLib = target: target ? attrsets.attrNames && target ? trivial;
       lib' =
         if isNixLib (args.lib or null)

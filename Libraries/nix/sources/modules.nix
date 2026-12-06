@@ -31,7 +31,7 @@
   };
 
   inherit (__.sources.inputs) resolveInputs;
-  inherit (__.filesystems.paths) normalizePath;
+  inherit (__.filesystem.paths) normalizePath;
   inherit (__.attrsets.construction) genAttrs;
   inherit (__.content.emptiness) isEmpty;
   inherit (__.lists.construction) optionals;

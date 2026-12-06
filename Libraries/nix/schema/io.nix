@@ -21,7 +21,8 @@
     };
   };
 
-  inherit (import ./keyboard {inherit _;}) mergeKeyboards normalizeKeyboard;
+  # TODO: This is wrong. I don't want this manual import passing in __
+  inherit (import ./keyboard {inherit __;}) mergeKeyboards normalizeKeyboard;
 
   composites = {
     #~@ Types

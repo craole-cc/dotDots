@@ -526,10 +526,10 @@
       };
   in {
     hyprland = recursiveUpdate (mkWayland "hyprland") {
-      keyboard.bindings = (import ./keyboard/hyprland.nix {inherit _;}).legacy;
+      keyboard.bindings = (import ./keyboard/hyprland.nix {inherit __;}).legacy;
     };
     niri = recursiveUpdate (mkWayland "niri") {
-      keyboard.bindings = recursiveUpdate (import ./keyboard/niri.nix {inherit _;}).legacy {
+      keyboard.bindings = recursiveUpdate (import ./keyboard/niri.nix {inherit __;}).legacy {
         workspaceRename.action = "dms ipc call workspace-rename open";
         keybinds.action = "dms ipc call keybinds toggle niri";
         close.action = "niri msg action close-window";
@@ -746,12 +746,10 @@
       )
     );
     dmsPanel = panels.active == "dms-shell";
-    hyprlandKeyboard = import ./keyboard/hyprland.nix {
-      inherit _ terminals;
-    };
-    niriKeyboard = import ./keyboard/niri.nix {inherit _ terminals;};
-    dmsHyprlandKeyboard = import ./keyboard/dms/hyprland.nix {inherit _;};
-    dmsNiriKeyboard = import ./keyboard/dms/niri.nix {inherit _;};
+    hyprlandKeyboard = import ./keyboard/hyprland.nix {inherit __ terminals;};
+    niriKeyboard = import ./keyboard/niri.nix {inherit __ terminals;};
+    dmsHyprlandKeyboard = import ./keyboard/dms/hyprland.nix {inherit __;};
+    dmsNiriKeyboard = import ./keyboard/dms/niri.nix {inherit __;};
     dmsBindingGroups = [
       "overview"
       "workspaceRename"
