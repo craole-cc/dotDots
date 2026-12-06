@@ -45,6 +45,7 @@
     '';
     functions = {
       inherit mkFlakeArgs mkSpecialArgs mkExtraSpecialArgs mkModuleArgs;
+      mkContext = mkModuleArgs;
     };
     exports = {
       local = functions;
@@ -190,16 +191,12 @@
       else null,
     name ? mod,
   }: let
-    # `config.<top>.resolved` is the only place the resolved namespace is
-    # spelled out; callers read it back as `context.resolved`.
-    resolved = config.${top}.resolved;
+    cfgTop = config.${top};
+    inherit (cfgTop) resolved;
 
-    derived = rec {
-      path =
-        [top "resolved" dom]
-        ++ (optionals (sub != null) [sub])
-        ++ [mod];
-      cfg = (getAttrFromPath path config).defined;
+    derived = {
+      path = [top "resolved" dom] ++ (optional (sub != null) sub) ++ [mod];
+      cfg = (getAttrFromPath derived.path config).defined;
     };
 
     flags = let
@@ -238,29 +235,13 @@
       #TODO: Add wantsCatppuccin (condition is if isIn "catppuccin"theme.mode.<mode>.palette)
     };
 
-    ctx = {
-      inherit config derived dom kind mod name resolved sub top;
-      inherit (derived) path cfg;
-      inherit
-        (flags)
-        bar
-        de
-        desktopEnvironments
-        hasHyprland
-        hasNiri
-        ice
-        panels
-        isWayland
-        wantsCosmic
-        wantsDmsShell
-        wantsGnome
-        wantsHyprland
-        wantsNiri
-        wantsPlasma
-        windowManagers
-        wm
-        ;
-    };
+    ctx =
+      cfgTop
+      // {
+        inherit cfgTop config derived dom kind mod name sub top;
+        inherit (derived) path cfg;
+        inherit (flags) bar de desktopEnvironments hasHyprland hasNiri ice panels isWayland wantsCosmic wantsDmsShell wantsGnome wantsHyprland wantsNiri wantsPlasma windowManagers wm;
+      };
   in
     ctx // {inherit ctx;};
 in

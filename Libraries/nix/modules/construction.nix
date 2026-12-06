@@ -43,14 +43,21 @@
       function needs to know the other exists - `mkHosts` is the only place
       that composes them, and `flake.nix` never sees the split at all.
     '';
-    functions = {
-      inherit mkConfig mkConfigurations mkUtilities mkContext mkFlake mkLayer;
-      inherit (__.modules.core.construction) mkCore;
-      inherit (__.modules.home.construction) mkHome;
-    };
+    functions = {inherit mkConfig mkConfigurations mkUtilities mkFlake mkLayer;};
     exports = {
-      local = functions;
-      store = functions;
+      local =
+        functions
+        // {
+          inherit (__.modules.core.construction) mkCore;
+          inherit (__.modules.home.construction) mkHome;
+          inherit (__.modules.args) mkContext;
+        };
+      store = {
+        inherit mkFlake;
+        mkModuleConfig = mkConfig;
+        mkFlakeConfigurations = mkConfigurations;
+        mkFlakeUtilities = mkUtilities;
+      };
     };
   in {inherit doc exports functions;};
   inherit (__.attrsets.access) attrNames attrValues getAttrFromPath;
@@ -71,33 +78,12 @@
   inherit (__.sources.modules) mkInputModules;
   inherit (__.strings.construction) concat;
   inherit (__.strings.transformation) toPascal;
-  inherit (__.tools.construction) mkToolkit;
-  inherit (__.types.combinators) attrsOf listOf;
+  inherit (__.tools.construction) mkToolkit ;
+  inherit (__.types.combinators) attrsOf listOf derivedValueAttrs;
   inherit (__.types.predicates) isAttrs isList;
   inherit (__.types.primitives) anything;
+  inherit (__.modules.args) mkContext mkModuleArgs mkSpecialArgs mkExtraSpecialArgs;
 
-  # Delegate to configurations.args for module args
-  inherit (__.configurations.args) mkModuleArgs mkSpecialArgs mkExtraSpecialArgs;
-
-  derivedValueType = mkOptionType {
-    name = "derived module output";
-    description = "recursively merged module output with concatenated lists";
-    check = _value: true;
-    merge = location: definitions: let
-      values = map (definition: definition.value) definitions;
-      isPlainAttrs = value:
-        isAttrs value
-        && !(isDerivation value)
-        && !(value ? _type)
-        && !(value ? outPath)
-        && !(value ? __toString);
-    in
-      if all isPlainAttrs values
-      then (attrsOf derivedValueType).merge location definitions
-      else if all isList values
-      then (listOf anything).merge location definitions
-      else anything.merge location definitions;
-  };
 
   mkHostArgs = {
     inputs,
@@ -570,8 +556,8 @@
       defined = options;
       derived = mkOption {
         description = "Effective module outputs, preserving list contributions and module priorities";
-        type = attrsOf derivedValueType;
         default = {};
+        type = derivedValueAttrs;
       };
     };
     config = mkMerge [
@@ -584,17 +570,16 @@
       ))
     ];
   };
-
-  # mkContext combines configurations.args.mkModuleArgs flags with full resolved config
-  mkContext = args: let
-    base = mkModuleArgs args;
-    fullResolved = args.config.${args.top or __defaults.names.top}.resolved;
-  in
-    base
-    // {
-      inherit fullResolved;
-      resolved = fullResolved;
-    };
+  # # mkContext combines configurations.args.mkModuleArgs flags with full resolved config
+  # mkContext = args: let
+  #   base = mkModuleArgs args;
+  #   fullResolved = args.config.${args.top or __defaults.names.top}.resolved;
+  # in
+  #   base
+  #   // {
+  #     inherit fullResolved;
+  #     resolved = fullResolved;
+  #   };
 in
   meta.exports.local
   // {
