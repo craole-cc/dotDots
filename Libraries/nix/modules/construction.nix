@@ -65,7 +65,6 @@
   inherit (__.attrsets.construction) genAttrs listToAttrs optionalAttrs;
   inherit (__.attrsets.predicates) isDerivation;
   inherit (__.attrsets.transformation) filterAttrs mapAttrs mapAttrsRecursiveCond setAttrByPath;
-  inherit (__.debug.assertions) withContext;
   inherit (__.hardware.system) getSystems;
   inherit (__.lists.access) tail;
   inherit (__.lists.construction) concatLists optional optionals;
@@ -73,186 +72,75 @@
   inherit (__.modules.construction) mkIf mkMerge mkOverride;
   inherit (__.modules.evaluation) evalModules extend;
   inherit (__.modules.home.users) mkUsers;
+  inherit (__.modules.core.construction) mkCoreConfigurations;
+  inherit (__.modules.home.construction) mkHomeConfigurations;
   inherit (__.options.construction) mkOption mkOptionType;
   inherit (__.schema.construction) mkSchema;
   inherit (__.sources.modules) mkInputModules;
   inherit (__.strings.construction) concat;
   inherit (__.strings.transformation) toPascal;
-  inherit (__.tools.construction) mkToolkit ;
-  inherit (__.types.combinators) attrsOf listOf derivedValueAttrs;
+  inherit (__.tools.construction) mkToolkit;
+  inherit (__.types.combinators) attrsOf listOf;
+  inherit (__.types.modules) derivedValueAttrs;
   inherit (__.types.predicates) isAttrs isList;
   inherit (__.types.primitives) anything;
-  inherit (__.modules.args) mkContext mkModuleArgs mkSpecialArgs mkExtraSpecialArgs;
+  inherit (__.modules.args) mkFlakeArgs;
 
-
-  mkHostArgs = {
-    inputs,
-    paths,
-    top,
-    passthru,
-  }: host: let
-    hostArgs = import paths.repo.src.store (
-      passthru // {inherit host top;} // host
-    );
-    toolkit = mkToolkit {
-      inherit inputs host;
-      inherit (hostArgs) pkgs;
-    };
-    specialArgs = mergeSafe [
-      (removeAttrs hostArgs ["config" "lib" name "name" "options" "pkgs"])
-      {
-        inherit toolkit;
-        ${name} = __ // {inherit toolkit;};
-      }
-    ];
+  mkFlakeFrom = {opts ? {}, ...} @ raw: let
+    cfg = mkFlakeArgs raw;
+    src = cfg.paths.repo.src.store or __defaults.paths.repo.src.store;
+    ctx = import src cfg;
   in
-    hostArgs // {inherit hostArgs specialArgs toolkit;};
+    ctx.libraries.default.modules.construction.mkFlake ctx opts;
 
-  mkFlake = args: opts: let
-    context = "mkFlake";
+  mkFlake = args: opts:
+    if args ? libraries
+    then let
+      context = "mkFlake";
+      inherit (args) inputs;
 
-    inherit (args) inputs;
-    inherit (args.paths.store.mod) core home;
+      groups = let
+        cfg = optionalAttrs (opts != null) opts;
+        builders = {
+          configurations = mkConfigurations;
+          utilities = mkUtilities;
+          # modules = mkModules;
+        };
+        mkGroup = group: let
+          enableAttr = "enable" + toPascal group;
+          overrides = cfg.${group} or {};
+          enable = overrides.enable or cfg.${enableAttr} or (__defaults.${group}.enable or true);
+          defined = overrides // {inherit enable;};
+          derived =
+            args
+            // optionalAttrs (group == "utilities") {
+              configurations = groups.configurations.resolved;
+            }
+            // removeAttrs defined ["enable"];
+          resolved = optionalAttrs enable (builders.${group} derived);
+        in {inherit enable defined derived resolved;};
+      in
+        mapAttrs (name: _: mkGroup name) builders;
 
-    groups = let
-      cfg = optionalAttrs (opts != null) opts;
-      builders = {
-        configurations = mkConfigurations;
-        utilities = mkUtilities;
-        # modules = mkModules;
-      };
-      mkGroup = group: let
-        enableAttr = "enable" + toPascal group;
-        overrides = cfg.${group} or {};
-        enable = overrides.enable or cfg.${enableAttr} or (__defaults.${group}.enable or true);
-        defined = overrides // {inherit enable;};
-        derived = args // {inherit mkCoreConfiguration;} // removeAttrs defined ["enable"];
-        resolved = optionalAttrs enable (builders.${group} derived);
-      in {inherit enable defined derived resolved;};
+      flake = let
+        self = args.inputs.self or args.self;
+      in
+        mergeSafe [
+          (removeAttrs (args.flake or {}) ["inputs"])
+          (mapAttrs (_: group: group.defined // group.resolved) groups)
+          {
+            inherit inputs;
+            revision = self.rev or self.dirtyRev or "unknown";
+            modified = self.lastModified or 0;
+            outputs = attrNames (mergeDisjoint {inherit context sets;});
+          }
+        ];
+
+      lib = {inherit flake mkCoreConfigurations mkHomeConfigurations mkFlakeFrom;};
+      sets = [{lib = args // lib;}] ++ map (group: group.resolved) (attrValues groups);
     in
-      mapAttrs (name: _: mkGroup name) builders;
-
-    flake = let
-      self = args.inputs.self or args.self;
-    in
-      mergeSafe [
-        (removeAttrs (args.flake or {}) ["inputs"])
-        (mapAttrs (_: group: group.defined // group.resolved) groups)
-        {
-          inherit inputs;
-          revision = self.rev or self.dirtyRev or "unknown";
-          modified = self.lastModified or 0;
-          outputs = attrNames (mergeDisjoint {inherit context sets;});
-        }
-      ];
-
-    mkDots = {
-      inputs,
-      self ? inputs.self,
-      lib ? inputs.${nixpkgsTag}.lib,
-      api,
-      nixpkgsTag,
-      opts ? {},
-    }: let
-      ctx = import args.paths.repo.src.store {
-        inherit self nixpkgsTag lib;
-        inputs = args.inputs.raw // inputs;
-        paths.repo.api.default.store = api;
-      };
-    in
-      ctx.libraries.default.modules.construction.mkFlake ctx opts;
-
-    mkSpecialArgs = {
-      pkgs,
-      host ? {},
-      srcName ? __defaults.names.top or "_",
-      libName ? __defaults.names.lib or "lix",
-      ...
-    } @ extraArgs: let
-      toolkit = mkToolkit {inherit host inputs pkgs;};
-      lix = mergeSafe [
-        __
-        {inherit toolkit;}
-        (removeAttrs extraArgs ["pkgs" "host" "srcName" "libName"])
-      ];
-    in
-      {
-        top = srcName;
-        inherit lix host inputs toolkit;
-        inherit (args) paths names;
-      }
-      // {${libName} = lix;};
-
-    mkCoreConfiguration = {
-      nixpkgs ? inputs.nixpkgs,
-      host,
-      specialArgs ? {},
-      modules ? [],
-      ...
-    } @ extra: let
-      hostArgs =
-        mkHostArgs {
-          inherit inputs;
-          inherit (args) paths;
-          top = __defaults.names.top or "_";
-          passthru = args;
-        }
-        host;
-      classified = mkInputModules {
-        class = "nixos";
-        inherit inputs;
-      };
-    in
-      nixpkgs.lib.nixosSystem (
-        removeAttrs extra ["nixpkgs" "host"]
-        // {
-          inherit (host) system;
-          specialArgs =
-            hostArgs.specialArgs
-            // {modules = classified;}
-            // specialArgs;
-          modules = classified.coreModules ++ [core] ++ modules;
-        }
-      );
-
-    mkHomeConfiguration = {
-      system ? "x86_64-linux",
-      pkgs ? inputs.nixpkgs.legacyPackages.${system},
-      host ? {},
-      extraSpecialArgs ? {},
-      modules ? [],
-      ...
-    } @ extra:
-      inputs.home-manager.lib.homeManagerConfiguration (
-        removeAttrs extra ["system" "host"]
-        // {
-          inherit pkgs;
-          extraSpecialArgs = mkSpecialArgs {inherit pkgs host;} // extraSpecialArgs;
-          modules = [home] ++ modules;
-        }
-      );
-
-    lib = {
-      inherit
-        flake
-        mkSpecialArgs
-        mkCoreConfiguration
-        mkHomeConfiguration
-        mkDots
-        ;
-    };
-    sets =
-      [{lib = args // lib;}]
-      ++ map (group: group.resolved) (attrValues groups);
-  in
-    mergeDisjoint {inherit context sets;};
-
-  # mkModules = {paths ? __defaults.paths, ...}: let
-  #   inherit (paths.store.mod) core home;
-  # in {
-  #   nixosModules.default = core;
-  #   homeModules.default = home;
-  # };
+      mergeDisjoint {inherit context sets;}
+    else mkFlakeFrom (args // {inherit opts;});
 
   #> Every host whose `class` (default `"nixos"`) matches `class`.
   hostsByClass = {
@@ -328,100 +216,24 @@
     #> Per-class module set. `class` is `"nixos"`/`"darwin"` for
     #> `mkSystem`, `"home-manager"` for `mkHomeHost`.
     modulesOf = class: mkInputModules {inherit class inputs;};
-
-    mkSystem = host: let
-      class = host.class or "nixos";
-      args = mkArgs host;
-      inherit (args) specialArgs;
-
-      classified = modulesOf class;
-      core = optionalAttrs wireHome {
-        home-manager = {
-          inherit (args) extraSpecialArgs;
-          backupFileExtension = "hm-backup";
-          overwriteBackup = true;
-          useGlobalPkgs = true;
-          useUserPackages = true;
-          users = mkUsers {
-            inherit inputs host;
-            modules = classified.homeModules;
-          };
-        };
-      };
-      evaluated = evalModules {
-        specialArgs =
-          specialArgs
-          // {
-            inherit (classified) modulesPath baseModules;
-            modules = classified // {hostModules = core;};
-          };
-
-        modules =
-          classified.baseModules
-          ++ classified.coreModules
-          ++ [core]
-          ++ (host.imports or [])
-          ++ [paths.repo.mod.default.store]
-          ++ [{config._module.args = specialArgs;}];
-      };
-    in
-      if class == "darwin"
-      then evaluated // {system = evaluated.config.system.build.toplevel;}
-      else evaluated;
-
-    mkManager = name: host: let
-      args = mkArgs host;
-      users = let
-        specs = mkUsers {
-          inherit host inputs;
-          modules = (modulesOf "home-manager").home;
-          standalone = true;
-        };
-        primary = let
-          names = attrNames specs;
-          primaryName = host.users.primary.name or null;
-        in
-          assert withContext {
-            name = "mkHosts";
-            context = "resolving the interactive user for host '${name}' (class = \"home-manager\")";
-            assertion = primaryName != null && elem primaryName names;
-            message = "host.users.primary.name must be set to one of: ${concat ", " names}";
-          }; primaryName;
-        modules = [specs.${primary}];
-      in {
-        inherit specs modules;
-      };
-    in
-      homeManagerConfiguration {
-        inherit (users) modules;
-        inherit (args) pkgs extraSpecialArgs;
-      };
   in
     optionalAttrs (types.nixos != {}) {
-      nixosConfigurations =
-        mapAttrs (
-          name: sys:
-            mkSystem (
-              sys
-              // {
-                modules =
-                  (sys.modules or [])
-                  ++ (optional (name == "default") {
-                    fileSystems."/" = {
-                      device = "/dev/null";
-                      fsType = "ext4";
-                    };
-                  });
-              }
-            )
-        )
-        types.nixos;
+      nixosConfigurations = mkCoreConfigurations {
+        inherit inputs paths mkArgs modulesOf wireHome;
+        hosts = types.nixos;
+      };
     }
     // optionalAttrs (types.darwin != {}) {
-      darwinConfigurations = mapAttrs (_: mkSystem) types.darwin;
+      darwinConfigurations = mkCoreConfigurations {
+        inherit inputs paths mkArgs modulesOf wireHome;
+        hosts = types.darwin;
+      };
     }
     // optionalAttrs (wireHome && types.home != {}) {
-      homeConfigurations = mapAttrs mkManager types.home;
+      homeConfigurations = mkHomeConfigurations {
+        inherit inputs mkArgs modulesOf;
+        hosts = types.home;
+      };
     };
 
   mkUtilities = {
@@ -570,16 +382,6 @@
       ))
     ];
   };
-  # # mkContext combines configurations.args.mkModuleArgs flags with full resolved config
-  # mkContext = args: let
-  #   base = mkModuleArgs args;
-  #   fullResolved = args.config.${args.top or __defaults.names.top}.resolved;
-  # in
-  #   base
-  #   // {
-  #     inherit fullResolved;
-  #     resolved = fullResolved;
-  #   };
 in
   meta.exports.local
   // {

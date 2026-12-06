@@ -1,42 +1,28 @@
 {__, ...}: let
   meta = let
     doc = ''
-      Module Evaluation and System Generation
+      Derived Value Option Type
 
-      Provides the orchestration layer for turning discovered hosts, resolved
-      flake inputs, generated package sets, and assembled module lists into
-      fully evaluated system configurations.
+      Defines a custom NixOS option type for module outputs that recursively
+      merges attribute sets and concatenates lists.
 
-      This file is responsible for three major tasks:
+      This type is useful for options that accumulate configuration from
+      multiple modules, such as package lists, service configurations, or
+      any nested attribute set where later modules should extend rather than
+      override earlier ones.
 
-      1. Evaluating NixOS/Darwin host systems via `evalModules` (`mkSystems`).
-      2. Evaluating standalone Home Manager hosts via
-         `home-manager.lib.homeManagerConfiguration` (`mkHomes`).
-      3. Composing both into the final host-derived flake outputs (`mkHosts`),
-         and generating per-system flake-style output matrices (`mkFlake`).
+      ## Behavior
 
-      ## Host routing
+      - Plain attribute sets (not derivations, not special types) are merged
+        recursively using this same type.
+      - Lists are concatenated.
+      - All other values use standard NixOS option merging (last value wins).
 
-      Every host in `schema.hosts` declares a `class` (default `"nixos"`).
-      `class` decides which builder owns the host and, in turn, which
-      top-level flake output it lands under:
+      ## Exports
 
-        class            | builder     | output key
-        -----------------|-------------|----------------------
-        "nixos" (default)| mkSystems   | nixosConfigurations
-        "darwin"         | mkSystems   | nixosConfigurations * #TODO: We need darwinConfigurations
-        "home-manager"   | mkHomes     | homeConfigurations
-
-      * Darwin hosts still flow through `mkSystems`/`evalModules` today - see
-        the `class == "darwin"` branch there for the `system.build.toplevel`
-        exposure. A dedicated `darwinConfigurations` output is a natural
-        follow-up once `nix-darwin`'s own top-level builder is wired in the
-        same way `mkHomes` wires `homeManagerConfiguration`.
-
-      `mkSystems` and `mkHomes` each filter `schema.hosts` down to the hosts
-      they own, so a host only ever appears under exactly one output. Neither
-      function needs to know the other exists - `mkHosts` is the only place
-      that composes them, and `flake.nix` never sees the split at all.
+      - `derivedValueType`: The base option type for recursive merge + concat.
+      - `derivedValueAttrs`: Shorthand for `attrsOf derivedValueType`.
+      - `attrsOfDerivedValue`: Alias for `derivedValueAttrs`.
     '';
     functions = {
       inherit derivedValueType derivedValueAttrs;

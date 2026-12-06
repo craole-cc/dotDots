@@ -1,11 +1,12 @@
 {__, ...}: let
   inherit (__.attrsets.access) attrNames;
   inherit (__.attrsets.aggregation) recursiveUpdate;
-  inherit (__.attrsets.construction) listToAttrs;
+  inherit (__.attrsets.construction) listToAttrs optionalAttrs;
   inherit (__.attrsets.transformation) mapAttrs;
   inherit (__.lists.access) elemAt head length tail;
   inherit (__.lists.aggregation) concatMap foldl';
   inherit (__.lists.selection) filter;
+  inherit (__.lists.construction) optional optionals;
   inherit (__.lists.predicates) any;
   inherit (__.lists.transformation) imap0;
   inherit (__.strings.construction) concatStringsSep fromJSON splitString;
@@ -39,9 +40,13 @@
     in
       normalized
       // (
-        if normalized ? key && (normalized.modifier or null) != null && (normalized.mod or null) == null
-        then {mod = normalized.modifier;}
-        else {}
+        optionalAttrs
+        (
+          normalized ? key
+          && ((normalized.modifier or null) != null)
+          && ((normalized.mod or null) == null)
+        )
+        {mod = normalized.modifier;}
       )
     else value;
 
@@ -50,14 +55,20 @@
   in
     normalized
     // (
-      if (normalized.modifier or null) != null && (normalized.mod or null) == null
-      then {mod = normalized.modifier;}
-      else {}
+      optionalAttrs
+      (
+        ((normalized.modifier or null) != null)
+        && ((normalized.mod or null) == null)
+      )
+      {mod = normalized.modifier;}
     )
     // (
-      if (normalized.action or null) != null && (normalized.kind or null) == null
-      then {kind = "exec";}
-      else {}
+      optionalAttrs
+      (
+        ((normalized.action or null) != null)
+        && ((normalized.kind or null) == null)
+      )
+      {kind = "exec";}
     );
 
   mergeBindings = previous: declared:
@@ -67,9 +78,7 @@
         recursiveUpdate (
           if isList previous && index < length previous
           then elemAt previous index
-          else if isAttrs previous && index == 0
-          then previous
-          else {}
+          else optionalAttrs (isAttrs previous && index == 0) previous
         )
         binding)
       declared
@@ -121,41 +130,41 @@
       group: value:
         if isList value
         then
-          imap0 (index: binding: let
-            normalized = normalizeBinding binding;
-            previousBindings = previous.bindings.${group} or [];
-            inheritedBinding =
-              if isList previousBindings && index < length previousBindings
-              then elemAt previousBindings index
-              else {};
-            applicationBinding =
-              {
-                kind = "scratchpad";
-                action = null;
-              }
-              // inheritedBinding
-              // normalized;
-          in
-            if categories ? ${group}
-            then
-              applicationBinding
-              // {
-                application =
-                  if (applicationBinding.application or null) != null
-                  then applicationBinding.application
-                  else index + 1;
-              }
-            else normalized)
+          imap0 (
+            index: binding: let
+              normalized = normalizeBinding binding;
+              previousBindings = previous.bindings.${group} or [];
+              inheritedBinding = optionalAttrs (
+                isList previousBindings && (index < length previousBindings)
+              ) (elemAt previousBindings index);
+              applicationBinding =
+                {
+                  kind = "scratchpad";
+                  action = null;
+                }
+                // inheritedBinding
+                // normalized;
+            in
+              if categories ? ${group}
+              then
+                applicationBinding
+                // {
+                  application =
+                    if (applicationBinding.application or null) != null
+                    then applicationBinding.application
+                    else index + 1;
+                }
+              else normalized
+          )
           value
         else normalizeBinding value
     ) (scope.bindings or {});
     replacedAliases = concatMap (
       group:
-        if
-          isList declarations.${group}
+        optionals (
+          (isList declarations.${group})
           && (categories ? ${group} || any (binding: (binding.key or null) != null) declarations.${group})
-        then legacyAliases.${group} or []
-        else []
+        ) (legacyAliases.${group} or [])
     ) (attrNames declarations);
     inherited = removeAttrs (previous.bindings or {}) replacedAliases;
     bindings =
@@ -164,14 +173,12 @@
       declarations;
     scratchpadLists = listToAttrs (concatMap (
       group:
-        if categories ? ${group} && isList bindings.${group}
-        then [
-          {
-            name = categories.${group};
-            value.entries = indexed bindings.${group};
-          }
-        ]
-        else []
+        optional
+        (categories ? ${group} && isList bindings.${group})
+        {
+          name = categories.${group};
+          value.entries = indexed bindings.${group};
+        }
     ) (attrNames declarations));
   in
     (recursiveUpdate previous scope)
@@ -184,11 +191,9 @@
 
   finaliseKeyboard = keyboard: let
     normalized = normalizeValue keyboard;
+    scratchpads = mapAttrs (_: legacyScratchpad) (normalized.scratchpads or {});
   in
-    normalized
-    // {
-      scratchpads = mapAttrs (_: legacyScratchpad) (normalized.scratchpads or {});
-    };
+    normalized // {inherit scratchpads;};
 
   mergeKeyboards = scopes: finaliseKeyboard (foldl' applyScope {} scopes);
   normalizeKeyboard = keyboard: mergeKeyboards [keyboard];
