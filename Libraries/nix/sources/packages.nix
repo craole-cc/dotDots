@@ -53,7 +53,7 @@
   inherit (__.lists.selection) filter;
   inherit (__.lists.transformation) unique;
   inherit (__.sources.access) getBin getExe';
-  inherit (__.sources.inputs) normalizeInputs mkSource;
+  inherit (__.sources.inputs) mkInputs mkSource;
   inherit (__.sources.overlays) mkOverlays;
   inherit (__.strings.access) match;
   inherit (__.strings.construction) concat;
@@ -724,7 +724,7 @@
     homeNames ? [],
     ...
   } @ args: let
-    inputs' = normalizeInputs (
+    inputs' = mkInputs (
       if isNotEmpty inputs
       then inputs
       else {}

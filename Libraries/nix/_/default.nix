@@ -56,20 +56,11 @@
       resolved.modules // {__rootAliases = resolved.rootAliases;})
   );
 
-  inherit (extended.sources.packages) mkPackages;
-  inherit (extended.sources.inputs) resolveInputs;
-
-  assembled = let
-    inputs = (resolveInputs (args.inputs or {}))._all;
-  in
+  inherit (extended.sources.inputs) mkInputs mkLibs;
+  inputs = mkInputs args;
+  libraries =
     {${names.lib} = extended;}
-    // optionalAttrs (args ? inputs) {
-      home-manager = optionalAttrs (inputs ? home-manager.lib.hm) (
-        inputs.home-manager.lib.hm
-        // (removeAttrs inputs.home-manager.lib ["hm"])
-      );
-      treefmt = inputs.treefmt.lib or {};
-    };
-  libraries = assembled // {default = extended;};
+    // optionalAttrs (args ? inputs) (mkLibs inputs)
+    // {default = extended;};
 in
-  mkPackages (args // {inherit libraries;})
+  extended.sources.packages.mkAll (args // {inherit inputs libraries;})

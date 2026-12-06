@@ -30,7 +30,7 @@
     };
   };
 
-  inherit (__.sources.inputs) resolveInputs;
+  inherit (__.sources.inputs) mkInputs;
   inherit (__.filesystem.paths) normalizePath;
   inherit (__.attrsets.construction) genAttrs;
   inherit (__.content.emptiness) isEmpty;
@@ -169,12 +169,12 @@
   }: let
     resolved = {
       inherit class;
-      inputs = resolveInputs inputs;
+      inputs = mkInputs inputs;
     };
 
     aliased = {
       path = normalizePath [resolved.inputs.nixpkgs "nixos" "modules"];
-      base = import (normalizePath [aliased "module-list.nix"]);
+      base = import (normalizePath [aliased.path "module-list.nix"]);
       core = mkCoreModules {inherit (resolved) class inputs;};
       home = mkHomeModules {inherit (resolved) inputs;};
     };
