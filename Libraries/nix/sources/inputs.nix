@@ -33,277 +33,62 @@
   in {inherit doc exports;};
 
   inherit (__.attrsets.access) attrNames;
+  inherit (__.attrsets.aggregation) intersectAttrs;
   inherit (__.attrsets.construction) listToAttrs optionalAttrs;
   inherit (__.attrsets.predicates) hasAttr;
   inherit (__.attrsets.resolution) byPaths;
   inherit (__.attrsets.transformation) filterAttrs mapAttrs;
   inherit (__.content.emptiness) isNotEmpty;
   inherit (__.debug.assertions) withContext;
+  inherit (__.lists.access) findFirst;
+  inherit (__.lists.construction) optional;
   inherit (__.sources.predicates) lockFileHas;
   inherit (__.strings.predicates) hasInfix;
   inherit (__.strings.transformation) toLowerCase pipe;
   inherit (__.types.predicates) isAttrs isPath isString;
 
-  /**
-  Builds the registry source configuration attribute for a given input.
-
-  Darwin modules expect `source`; NixOS expects `flake.source`. Returns
-  an empty set if no source is provided to prevent evaluation errors.
-
-  # Type
-  ```nix
-  mkSource:: { host? :: AttrSet, input? :: any } -> AttrSet
-
-  # Examples
-  mkSource{ host = { class = "darwin"; }; input = inputs.nixpkgs; }
-  => { source = <nixpkgs-store-path>; }
-
-  mkSource{ input = inputs.home-manager; }
-  => { flake = { source = <home-manager-store-path>; }; }
-  */
-  mkSource = {
-    host ? {},
-    input ? null,
-    ...
-  }:
-    optionalAttrs (isNotEmpty input) (
-      if (host.class or "nixos") == "darwin"
-      then {source = input;}
-      else {flake.source = input;}
-    );
-
-  differentRev = left: right: isNotEmpty left && isNotEmpty right && ((left.rev or null) != (right.rev or null));
-
-  /**
-    Resolve a one-level flake input by trying the provided aliases in order.
-    The lookup is case-insensitive. It lowercases the actual keys in `inputs`,
-    lowercases each candidate name, then delegates ordered resolution to `byPaths`.
-    This catches case-only variations such as:
-  ```nix
-    ai
-    AI
-    llm
-    LLM
-    editorVscode
-    editorVSCode
-    EDITORVSCODE
-  ```
-
-    Semantic aliases must still be listed explicitly. For example,
-    nixPackagesStable, nixpkgsStable, and nixpkgs-stable are different
-    names, not merely case variants.
-
-    When the resolved value is an attribute set (e.g. a flake), the actual
-    matched key from `inputs` — original casing preserved — is appended as
-    `name`. Values resolved to `default` (i.e. none of `names` matched) are
-    never tagged, since no lookup actually succeeded.
-
-    # Dependencies
-    - attrsets.resolution.byPaths
-    - strings.transformation.toLowerCase
-
-    # Type
-    byNames :: {
-      inputs :: AttrSet,
-      names :: [string],
-      default? :: a
-    } -> a
-
-    # Examples
-    byNames {
-      inputs.AI = "llm-agents";
-      names = ["ai" "llm" "llm-agents"];
-      default = null;
-    }
-    # => "llm-agents"
-
-    byNames {
-      inputs.secretsManager = someFlake;
-      names = ["secretManager" "age" "secretsManager" "agenix"];
-      default = null;
-    }
-    # => someFlake // { name = "secretsManager"; }
-
-    byNames {
-      inputs.nixpkgs-stable = "stable";
-      names = ["nixPackagesStable" "nixpkgsStable" "nixpkgs-stable"];
-      default = null;
-    }
-    # => "stable"
-  */
-  byNames = {
-    inputs,
-    names,
-    default ? {},
-  }: let
-    keys = attrNames inputs;
-    paths = map (name: [(toLowerCase name)]) names;
-
-    lowered = listToAttrs (
-      map (name: {
-        name = toLowerCase name;
-        value = inputs.${name};
-      })
-      keys
-    );
-
-    originals = listToAttrs (
-      map (name: {
-        name = toLowerCase name;
-        value = name;
-      })
-      keys
-    );
-
-    value = byPaths {
-      attrset = lowered;
-      inherit paths default;
-    };
-    found = byPaths {
-      attrset = originals;
-      inherit paths;
-      default = null;
-    };
-  in
-    if isNotEmpty value && found != null && isAttrs value
-    then value // {name = found;}
-    else value;
-
-  # TODO: Add dependencies and Examples to the doc
-  /**
-  Normalises the inputs of a flake.
-
-  Accepts a raw inputs attrset, an attrset with `flake`, `path` or `inputs`,
-  or a path/string (stored as `path`). Only the `inputs` form is currently
-  read; `flake` and `path` are accepted but not yet resolved.
-
-  # Input
-  value: One of
-    - an inputs attrset
-    - `{ inputs, flake?, path? }`
-    - a path or string
-
-  # Returns
-  raw: The unmodified `inputs` block from the original flake.
-  caches: Binary cache definitions (`sub`, `key`, `when`) for resolved inputs.
-  selection: Which inputs to read packages from.
-    core = { attrs = "legacyPackages"; names = [...]; }
-    home = { attrs = "packages"; names = [...]; }
-  nixpkgs, nixpkgs-stable?, nixpkgs-unstable?: Resolved channels. The stable
-    and unstable entries appear only when their rev differs from `nixpkgs`.
-  Plus each resolved home input at the top level, keyed by its canonical name.
-  Inputs that don't resolve are empty.
-
-  # Type
-  ```nix
-  normalize :: AttrSet | Path | String -> AttrSet
-  ```
-  */
-  normalize = value: let
-    args =
-      if isAttrs value && (value ? _all && value ? raw)
-      then value
-      else if isAttrs value && (value ? flake || value ? path || value ? inputs)
-      then value
-      else if isAttrs value
-      then {inputs = value;}
-      else if isPath value || isString value
-      then
-        # TODO: resolve path/string flake refs into an inputs attrset.
-        #
-        # Currently unimplemented — `args = {path = value;}` has no
-        # `inputs` key, so `inherit (args) inputs;` below would either
-        # reference an undefined variable or silently pick up an outer
-        # binding. Reject loudly instead of producing a malformed result.
-        #
-        # Implementation notes for when this is picked up:
-        #   1. Build a flakeref: `"path:${toString value}"` for a `path`
-        #      value; for a `string`, decide whether it's already a valid
-        #      flakeref (`github:...`, `path:...`) and pass through, or
-        #      coerce to `path:` if it looks like a local path.
-        #   2. Resolve with `builtins.getFlake ref` and take `.inputs`.
-        #      This requires the flake to be locked (flake.lock present)
-        #      or evaluation to be impure; document that requirement.
-        #   3. Recursively call `normalize` on the resulting inputs if
-        #      you want the `? _all && ? raw` idempotency guard above to
-        #      short-circuit; otherwise return `{inputs = <resolved>;}`
-        #      and let the `isAttrs value && ? inputs` branch do the work.
-        #   4. Add a test: `normalize "/path/to/flake"` yields the same
-        #      shape as `normalize { inputs = (getFlake ...).inputs; }`.
-        throw (
-          withContext {
-            name = "normalize";
-            context = "resolving a path/string flake ref into inputs";
-            assertion = false;
-            message = "path/string flake refs are not yet supported by `normalize`; pass `{ inputs = ...; }` or `{ flake = ...; }` explicitly. See the TODO in sources/inputs.nix.";
-          }
-        )
-      else
-        assert withContext {
-          name = "normalize";
-          context = "validating normalize value";
-          assertion = false;
-          message = "expected `value` to be an inputs attrset, path, or string";
-        }; null;
-
-    inherit (args) inputs;
-    raw = inputs;
-
-    tryNames = names: byNames {inherit inputs names;};
-
-    core = let
-      explicit = byNames {
-        inherit inputs;
-        default = inputs.nixpkgs or {};
+  specs = {
+    core = {
+      nixpkgs = {
         names = [
-          "nixosCore"
-          "nixPkgs"
+          "nixpkgs"
           "nixPackages"
           "nixosPackages"
-          "nixpkgs"
         ];
       };
 
-      stable = tryNames [
-        "nixPackagesStable"
-        "nixosPackagesStable"
-        "stableNixpkgs"
-        "nixpkgsStable"
-        "nixpkgs-stable"
-        "nixpkgs_24_05"
-        "nixpkgs_24_11"
-        "nixpkgs_25_05"
-        "nixpkgs_25_11"
-        "nixpkgs-24.05"
-        "nixpkgs-24.11"
-        "nixpkgs-25.05"
-        "nixpkgs-25.11"
-      ];
+      nixpkgs-stable = {
+        names = [
+          "nixPackagesStable"
+          "nixosPackagesStable"
+          "stableNixpkgs"
+          "nixpkgsStable"
+          "nixpkgs-stable"
+          "nixpkgs_24_05"
+          "nixpkgs_24_11"
+          "nixpkgs_25_05"
+          "nixpkgs_25_11"
+          "nixpkgs-24.05"
+          "nixpkgs-24.11"
+          "nixpkgs-25.05"
+          "nixpkgs-25.11"
+        ];
+      };
 
-      unstable = tryNames [
-        "nixPackagesUnstable"
-        "nixosPackagesUnstable"
-        "unstableNixpkgs"
-        "nixpkgsUnstable"
-        "nixpkgs-beta"
-        "betaNix"
-        "nixpkgs-unstable"
-      ];
+      nixpkgs-unstable = {
+        names = [
+          "nixPackagesUnstable"
+          "nixosPackagesUnstable"
+          "unstableNixpkgs"
+          "nixpkgsUnstable"
+          "nixpkgs-beta"
+          "betaNix"
+          "nixpkgs-unstable"
+        ];
+      };
+    };
 
-      nixpkgs =
-        if isNotEmpty explicit
-        then explicit
-        else if isNotEmpty unstable
-        then unstable
-        else if isNotEmpty stable
-        then stable
-        else throw "We should never have gotten to this point. nixpkgs is required";
-    in
-      {inherit nixpkgs;}
-      // optionalAttrs (differentRev unstable nixpkgs) {nixpkgs-unstable = unstable;}
-      // optionalAttrs (differentRev stable nixpkgs) {nixpkgs-stable = stable;};
-
-    specs = {
+    home = {
       nix-darwin = {
         names = [
           "darwin"
@@ -440,9 +225,7 @@
           "calendarDankMaterial"
           "dank-material-calendar"
           "dms-calendar"
-          "calendarDankMaterial"
           "dank-calendar"
-          "dms-calendar"
           "dux-calendar"
         ];
       };
@@ -452,9 +235,7 @@
           "filesDankMaterial"
           "dank-material-files"
           "dms-files"
-          "filesDankMaterial"
           "dank-files"
-          "dms-files"
           "dux-files"
         ];
       };
@@ -464,10 +245,8 @@
           "gopDankMaterial"
           "dank-material-gop"
           "dms-gop"
-          "gopDankMaterial"
           "dank-gop"
           "dgop"
-          "dms-gop"
           "dux-gop"
         ];
       };
@@ -477,9 +256,7 @@
           "greeterDankMaterial"
           "dank-material-greeter"
           "dms-greeter"
-          "greeterDankMaterial"
           "dank-greeter"
-          "dms-greeter"
           "dux-greeter"
         ];
       };
@@ -489,9 +266,7 @@
           "searchDankMaterial"
           "dank-material-search"
           "dms-search"
-          "searchDankMaterial"
           "dank-search"
-          "dms-search"
           "dux-search"
         ];
       };
@@ -691,8 +466,238 @@
         ];
       };
     };
+  };
 
-    home = mapAttrs (_: spec: tryNames spec.names) specs;
+  /**
+  Builds the registry source configuration attribute for a given input.
+
+  Darwin modules expect `source`; NixOS expects `flake.source`. Returns
+  an empty set if no source is provided to prevent evaluation errors.
+
+  # Type
+  ```nix
+  mkSource:: { host? :: AttrSet, input? :: any } -> AttrSet
+
+  # Examples
+  mkSource{ host = { class = "darwin"; }; input = inputs.nixpkgs; }
+  => { source = <nixpkgs-store-path>; }
+
+  mkSource{ input = inputs.home-manager; }
+  => { flake = { source = <home-manager-store-path>; }; }
+  */
+  mkSource = {
+    host ? {},
+    input ? null,
+    ...
+  }:
+    optionalAttrs (isNotEmpty input) (
+      if (host.class or "nixos") == "darwin"
+      then {source = input;}
+      else {flake.source = input;}
+    );
+
+  differentRev = left: right:
+    (isNotEmpty left && isNotEmpty right)
+    && ((left.rev or left.outPath or null) != (right.rev or right.outPath or null));
+
+  /**
+    Resolve a one-level flake input by trying the provided aliases in order.
+    The lookup is case-insensitive. It builds a lowercased-key -> original-key
+    map from `inputs`, then uses `findFirst` over `names` (lowercased) to
+    find the first match. The original-cased key is used to index `inputs`,
+    and if the result is an attrset, it is tagged with `name` = the original key.
+
+    Semantic aliases must still be listed explicitly. For example,
+    nixPackagesStable, nixpkgsStable, and nixpkgs-stable are different
+    names, not merely case variants.
+
+    Empty matches (where the resolved value is falsy/empty) are skipped —
+    the search continues to the next name. This preserves the prior behavior
+    where a missing or empty input does not count as a match.
+
+    # Dependencies
+    - lists.access.findFirst
+    - strings.transformation.toLowerCase
+
+    # Type
+    byNames :: {
+      inputs :: AttrSet,
+      names :: [string],
+      default? :: a
+    } -> a
+
+    # Examples
+    byNames {
+      inputs.AI = "llm-agents";
+      names = ["ai" "llm" "llm-agents"];
+      default = null;
+    }
+    # => "llm-agents"
+
+    byNames {
+      inputs.secretsManager = someFlake;
+      names = ["secretManager" "age" "secretsManager" "agenix"];
+      default = null;
+    }
+    # => someFlake // { name = "secretsManager"; }
+
+    byNames {
+      inputs.nixpkgs-stable = "stable";
+      names = ["nixPackagesStable" "nixpkgsStable" "nixpkgs-stable"];
+      default = null;
+    }
+    # => "stable"
+  */
+  byNames = {
+    inputs,
+    names,
+    default ? {},
+  }: let
+    keyMap = listToAttrs (
+      map (name: {
+        name = toLowerCase name;
+        value = name;
+      })
+      (attrNames inputs)
+    );
+
+    match = findFirst
+      (name: hasAttr (toLowerCase name) keyMap && isNotEmpty inputs.${keyMap.${toLowerCase name}})
+      null
+      names;
+
+    originalKey = if match != null then keyMap.${toLowerCase match} else null;
+    value = if originalKey != null then inputs.${originalKey} else default;
+  in
+    if originalKey != null && isAttrs value
+    then value // {name = originalKey;}
+    else value;
+
+  /**
+  Normalises the inputs of a flake.
+
+  Accepts one of:
+    - an inputs attrset
+    - `{ inputs, flake?, path? }`
+    - `{ flake = { inputs, ... }; ... }`
+    - a previous `normalize` result (has `__meta`)
+    - a path or string (not yet resolved; throws with guidance)
+
+  # Returns
+  __meta: { resolution, derived, defined } — the full resolution state.
+  derived: caches, selection, core, home, and each resolved home input at top level.
+  defined: The unmodified `inputs` block from the original flake.
+  caches: Binary cache definitions (`sub`, `key`, `when`) for resolved inputs.
+  selection: Which inputs to read packages from.
+    core = { attrs = "legacyPackages"; names = [...]; }
+    home = { attrs = "packages"; names = [...]; }
+  nixpkgs, nixpkgs-stable?, nixpkgs-unstable?: Resolved channels. The stable
+    and unstable entries appear only when their rev differs from `nixpkgs`.
+  Plus each resolved home input at the top level, keyed by its canonical name.
+  Inputs that don't resolve are empty.
+
+  # Type
+  ```nix
+  normalize :: AttrSet | Path | String -> AttrSet
+  ```
+  */
+  normalize = value: let
+    args =
+      if isAttrs value && (value ? __meta)
+      then value
+      else if isAttrs value && (value ? flake || value ? path || value ? inputs)
+      then value
+      else if isAttrs value
+      then {inputs = value;}
+      else if isPath value || isString value
+      then
+        # TODO: resolve path/string flake refs into an inputs attrset.
+        #
+        # Currently unimplemented — `args = {path = value;}` has no
+        # `inputs` key, so the lookup below would fail. Reject loudly
+        # instead of producing a malformed result.
+        #
+        # Implementation notes for when this is picked up:
+        #   1. Build a flakeref: `"path:${toString value}"` for a `path`
+        #      value; for a `string`, decide whether it's already a valid
+        #      flakeref (`github:...`, `path:...`) and pass through, or
+        #      coerce to `path:` if it looks like a local path.
+        #   2. Resolve with `builtins.getFlake ref` and take `.inputs`.
+        #      This requires the flake to be locked (flake.lock present)
+        #      or evaluation to be impure; document that requirement.
+        #   3. Recursively call `normalize` on the resulting inputs if
+        #      you want the `? __meta` idempotency guard above to
+        #      short-circuit; otherwise return `{inputs = <resolved>;}`
+        #      and let the `isAttrs value && ? inputs` branch do the work.
+        #   4. Add a test: `normalize "/path/to/flake"` yields the same
+        #      shape as `normalize { inputs = (getFlake ...).inputs; }`.
+        throw (
+          withContext {
+            name = "normalize";
+            context = "resolving a path/string flake ref into inputs";
+            assertion = false;
+            message = "path/string flake refs are not yet supported by `normalize`; pass `{ inputs = ...; }` or `{ flake = ...; }` explicitly. See the TODO in sources/inputs.nix.";
+          }
+        )
+      else
+        throw (
+          withContext {
+            name = "normalize";
+            context = "validating normalize value";
+            assertion = false;
+            message = "expected `value` to be an inputs attrset, `{ inputs }`, `{ flake }`, `{ path }`, a previous normalize result, or a path/string";
+          }
+        );
+
+    inputs =
+      if args ? __meta
+      then args.__meta.defined
+      else if args ? inputs
+      then args.inputs
+      else if args ? flake && (args.flake ? inputs)
+      then args.flake.inputs
+      else
+        throw (
+          withContext {
+            name = "normalize";
+            context = "extracting inputs from argument";
+            assertion = false;
+            message = "argument has no resolvable `inputs` (tried __meta.defined, inputs, flake.inputs)";
+          }
+        );
+    tags = {nixpkgs = "nixpkgs";} // (args.tags or {});
+
+    resolved = let
+      tryNames = names: byNames {inherit inputs names;};
+      resolve = canonical: spec:
+        tryNames ((optional (tags ? ${canonical}) tags.${canonical}) ++ spec.names);
+
+      flat = mapAttrs resolve (specs.core // specs.home);
+
+      core = let
+        inherit (flat) nixpkgs nixpkgs-stable nixpkgs-unstable;
+        primary = findFirst
+          (x: isNotEmpty x)
+          (throw (
+            withContext {
+              name = "normalize";
+              context = "selecting primary nixpkgs";
+              assertion = false;
+              message = "nixpkgs is required (tried nixpkgs, nixpkgs-unstable, nixpkgs-stable)";
+            }
+          ))
+          [nixpkgs nixpkgs-unstable nixpkgs-stable];
+      in
+        {nixpkgs = primary;}
+        // optionalAttrs (differentRev nixpkgs-unstable primary) {inherit nixpkgs-unstable;}
+        // optionalAttrs (differentRev nixpkgs-stable primary) {inherit nixpkgs-stable;};
+
+      home = intersectAttrs specs.home flat;
+    in {
+      inherit core home;
+      flat = core // home;
+    };
+    inherit (resolved) core home;
 
     selection = {
       core = {
@@ -706,7 +711,7 @@
     };
 
     caches =
-      (pipe specs [
+      (pipe specs.home [
         (filterAttrs (name: spec: spec ? cache && isNotEmpty home.${name}))
         (mapAttrs (_: spec: spec.cache))
       ])
@@ -733,9 +738,14 @@
         };
       };
 
-    _all = raw // core // home;
+    defined = inputs;
+    derived = {inherit caches selection;} // core // home;
+    __meta = {
+      resolution = resolved;
+      inherit derived defined;
+    };
   in
-    {inherit _all raw caches selection;} // core // home;
+    derived // {inherit __meta;};
 in
   with meta.exports;
     internal
