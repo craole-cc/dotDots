@@ -1,9 +1,10 @@
 {
+  resolved,
   config,
   pkgs,
   ...
 }: let
-  hyprland = config.__.resolved.interface.managers.hyprland.defined.enable or false;
+  hyprland = resolved.interface.managers.hyprland.defined.enable or false;
 in {
   plugins = {
     dankClight.enable = true;

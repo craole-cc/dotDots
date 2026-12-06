@@ -84,7 +84,7 @@
 
     dms = let
       name = "dux-shell";
-      ctx = config.${context.top}.resolved.interface.panels.${name}.defined;
+      ctx = context.resolved.interface.panels.${name}.defined;
       condition = ctx.enable;
     in {
       inherit ctx condition;

@@ -13,7 +13,7 @@
   mod = "dux-shell";
   context = mkContext {inherit config dom sub mod;};
   inherit (context) cfg ctx;
-  quickshell = config.${context.top}.resolved.interface.panels.quickshell.defined;
+  quickshell = context.resolved.interface.panels.quickshell.defined;
   inherit (lix.attrsets.aggregation) mergeSafe recursiveUpdate;
   inherit (lix.modules.construction) mkConfig mkContext mkForce;
   inherit (lix.options.construction) mkEnable mkOption;
@@ -26,6 +26,7 @@
   defaults = import ./defaults {inherit lix;};
 
   args = recursiveUpdate record {
+    inherit (context) resolved;
     inherit config inputs lix pkgs style themes user entryAfter;
     dms = recursiveUpdate cfg (user.interface.dms or {});
     configHome =

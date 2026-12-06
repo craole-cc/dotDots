@@ -14,7 +14,7 @@
     mod = "vpn-netns";
   };
 
-  vpnRoot = config.${context.top}.resolved.remote.tools;
+  vpnRoot = context.resolved.remote.tools;
   openvpnEnabled = vpnRoot.vpn-openvpn.defined.enable or false;
   # wireguardEnabled = vpnRoot.vpn-wireguard.defined.enable or false;
   anyBackendEnabled = openvpnEnabled; # || wireguardEnabled;

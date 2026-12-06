@@ -24,8 +24,8 @@
   skills = catalog.skills {inherit lix pkgs inputs;};
   policy = catalog.policy {inherit lix;};
   sources = (genAttrs skills.curated.default skills.curated.target) // skills.custom;
-  piEnabled = config.__.resolved.ai.agents.pi.defined.enable or false;
-  deepseekEnabled = config.__.resolved.ai.agents.deepseek.defined.enable or false;
+  piEnabled = context.resolved.ai.agents.pi.defined.enable or false;
+  deepseekEnabled = context.resolved.ai.agents.deepseek.defined.enable or false;
 
   #? Link complete bundles, including scripts/references; wrap inline skills.
   files = prefix:

@@ -8,12 +8,12 @@
     dom = "programs";
     mod = "hyprlock";
   };
-  inherit (context) cfg mod top;
+  inherit (context) cfg mod;
 
   inherit (lix.modules.construction) mkConfig mkContext;
   inherit (lix.options.construction) mkEnable;
 
-  wm = config.${top}.resolved.interface.windowManager or null;
+  wm = context.resolved.interface.windowManager or null;
 in
   mkConfig {
     inherit context;

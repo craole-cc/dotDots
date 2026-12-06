@@ -1,7 +1,6 @@
 {
   config,
   lix,
-  top,
   user,
   ...
 }: let
@@ -52,7 +51,7 @@
     filterAttrs
     (name: provider: isIn [name] cfg.providers && (provider.defined.enable or false))
     #? Single source of truth: the resolved provider configs
-    config.${top}.resolved.${dom}.providers or {};
+    context.resolved.${dom}.providers or {};
 
   defaults = {
     conf = concat "/" [".continue" "config.yaml"];

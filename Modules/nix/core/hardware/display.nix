@@ -26,7 +26,7 @@
   # Do not use `attr or fallback` to chain nullable option values: `or` only
   # handles a missing attribute, so an existing `protocol = null` masks the
   # resolved displayProtocol and incorrectly disables XWayland.
-  iface = config.${context.top}.resolved.interface or {};
+  iface = context.resolved.interface or {};
   session = config.interface.common.session or {};
   resolvedProtocol = iface.displayProtocol or null;
   sessionProtocol = session.protocol or null;
