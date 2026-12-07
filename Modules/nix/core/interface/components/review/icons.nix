@@ -1,7 +1,7 @@
 {
   host,
   lib,
-  lix,
+  __,
   top,
   ...
 }: let
@@ -11,7 +11,7 @@
 
   inherit (lib.options) literalExpression mkEnableOption mkOption;
   inherit (lib.types) either package str;
-  inherit (lix.styles.types) icons;
+  inherit (__.styles.types) icons;
 
   user = host.users.data.primary.interface.style.icons or {};
   seed = let

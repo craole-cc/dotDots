@@ -2,7 +2,7 @@
   config,
   host,
   lib,
-  lix,
+  __,
   pkgs,
   ...
 }: let
@@ -13,14 +13,14 @@
   };
   inherit (context) cfg;
 
-  inherit (lix.attrsets.resolution) package;
-  inherit (lix.attrsets.transformation) mapAttrs;
-  inherit (lix.lists.construction) optionals;
-  inherit (lix.lists.access) head;
-  inherit (lix.lists.predicates) isIn;
-  inherit (lix.modules.construction) mkConfig mkContext;
-  inherit (lix.options.construction) mkOption mkTrue;
-  inherit (lix.types.primitives) anything;
+  inherit (__.attrsets.resolution) package;
+  inherit (__.attrsets.transformation) mapAttrs;
+  inherit (__.lists.construction) optionals;
+  inherit (__.lists.access) head;
+  inherit (__.lists.predicates) isIn;
+  inherit (__.modules.construction) mkConfig mkContext;
+  inherit (__.options.construction) mkOption mkTrue;
+  inherit (__.types.primitives) anything;
 
   hostUsers = host.users.data.enabled or {};
   adminNames = host.users.names.elevated or [];

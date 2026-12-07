@@ -1,5 +1,5 @@
 {
-  lix,
+  __,
   context,
   mkEnable,
   requires,
@@ -10,7 +10,7 @@
   enable = condition;
   options.${lang}.enable = mkEnable {inherit context condition;};
 
-  inherit (lix.applications.editors) mkVSCodeSetting;
+  inherit (__.applications.editors) mkVSCodeSetting;
 
   defaultFormatter = "rust-lang.rust-analyzer";
   extensions = [

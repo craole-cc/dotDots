@@ -1,6 +1,6 @@
 {
   config,
-  lix,
+  __,
   ...
 }: let
   context = mkContext {
@@ -10,10 +10,10 @@
     mod = "quickshell";
   };
   inherit (context) cfg;
-  inherit (lix.modules.construction) mkConfig mkContext mkDefault;
-  inherit (lix.options.construction) mkOption;
-  inherit (lix.types.primitives) package;
-  inherit (lix.toolkit) packages;
+  inherit (__.modules.construction) mkConfig mkContext mkDefault;
+  inherit (__.options.construction) mkOption;
+  inherit (__.types.primitives) package;
+  inherit (__.toolkit) packages;
 in
   mkConfig {
     inherit context;

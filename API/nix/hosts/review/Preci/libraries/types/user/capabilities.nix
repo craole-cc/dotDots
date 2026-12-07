@@ -1,10 +1,10 @@
-{lix, ...}: let
-  inherit (lix.attrsets) attrNames isAttrs recursiveUpdate;
-  inherit (lix.lists) filter foldl' isList unique;
-  inherit (lix.debug) requireThat;
-  inherit (lix.inputs) dotDots;
-  inherit (lix.strings) mkPath;
-  inherit (lix.trivial) pathExists typeOf;
+{__, ...}: let
+  inherit (__.attrsets) attrNames isAttrs recursiveUpdate;
+  inherit (__.lists) filter foldl' isList unique;
+  inherit (__.debug) requireThat;
+  inherit (__.inputs) dotDots;
+  inherit (__.strings) mkPath;
+  inherit (__.trivial) pathExists typeOf;
 
   registry = let
     #? The vocabulary lives in a pure data leaf under `Libraries`, for the

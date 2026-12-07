@@ -1,13 +1,13 @@
 {
-  lix,
+  __,
   pkgs,
   style,
   ...
 }: let
-  inherit (lix.lists.predicates) isIn;
-  inherit (lix.options.construction) mkOption;
-  inherit (lix.styles.cursors) mkOne;
-  inherit (lix.types.primitives) str;
+  inherit (__.lists.predicates) isIn;
+  inherit (__.options.construction) mkOption;
+  inherit (__.styles.cursors) mkOne;
+  inherit (__.types.primitives) str;
 
   resolveCursor = polarity: requested: let
     size =

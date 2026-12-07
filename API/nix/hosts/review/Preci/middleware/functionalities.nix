@@ -1,11 +1,11 @@
 {
-  lix,
+  __,
   host ? {},
   ...
 }: let
-  inherit (lix.attrsets) attrNames genAttrs isAttrs;
-  inherit (lix.lists) isList;
-  inherit (lix.trivial) typeOf;
+  inherit (__.attrsets) attrNames genAttrs isAttrs;
+  inherit (__.lists) isList;
+  inherit (__.trivial) typeOf;
 
   #? `host.functionalities` is whatever `libraries.schemas.functionalities`
   #? resolved, which is a record carrying both views:

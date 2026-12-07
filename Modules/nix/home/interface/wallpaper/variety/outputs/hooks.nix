@@ -1,12 +1,12 @@
 # Build the backend hooks unless the user supplies custom executable paths.
 {
   cfg,
-  lix,
+  __,
   controller,
 }: let
-  inherit (lix.strings.transformation) escapeShellArg;
-  inherit (lix.sources.access) getExe';
-  inherit (lix.toolkit.write) script;
+  inherit (__.strings.transformation) escapeShellArg;
+  inherit (__.sources.access) getExe';
+  inherit (__.toolkit.write) script;
 
   hook = action:
     if cfg.scripts.${action} != null

@@ -1,6 +1,6 @@
 {
   config,
-  lix,
+  __,
   user,
   inputs,
   pkgs,
@@ -14,20 +14,20 @@
   context = mkContext {inherit config dom sub mod;};
   inherit (context) cfg ctx;
   quickshell = context.resolved.interface.panels.quickshell.defined;
-  inherit (lix.attrsets.aggregation) mergeSafe recursiveUpdate;
-  inherit (lix.modules.construction) mkConfig mkContext mkForce;
-  inherit (lix.options.construction) mkEnable mkOption;
-  inherit (lix.styles.icons.types) icon;
-  inherit (lix.filesystem.primitives) concat;
-  inherit (lix.types.combinators) attrsOf;
-  inherit (lix.types.primitives) package anything;
-  inherit (lix.toolkit) packages;
-  record = lix.toolkit.records.dux-shell;
-  defaults = import ./defaults {inherit lix;};
+  inherit (__.attrsets.aggregation) mergeSafe recursiveUpdate;
+  inherit (__.modules.construction) mkConfig mkContext mkForce;
+  inherit (__.options.construction) mkEnable mkOption;
+  inherit (__.styles.icons.types) icon;
+  inherit (__.filesystem.primitives) concat;
+  inherit (__.types.combinators) attrsOf;
+  inherit (__.types.primitives) package anything;
+  inherit (__.toolkit) packages;
+  record = __.toolkit.records.dux-shell;
+  defaults = import ./defaults {inherit __;};
 
   args = recursiveUpdate record {
     inherit (context) resolved;
-    inherit config inputs lix pkgs style themes user entryAfter;
+    inherit config inputs __ pkgs style themes user entryAfter;
     dms = recursiveUpdate cfg (user.interface.dms or {});
     configHome =
       config.xdg.configHome or (concat {
@@ -148,6 +148,6 @@ in
           });
       };
 
-      systemd = import ./services.nix {inherit config lix sync;};
+      systemd = import ./services.nix {inherit config __ sync;};
     };
   }

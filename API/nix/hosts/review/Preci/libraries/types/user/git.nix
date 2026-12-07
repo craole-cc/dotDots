@@ -1,5 +1,5 @@
-{lix, ...}: let
-  inherit (lix.attrsets) recursiveUpdate;
+{__, ...}: let
+  inherit (__.attrsets) recursiveUpdate;
 
   # Shape of a single git identity entry.
   itemDefault = {

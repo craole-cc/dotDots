@@ -2,18 +2,18 @@
   cfg,
   resolve,
   config,
-  lix,
+  __,
   ...
 }: let
-  inherit (lix.attrsets.access) attrByPath attrNames;
-  inherit (lix.attrsets.construction) optionalAttrs;
-  inherit (lix.attrsets.transformation) filterAttrs;
-  inherit (lix.lists.predicates) all elem;
-  inherit (lix.lists.selection) filter;
-  inherit (lix.modules.construction) mkLayer;
-  inherit (lix.options.construction) mkFalse mkOption;
-  inherit (lix.types.combinators) attrsOf listOf nullOr;
-  inherit (lix.types.primitives) anything int str;
+  inherit (__.attrsets.access) attrByPath attrNames;
+  inherit (__.attrsets.construction) optionalAttrs;
+  inherit (__.attrsets.transformation) filterAttrs;
+  inherit (__.lists.predicates) all elem;
+  inherit (__.lists.selection) filter;
+  inherit (__.modules.construction) mkLayer;
+  inherit (__.options.construction) mkFalse mkOption;
+  inherit (__.types.combinators) attrsOf listOf nullOr;
+  inherit (__.types.primitives) anything int str;
 
   active = filterAttrs (_name: profile: profile.enable) cfg.profiles;
   known = name: name == "default" || active ? ${name};

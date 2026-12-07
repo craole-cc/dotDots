@@ -1,7 +1,7 @@
 # Hermes Profiles And Kanban
 
-Hermes is supplied by `lix.toolkit.packages.hermes`. Configuration renderers live
-under `lix.toolkit.hermes`, loaded from the same resolved toolkit source. The
+Hermes is supplied by `__.toolkit.packages.hermes`. Configuration renderers live
+under `__.toolkit.hermes`, loaded from the same resolved toolkit source. The
 toolkit owns input resolution; the Hermes modules extend that contract without
 accessing flake inputs directly. `flake.lock` pins the upstream revision.
 
@@ -38,7 +38,7 @@ to load the updated credentials. The gateway Telegram source is the dedicated
 
 The toolkit source prepares Hermes with its messaging dependency group.
 `hermesProfile NAME ...` selects a profile; `hermesProfiles ...` manages profiles.
-`lix.toolkit.hermes.forConfig` supplies the effective package and aliases for a
+`__.toolkit.hermes.forConfig` supplies the effective package and aliases for a
 configured service, including custom dependencies. Bot launchers use its
 `binaries.hermesProfile` command.
 
@@ -71,12 +71,12 @@ The Home contract calculates `_.updates` automatically. Schema preferences,
 computed enablement and environment-derived paths are real differences from the
 baseline; an empty, unchanged profile roster contributes no profile update.
 
-`lix.schema.hermes.mkHermes` resolves `user.ai.hermes` over `host.ai.hermes`
+`__.schema.hermes.mkHermes` resolves `user.ai.hermes` over `host.ai.hermes`
 (or `host.defaults.ai.hermes`) over the feature defaults and computed fallbacks.
 Nonempty records merge by key, lists replace lists, and explicit `false`, `null`,
 empty lists and empty option attrsets are retained. An absent settings record is
 an empty sparse overlay. Records can be plain attrsets or functions accepting
-`lix` and `homeDirectory`, so environment discovery stays outside the baseline.
+`__` and `homeDirectory`, so environment discovery stays outside the baseline.
 Preference resolutions use module priority 1000; explicit definitions under the existing
 `defined` namespace can override them while preserving sibling defaults.
 Generated gateway and Kanban settings use priority 90 to preserve the existing
@@ -109,12 +109,12 @@ overrides to the API bot catalog.
 The selected `default` entry (`receptionist` in Craig's configuration) configures the root agent; other enabled entries configure
 named profiles and receive `bot.enable = true` unless overridden. Disabled
 entries are not loaded. No installed runtime roster is automatically adopted.
-Each definition is a function accepting `lix`, `homeDirectory` and `homePath`.
+Each definition is a function accepting `__`, `homeDirectory` and `homePath`.
 Use the existing Hermes option shape for model, files and credentials:
 
 ```nix
-{lix, ...}: let
-  inherit (lix.filesystem.access) readFile;
+{__, ...}: let
+  inherit (__.filesystem.access) readFile;
 in {
   description = "Research questions and report sources.";
   settings.model = {
@@ -136,8 +136,8 @@ files. Keep credentials in runtime files referenced through
 not inherit the root agent's credentials. Root Hermes uses `gpt-6-luna` with
 provider-managed endpoint resolution and its own adjacent `SOUL.md`.
 
-Profile-name rules live in `lix.schema.hermes`; the compiled validator is
-provided by `lix.toolkit.hermes.validator`. The parent passes both to `bots/`.
+Profile-name rules live in `__.schema.hermes`; the compiled validator is
+provided by `__.toolkit.hermes.validator`. The parent passes both to `bots/`.
 
 The module is split into folders:
 

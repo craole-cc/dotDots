@@ -6,11 +6,11 @@
 #? uid on disk, so a change in the spec is the only way to change it.
 {
   host,
-  lix,
+  __,
   ...
 }: let
-  inherit (lix.attrsets) listToAttrs;
-  inherit (lix.lists) optional;
+  inherit (__.attrsets) listToAttrs;
+  inherit (__.lists) optional;
 in {
   users.users = listToAttrs (
     map (user: {

@@ -1,17 +1,17 @@
 {
   config,
   host,
-  lix,
+  __,
   ...
 }: let
   dom = "ai";
   sub = "agents";
   mod = "hermes-agent";
 
-  inherit (lix.lists.predicates) isIn;
-  inherit (lix.schema.packages) selectedPackages;
-  inherit (lix.modules.construction) mkConfig mkContext;
-  inherit (lix.options.construction) mkEnable;
+  inherit (__.lists.predicates) isIn;
+  inherit (__.schema.packages) selectedPackages;
+  inherit (__.modules.construction) mkConfig mkContext;
+  inherit (__.options.construction) mkEnable;
 
   context = mkContext {inherit config dom sub mod;};
 in

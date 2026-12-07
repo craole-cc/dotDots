@@ -1,14 +1,14 @@
 {
-  lix,
+  __,
   fonts,
   ...
 }: let
-  inherit (lix.lists.access) head;
-  inherit (lix.attrsets.transformation) filterAttrs;
-  inherit (lix.options.construction) mkOption mkStrOption mkTrue;
-  inherit (lix.strings.construction) concat;
-  inherit (lix.content.emptiness) isNotEmpty;
-  inherit (lix.types.primitives) str;
+  inherit (__.lists.access) head;
+  inherit (__.attrsets.transformation) filterAttrs;
+  inherit (__.options.construction) mkOption mkStrOption mkTrue;
+  inherit (__.strings.construction) concat;
+  inherit (__.content.emptiness) isNotEmpty;
+  inherit (__.types.primitives) str;
 
   mkFont = {
     kind ? "display",

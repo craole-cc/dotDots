@@ -1,14 +1,14 @@
 {
-  lix,
-  inputs ? lix.inputs or null,
+  __,
+  inputs ? __.inputs or null,
   # sources,
   modules,
   ...
 }: let
-  inherit (lix.asserts) assertMsg;
-  inherit (lix.attrsets) attrNames genAttrs mapAttrs;
-  inherit (lix.fetchers) fetchModule;
-  inherit (lix.strings) concatStringsSep isString;
+  inherit (__.asserts) assertMsg;
+  inherit (__.attrsets) attrNames genAttrs mapAttrs;
+  inherit (__.fetchers) fetchModule;
+  inherit (__.strings) concatStringsSep isString;
 
   groups = ["core" "home"];
 

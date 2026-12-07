@@ -2,7 +2,7 @@
   config,
   apps,
   top,
-  lix,
+  __,
   ...
 }: let
   dom = "environment";
@@ -10,21 +10,21 @@
   context = mkContext {inherit config dom mod;};
 
   inherit (context) cfg;
-  inherit (lix.attrsets.access) foldlAttrs;
-  inherit (lix.attrsets.construction) optionalAttrs;
-  inherit (lix.attrsets.transformation) mapAttrs;
-  inherit (lix.filesystem.traversal) importAllPaths;
-  inherit (lix.content.emptiness) isNotEmpty;
-  inherit (lix.lists.access) elemAt last;
-  inherit (lix.lists.aggregation) foldl';
-  inherit (lix.lists.construction) concatLists;
-  inherit (lix.lists.predicates) all;
-  inherit (lix.lists.transformation) imap0;
-  inherit (lix.modules.construction) mkConfig mkContext mkDefault;
-  inherit (lix.options.construction) mkOption mkOptionType;
-  inherit (lix.types.combinators) attrsOf listOf;
-  inherit (lix.types.predicates) isAttrs isList;
-  inherit (lix.types.primitives) anything str;
+  inherit (__.attrsets.access) foldlAttrs;
+  inherit (__.attrsets.construction) optionalAttrs;
+  inherit (__.attrsets.transformation) mapAttrs;
+  inherit (__.filesystem.traversal) importAllPaths;
+  inherit (__.content.emptiness) isNotEmpty;
+  inherit (__.lists.access) elemAt last;
+  inherit (__.lists.aggregation) foldl';
+  inherit (__.lists.construction) concatLists;
+  inherit (__.lists.predicates) all;
+  inherit (__.lists.transformation) imap0;
+  inherit (__.modules.construction) mkConfig mkContext mkDefault;
+  inherit (__.options.construction) mkOption mkOptionType;
+  inherit (__.types.combinators) attrsOf listOf;
+  inherit (__.types.predicates) isAttrs isList;
+  inherit (__.types.primitives) anything str;
 
   variables = let
     roleSuffixes = ["PRI" "SEC" "TER"];

@@ -2,19 +2,19 @@
   actions,
   apps,
   keyboard,
-  lix,
+  __,
   pkgs,
   package,
 }: let
-  inherit (lix.attrsets.construction) listToAttrs;
-  inherit (lix.attrsets.transformation) filterAttrs;
-  inherit (lix.lists.access) elemAt;
-  inherit (lix.lists.aggregation) concatMap;
-  inherit (lix.lists.construction) toList;
-  inherit (lix.lists.predicates) any;
-  inherit (lix.lists.transformation) filter;
-  inherit (lix.strings.construction) concat tokenize;
-  inherit (lix.strings.transformation) escapeShellArgs replaceStrings;
+  inherit (__.attrsets.construction) listToAttrs;
+  inherit (__.attrsets.transformation) filterAttrs;
+  inherit (__.lists.access) elemAt;
+  inherit (__.lists.aggregation) concatMap;
+  inherit (__.lists.construction) toList;
+  inherit (__.lists.predicates) any;
+  inherit (__.lists.transformation) filter;
+  inherit (__.strings.construction) concat tokenize;
+  inherit (__.strings.transformation) escapeShellArgs replaceStrings;
 
   packageGroup = category:
     {

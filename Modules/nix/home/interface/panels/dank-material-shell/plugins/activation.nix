@@ -1,15 +1,15 @@
 {
   config,
   entryAfter,
-  lix,
+  __,
   ...
 }: let
   # TODO: Why are we not using the contract?
-  inherit (lix.attrsets.transformation) filterAttrs mapAttrs;
-  inherit (lix.modules.construction) mkIf;
-  inherit (lix.strings.transformation) escapeShellArg;
-  inherit (lix.toolkit.binaries) gum install0600 jaq mkdirp mktemp rmf;
-  inherit (lix.toolkit.write) json;
+  inherit (__.attrsets.transformation) filterAttrs mapAttrs;
+  inherit (__.modules.construction) mkIf;
+  inherit (__.strings.transformation) escapeShellArg;
+  inherit (__.toolkit.binaries) gum install0600 jaq mkdirp mktemp rmf;
+  inherit (__.toolkit.write) json;
   inherit (config.xdg) configHome;
 
   cfg = config.programs.dank-material-shell;

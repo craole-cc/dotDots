@@ -1,7 +1,7 @@
-{lix, ...}: let
-  inherit (lix.attrsets) isAttrs;
-  inherit (lix.lists) elem filter foldl' head optional;
-  inherit (lix.strings) showList splitString toLower;
+{__, ...}: let
+  inherit (__.attrsets) isAttrs;
+  inherit (__.lists) elem filter foldl' head optional;
+  inherit (__.strings) showList splitString toLower;
 
   #? Machine types, each group led by its canonical name and followed by its
   #? synonyms.

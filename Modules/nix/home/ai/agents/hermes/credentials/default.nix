@@ -1,16 +1,16 @@
 {
   cfg,
-  lix,
+  __,
   pkgs,
   resolve,
   entryBetween,
   ...
 }: let
-  inherit (lix.modules.construction) mkIf mkLayer;
-  inherit (lix.options.construction) mkOption;
-  inherit (lix.strings.transformation) escapeShellArg escapeShellArgs;
-  inherit (lix.types.combinators) listOf;
-  inherit (lix.types.primitives) str;
+  inherit (__.modules.construction) mkIf mkLayer;
+  inherit (__.options.construction) mkOption;
+  inherit (__.strings.transformation) escapeShellArg escapeShellArgs;
+  inherit (__.types.combinators) listOf;
+  inherit (__.types.primitives) str;
   python = pkgs.python3.withPackages (packages: [packages.python-dotenv]);
 in {
   resolutions.credentials = mkLayer 1000 (resolve {credentials.sources = [];}).credentials;

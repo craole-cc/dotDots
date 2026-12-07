@@ -1,28 +1,28 @@
-{lix ? (import ../.. {}).libraries.default}: let
-  inherit (lix) lib;
+{__ ? (import ../.. {}).libraries.default}: let
+  inherit (__) lib;
   package = {
     type = "derivation";
     name = "ghostty-fixture";
     outPath = "/nix/store/ghostty-fixture";
   };
   testLix =
-    lix
+    __
     // {
-      toolkit = (lix.toolkit or {}) // {packages.ghostty = package;};
+      toolkit = (__.toolkit or {}) // {packages.ghostty = package;};
       filesystem =
-        lix.filesystem
+        __.filesystem
         // {
           traversal =
-            lix.filesystem.traversal
+            __.filesystem.traversal
             // {
               importAllPaths = _: {value = [];};
             };
         };
       applications =
-        lix.applications
+        __.applications
         // {
           generators =
-            lix.applications.generators
+            __.applications.generators
             // {
               userApplicationConfig = {user, ...}: {
                 enable = user.selected;
@@ -36,7 +36,7 @@
   evaluate = selected: override:
     lib.evalModules {
       specialArgs = {
-        lix = testLix;
+        __ = testLix;
         top = "_";
         user = {inherit selected;};
         pkgs.ghostty = package;

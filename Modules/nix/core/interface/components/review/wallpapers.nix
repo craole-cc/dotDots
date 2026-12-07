@@ -3,7 +3,7 @@
   host,
   tree,
   lib,
-  lix,
+  __,
   top,
   ...
 }: let
@@ -15,7 +15,7 @@
   inherit (lib.attrsets) recursiveUpdate;
   inherit (lib.options) literalExpression mkEnableOption mkOption;
   inherit (lib.types) attrsOf anything str;
-  inherit (lix.modules.core.style) resolveWallpapers;
+  inherit (__.modules.core.style) resolveWallpapers;
 
   user = recursiveUpdate {
     interface.style.wallpapers = {
@@ -30,7 +30,7 @@
     w = user.interface.style.wallpapers;
   in
     resolveWallpapers {
-      inherit (lix) tree;
+      inherit (__) tree;
       inherit
         (w)
         dots
@@ -87,7 +87,7 @@ in {
     resolved = mkOption {
       description = "Resolved wallpaper attrset ({ light, dark } each with image, file, dirs), derived from active options";
       default = resolveWallpapers {
-        inherit (lix) tree;
+        inherit (__) tree;
         inherit (cfg) dots;
         inherit (cfg) pics;
         inherit (cfg) light;

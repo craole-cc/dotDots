@@ -2,7 +2,7 @@
   config,
   host,
   lib,
-  lix,
+  __,
   options,
   pkgs,
   top,
@@ -27,7 +27,7 @@
     nullOr
     str
     ;
-  inherit (lix.attrsets.resolution) getPackage;
+  inherit (__.attrsets.resolution) getPackage;
 
   themeMap = {
     "Catppuccin Frappé" = {

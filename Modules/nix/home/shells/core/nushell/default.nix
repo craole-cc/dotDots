@@ -1,7 +1,7 @@
 {
   config,
   host,
-  lix,
+  __,
   paths,
   pkgs,
   user,
@@ -12,20 +12,20 @@
   mod = "nushell";
   context = mkContext {inherit config dom sub mod;};
   inherit (context) cfg;
-  inherit (lix.attrsets.access) attrNames;
-  inherit (lix.filesystem.access) readFile readDir;
-  inherit (lix.filesystem.construction) concatPath;
-  inherit (lix.filesystem.predicates) pathExists;
-  inherit (lix.lists.transformation) filter;
-  inherit (lix.lists.predicates) isIn;
-  inherit (lix.modules.construction) mkConfig mkContext;
-  inherit (lix.options.construction) mkEnable mkOption;
-  inherit (lix.strings.construction) concat optionalString tokenize;
-  inherit (lix.strings.predicates) hasPrefix hasSuffix;
-  inherit (lix.strings.transformation) removePrefix removeSuffix;
-  inherit (lix.types.combinators) attrsOf listOf;
-  inherit (lix.toolkit) packages;
-  inherit (lix.types.primitives) anything lines package;
+  inherit (__.attrsets.access) attrNames;
+  inherit (__.filesystem.access) readFile readDir;
+  inherit (__.filesystem.construction) concatPath;
+  inherit (__.filesystem.predicates) pathExists;
+  inherit (__.lists.transformation) filter;
+  inherit (__.lists.predicates) isIn;
+  inherit (__.modules.construction) mkConfig mkContext;
+  inherit (__.options.construction) mkEnable mkOption;
+  inherit (__.strings.construction) concat optionalString tokenize;
+  inherit (__.strings.predicates) hasPrefix hasSuffix;
+  inherit (__.strings.transformation) removePrefix removeSuffix;
+  inherit (__.types.combinators) attrsOf listOf;
+  inherit (__.toolkit) packages;
+  inherit (__.types.primitives) anything lines package;
 
   dotsrc = concatPath {
     root = paths.repo.src.store;

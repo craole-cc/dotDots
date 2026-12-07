@@ -1,5 +1,5 @@
-{lix, ...} @ args: let
-  inherit (lix.attrsets.aggregation) mergeShellFragments;
+{__, ...} @ args: let
+  inherit (__.attrsets.aggregation) mergeShellFragments;
 
   fragments = [
     (import ./telegram args)

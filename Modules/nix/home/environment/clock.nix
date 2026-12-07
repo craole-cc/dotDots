@@ -1,11 +1,11 @@
 {
   apps,
   config,
-  lix,
+  __,
   ...
 }: let
-  inherit (lix.modules.construction) mkConfig mkContext;
-  inherit (lix.options.construction) mkEnable;
+  inherit (__.modules.construction) mkConfig mkContext;
+  inherit (__.options.construction) mkEnable;
 
   context = mkContext {
     inherit config;

@@ -1,6 +1,6 @@
 {
   config,
-  lix,
+  __,
   paths,
   names,
   ...
@@ -11,21 +11,21 @@
     mod = "scripts";
   };
   inherit (context) cfg;
-  inherit (lix.attrsets.access) attrNames;
-  inherit (lix.filesystem.access) readDir;
-  inherit (lix.filesystem.predicates) pathExists;
-  inherit (lix.lists.access) last length;
-  inherit (lix.lists.aggregation) concatMap foldl';
-  inherit (lix.lists.construction) optional;
-  inherit (lix.lists.predicates) any elem;
-  inherit (lix.lists.transformation) filter unique;
-  inherit (lix.modules.construction) mkConfig mkContext mkIf;
-  inherit (lix.options.construction) mkEnable mkOption mkTrue;
-  inherit (lix.strings.construction) concat splitString;
-  inherit (lix.strings.transformation) escapeShellArgs toEnvVar;
-  inherit (lix.strings.predicates) hasInfix;
-  inherit (lix.types.combinators) enum listOf;
-  inherit (lix.types.primitives) str;
+  inherit (__.attrsets.access) attrNames;
+  inherit (__.filesystem.access) readDir;
+  inherit (__.filesystem.predicates) pathExists;
+  inherit (__.lists.access) last length;
+  inherit (__.lists.aggregation) concatMap foldl';
+  inherit (__.lists.construction) optional;
+  inherit (__.lists.predicates) any elem;
+  inherit (__.lists.transformation) filter unique;
+  inherit (__.modules.construction) mkConfig mkContext mkIf;
+  inherit (__.options.construction) mkEnable mkOption mkTrue;
+  inherit (__.strings.construction) concat splitString;
+  inherit (__.strings.transformation) escapeShellArgs toEnvVar;
+  inherit (__.strings.predicates) hasInfix;
+  inherit (__.types.combinators) enum listOf;
+  inherit (__.types.primitives) str;
 
   # Single tree walk producing both:
   #   local.directories -- local directories containing at least one

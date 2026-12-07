@@ -1,10 +1,10 @@
 {
   inputs,
-  lix,
+  __,
   pkgs,
   ...
 }: let
-  inherit (lix.modules.construction) mkForce;
+  inherit (__.modules.construction) mkForce;
   # TODO: Use toolkit for everything possible, packages binaries writer, etc
   registry = inputs.dux-plugins.packages.${pkgs.stdenv.hostPlatform.system};
   mkChatPlugin = {

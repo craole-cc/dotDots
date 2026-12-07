@@ -1,6 +1,6 @@
-{lix, ...}: let
-  inherit (lix.attrsets) recursiveUpdate;
-  inherit (lix.lists) foldl' reverseList;
+{__, ...}: let
+  inherit (__.attrsets) recursiveUpdate;
+  inherit (__.lists) foldl' reverseList;
 
   mkMergedAttrs = args: let
     #? These must read *different* attributes. Binding both from `declared`

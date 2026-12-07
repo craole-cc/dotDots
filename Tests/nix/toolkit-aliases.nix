@@ -1,11 +1,11 @@
 {
-  lix ? (import ../.. {}).libraries.default,
+  __ ? (import ../.. {}).libraries.default,
   pkgs ? import <nixpkgs> {},
   inputs ? {},
 }: let
-  inherit (lix) lib;
-  catalogue = import ../../Libraries/nix/sources/data/tools.nix {__ = lix;};
-  toolkit = lix.sources.toolkit.mkToolkit {
+  inherit (__) lib;
+  catalogue = import ../../Libraries/nix/sources/data/tools.nix {inherit __;};
+  toolkit = __.sources.toolkit.mkToolkit {
     inherit pkgs inputs;
     sources.unused-tool = {
       transform = _package: throw "An inactive tool must not be resolved";
@@ -28,7 +28,7 @@
   overridden = unregistered // {pname = "yazi";};
 in {
   ghosttyFontPipeline =
-    (lix.sources.toolkit.mkAliases {
+    (__.sources.toolkit.mkAliases {
       binaries = {
         ghostty = "/bin/ghostty";
         bat = "/bin/bat";

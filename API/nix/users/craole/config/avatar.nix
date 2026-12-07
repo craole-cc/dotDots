@@ -1,11 +1,11 @@
 {
   config,
-  lix,
+  __,
   pkgs,
   ...
 }: let
-  inherit (lix.sources.access) getExe';
-  inherit (lix.strings.transformation) escapeShellArg;
+  inherit (__.sources.access) getExe';
+  inherit (__.strings.transformation) escapeShellArg;
   avatar = "${config.home.homeDirectory}/.face";
   dms = getExe' config.programs.dank-material-shell.package "dms";
   setProfile = pkgs.writeShellScript "set-dms-profile" ''

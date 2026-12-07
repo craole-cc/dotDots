@@ -1,5 +1,5 @@
-{lix, ...}: let
-  inherit (lix.debug) requireNonEmpty;
+{__, ...}: let
+  inherit (__.debug) requireNonEmpty;
 
   default = "nixos";
 

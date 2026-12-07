@@ -1,14 +1,14 @@
 {
-  lix,
+  __,
   pkgs,
   system,
   configurations ? {},
   ...
 }: let
-  inherit (lix.attrsets.construction) listToAttrs;
-  inherit (lix.attrsets.access) attrNames;
-  inherit (lix.attrsets.transformation) filterAttrs;
-  inherit (lix.strings.transformation) unsafeDiscardStringContext;
+  inherit (__.attrsets.construction) listToAttrs;
+  inherit (__.attrsets.access) attrNames;
+  inherit (__.attrsets.transformation) filterAttrs;
+  inherit (__.strings.transformation) unsafeDiscardStringContext;
 
   systems = configurations.nixosConfigurations or {};
   hosts = filterAttrs (_: sys: sys.hostSystem == system) systems;

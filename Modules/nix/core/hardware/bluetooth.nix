@@ -2,7 +2,7 @@
   config,
   pkgs,
   host,
-  lix,
+  __,
   ...
 }: let
   context = mkContext {
@@ -11,12 +11,12 @@
     mod = "bluetooth";
   };
   inherit (context) cfg;
-  inherit (lix.modules.construction) mkConfig mkContext;
-  inherit (lix.options.construction) mkEnable mkOption;
-  inherit (lix.attrsets.resolution) packages;
-  inherit (lix.lists.construction) optionals;
-  inherit (lix.types.combinators) either listOf;
-  inherit (lix.types.primitives) bool package str;
+  inherit (__.modules.construction) mkConfig mkContext;
+  inherit (__.options.construction) mkEnable mkOption;
+  inherit (__.attrsets.resolution) packages;
+  inherit (__.lists.construction) optionals;
+  inherit (__.types.combinators) either listOf;
+  inherit (__.types.primitives) bool package str;
 
   defaultPackages = packages {
     inherit pkgs;

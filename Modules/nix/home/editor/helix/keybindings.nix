@@ -1,9 +1,9 @@
 {
   pkgs,
-  lix,
+  __,
   ...
 }: let
-  inherit (lix.attrsets.construction) optionalAttrs;
+  inherit (__.attrsets.construction) optionalAttrs;
   isWindows = pkgs.stdenv.hostPlatform.isWindows;
 
   unixTempDirectory = ''$(printenv XDG_RUNTIME_DIR || printenv TMPDIR || echo "$HOME/.cache")'';

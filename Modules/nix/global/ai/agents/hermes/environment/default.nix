@@ -1,9 +1,9 @@
 {
-  lix,
+  __,
   env,
   ...
 }: let
-  inherit (lix.attrsets.aggregation) recursiveUpdate;
+  inherit (__.attrsets.aggregation) recursiveUpdate;
 
   env' = {
     AUTO_START = env.AUTO_START or 0;

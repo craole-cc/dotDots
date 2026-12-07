@@ -1,12 +1,12 @@
 {
   fonts,
-  lix,
+  __,
   pkgs,
   inputs,
   ...
 }: let
-  inherit (lix.applications.editors) mkVSCodeSetting;
-  inherit (lix.attrsets.resolution) vscodePackage;
+  inherit (__.applications.editors) mkVSCodeSetting;
+  inherit (__.attrsets.resolution) vscodePackage;
   animations = vscodePackage {
     inherit pkgs inputs;
     entry = "brandonkirbyson.vscode-animations";

@@ -1,13 +1,13 @@
 {
-  lix,
+  __,
   cfg,
   ...
 }: let
-  inherit (lix.schema.construction) mkSchema;
-  shared = (mkSchema {}).ai.policy {inherit lix;};
-  inherit (lix.options.construction) mkOption;
-  inherit (lix.types.combinators) attrsOf either;
-  inherit (lix.types.primitives) lines path;
+  inherit (__.schema.construction) mkSchema;
+  shared = (mkSchema {}).ai.policy {inherit __;};
+  inherit (__.options.construction) mkOption;
+  inherit (__.types.combinators) attrsOf either;
+  inherit (__.types.primitives) lines path;
 in {
   options.rules = mkOption {
     type = attrsOf (either lines path);

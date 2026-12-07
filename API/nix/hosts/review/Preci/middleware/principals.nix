@@ -1,5 +1,5 @@
 {
-  lix,
+  __,
   capabilities,
   host,
   pkgs ? pools.nixpkgs or null,
@@ -10,8 +10,8 @@
   pools,
   ...
 }: let
-  inherit (lix.attrsets) listToAttrs;
-  inherit (lix.types.user.packages) resolvePackages;
+  inherit (__.attrsets) listToAttrs;
+  inherit (__.types.user.packages) resolvePackages;
 in
   listToAttrs (
     map (user: let

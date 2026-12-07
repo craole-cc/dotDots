@@ -1,9 +1,9 @@
-{lix ? (import ../.. {}).libraries.default}: let
-  inherit (lix) lib;
-  inherit (lix.lists.access) head;
+{__ ? (import ../.. {}).libraries.default}: let
+  inherit (__) lib;
+  inherit (__.lists.access) head;
 
   resolve = git: let
-    user = lix.schema.home.mkUser {
+    user = __.schema.home.mkUser {
       name = "fixture";
       user = {inherit git;};
     };
@@ -11,7 +11,7 @@
       modules = [
         {
           options = import ../../Modules/nix/home/version-control/core/git/options.nix {
-            inherit lix user;
+            inherit __ user;
             context = null;
             defined = user.git;
           };

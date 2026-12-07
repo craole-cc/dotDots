@@ -1,9 +1,9 @@
 {
   host,
-  lix,
+  __,
   ...
 }: let
-  inherit (lix.lists) elem;
+  inherit (__.lists) elem;
 
   inherit (host.principals) primary;
   inherit (host.interface) desktops;

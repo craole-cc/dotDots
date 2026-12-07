@@ -1,7 +1,7 @@
-{lix, ...}: let
-  inherit (lix.attrsets) isAttrs;
-  inherit (lix.lists) isList;
-  inherit (lix.strings) isString stringLength trim;
+{__, ...}: let
+  inherit (__.attrsets) isAttrs;
+  inherit (__.lists) isList;
+  inherit (__.strings) isString stringLength trim;
   inherit (builtins) pathExists;
 
   /**

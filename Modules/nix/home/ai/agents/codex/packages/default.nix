@@ -1,12 +1,12 @@
 {
-  lix,
+  __,
   inputs,
   pkgs,
   ...
 } @ args: let
-  inherit (lix.attrsets.aggregation) recursiveUpdate;
-  inherit (lix.lists.aggregation) foldl';
-  inherit (lix.sources.packages) pkgsFrom;
+  inherit (__.attrsets.aggregation) recursiveUpdate;
+  inherit (__.lists.aggregation) foldl';
+  inherit (__.sources.packages) pkgsFrom;
 
   tools = pkgsFrom {
     inherit inputs pkgs;

@@ -1,12 +1,12 @@
 {
-  lix,
+  __,
   # config,
   lib,
   user,
   top,
   ...
 }: let
-  inherit (lix.modules.core.staging) mkStaged;
+  inherit (__.modules.core.staging) mkStaged;
   app = "quickshell";
   inherit (lib.lists) elem;
   inherit (lib.modules) mkMerge;

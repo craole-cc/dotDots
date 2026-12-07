@@ -1,7 +1,7 @@
 {
   config,
   lib,
-  lix,
+  __,
   pkgs,
   style,
   user,
@@ -11,7 +11,7 @@
   inherit (lib.attrsets) optionalAttrs;
   inherit (lib.lists) elem;
   inherit (lib.modules) mkIf;
-  inherit (lix.attrsets.predicates) waylandEnabled;
+  inherit (__.attrsets.predicates) waylandEnabled;
   inherit (user.applications) allowed terminal;
 
   isPrimary = app == terminal.primary or null;

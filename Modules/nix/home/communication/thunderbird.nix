@@ -1,19 +1,19 @@
 {
   config,
-  lix,
+  __,
   locale,
   options,
   user,
   ...
 }: let
-  inherit (lix.toolkit) write packages;
-  inherit (lix.modules.construction) mkConfig mkContext;
-  inherit (lix.options.construction) mkEnable mkOption;
-  inherit (lix.lists.predicates) isIn;
-  inherit (lix.attrsets.construction) optionalAttrs;
-  inherit (lix.sources.access) getExe;
-  inherit (lix.types.combinators) attrsOf;
-  inherit (lix.types.primitives) anything bool;
+  inherit (__.toolkit) write packages;
+  inherit (__.modules.construction) mkConfig mkContext;
+  inherit (__.options.construction) mkEnable mkOption;
+  inherit (__.lists.predicates) isIn;
+  inherit (__.attrsets.construction) optionalAttrs;
+  inherit (__.sources.access) getExe;
+  inherit (__.types.combinators) attrsOf;
+  inherit (__.types.primitives) anything bool;
   dom = "communication";
   mod = "thunderbird";
   context = mkContext {inherit config dom mod;};

@@ -1,7 +1,7 @@
 {
   config,
   host,
-  lix,
+  __,
   pkgs,
   ...
 }: let
@@ -11,18 +11,18 @@
     mod = "boot";
   };
   inherit (context) cfg mod;
-  inherit (lix.lists.access) length;
-  inherit (lix.lists.enums.gui) bootLoaders;
-  inherit (lix.attrsets.predicates) hasAttr;
-  inherit (lix.lists.predicates) any elem;
-  inherit (lix.lists.transformation) filter;
-  inherit (lix.modules.construction) mkConfig mkContext mkIf;
-  inherit (lix.options.construction) mkTrue mkOption;
-  inherit (lix.strings.construction) concatStringsSep optionalString;
-  inherit (lix.strings.predicates) hasInfix hasPrefix isString;
-  inherit (lix.strings.transformation) toLowerCase;
-  inherit (lix.types.combinators) enum;
-  inherit (lix.types.primitives) int str;
+  inherit (__.lists.access) length;
+  inherit (__.lists.enums.gui) bootLoaders;
+  inherit (__.attrsets.predicates) hasAttr;
+  inherit (__.lists.predicates) any elem;
+  inherit (__.lists.transformation) filter;
+  inherit (__.modules.construction) mkConfig mkContext mkIf;
+  inherit (__.options.construction) mkTrue mkOption;
+  inherit (__.strings.construction) concatStringsSep optionalString;
+  inherit (__.strings.predicates) hasInfix hasPrefix isString;
+  inherit (__.strings.transformation) toLowerCase;
+  inherit (__.types.combinators) enum;
+  inherit (__.types.primitives) int str;
 
   hw = host.hardware;
   isX86 = pkgs.stdenv.hostPlatform.isx86;
@@ -34,7 +34,7 @@
     "limine"
   ];
 
-  kernel = lix.schema.kernel.resolve {
+  kernel = __.schema.kernel.resolve {
     inherit host pkgs;
     user = host.users.data.primary or {};
   };

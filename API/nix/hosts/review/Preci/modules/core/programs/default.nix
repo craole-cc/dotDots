@@ -1,10 +1,10 @@
 {
   host,
-  lix,
+  __,
   ...
 }: let
   inherit (host.principals) primary;
-  inherit (lix.lists) head;
+  inherit (__.lists) head;
 
   #? `git` is a *list* of identity profiles, not an attrset. The first entry is
   #? the primary identity.

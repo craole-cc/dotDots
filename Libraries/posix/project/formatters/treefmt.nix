@@ -1,5 +1,5 @@
 {
-  lix,
+  __,
   pkgs,
   inputs ? {},
   paths,
@@ -10,17 +10,17 @@
   inherit inputs;
   treefmtInput = inputs.treeFormatter or (inputs.treefmtNix or inputs.treefmt);
   inherit (treefmtInput.lib) evalModule;
-  inherit (lix.attrsets.access) attrNames;
-  inherit (lix.attrsets.aggregation) recursiveUpdate;
-  inherit (lix.attrsets.construction) genAttrs;
-  inherit (lix.attrsets.transformation) filterAttrs;
-  inherit (lix.filesystem.access) readFile;
-  inherit (lix.filesystem.primitives) mkPath;
-  inherit (lix.filesystem.traversal) importAllPaths;
-  inherit (lix.lists.predicates) elem;
-  inherit (lix.lists.transformation) filter sort uniqueStrings;
-  inherit (lix.modules.construction) mkForce;
-  inherit (lix.strings.transformation) replaceStrings;
+  inherit (__.attrsets.access) attrNames;
+  inherit (__.attrsets.aggregation) recursiveUpdate;
+  inherit (__.attrsets.construction) genAttrs;
+  inherit (__.attrsets.transformation) filterAttrs;
+  inherit (__.filesystem.access) readFile;
+  inherit (__.filesystem.primitives) mkPath;
+  inherit (__.filesystem.traversal) importAllPaths;
+  inherit (__.lists.predicates) elem;
+  inherit (__.lists.transformation) filter sort uniqueStrings;
+  inherit (__.modules.construction) mkForce;
+  inherit (__.strings.transformation) replaceStrings;
   inherit (pkgs) dprint-plugins writeShellApplication writeText;
 
   mkConfig = module:
@@ -47,7 +47,7 @@
   #~@ Nix-side eval: store-path commands, used by `nix fmt`.
   init = let
     module = {
-      _module.args = {inherit lix;} // utils;
+      _module.args = {inherit __;} // utils;
       imports = (importAllPaths ./.).value;
       projectRootFile = "flake.nix";
 

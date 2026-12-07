@@ -1,5 +1,5 @@
 {
-  lix,
+  __,
   #? The raw host declaration, as produced by `specs/`.
   specs ? null,
   #? The resolved host record. Derived from `specs` when not supplied, so a
@@ -7,14 +7,14 @@
   host ? (
     if specs == null
     then throw "context: requires either 'host' (a resolved host) or 'specs' (a raw host declaration)"
-    else lix.schemas.host.mkHost specs
+    else __.schemas.host.mkHost specs
   ),
-  inputs ? lix.inputs or {},
+  inputs ? __.inputs or {},
   ...
 }: let
-  inherit (lix.attrsets) attrValues mapAttrs;
-  inherit (lix.lists) concatLists foldl';
-  inherit (lix.types.host.packages) resolvePackages;
+  inherit (__.attrsets) attrValues mapAttrs;
+  inherit (__.lists) concatLists foldl';
+  inherit (__.types.host.packages) resolvePackages;
 
   capabilities = import ./capabilities.nix {inherit lix inputs;};
   functionalities = import ./functionalities.nix {inherit lix host;};

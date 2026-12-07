@@ -9,10 +9,10 @@ Takes the shared args and the harness positionally; returns a list of cases.
 */
 args: harness: let
   inherit (args) lix;
-  kernel = lix.types.host.kernel;
-  cpuLib = lix.types.host.cpu;
-  inherit (lix.lists) length;
-  inherit (lix.strings) hasInfix;
+  kernel = __.types.host.kernel;
+  cpuLib = __.types.host.cpu;
+  inherit (__.lists) length;
+  inherit (__.strings) hasInfix;
   inherit (harness) makeCase makeThrowCase makeCpu cpus;
 
   # Positions in `kernel.variants`: zen4, v4, v3, v2, foot.

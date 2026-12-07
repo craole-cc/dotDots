@@ -1,4 +1,4 @@
-{lix, ...}: {
+{__, ...}: {
   # imports = [
   #   ./bat
   #   ./default
@@ -16,5 +16,5 @@
   #   ./topgrade
   #   ./yazi
   # ];
-  imports = lix.importAll ./.;
+  imports = __.importAll ./.;
 }

@@ -1,8 +1,8 @@
-{lix, ...}: let
-  inherit (lix.debug) requireThat;
-  inherit (lix.strings) hashString;
-  inherit (lix.strings) substring;
-  inherit (lix.trivial) div fromHexString;
+{__, ...}: let
+  inherit (__.debug) requireThat;
+  inherit (__.strings) hashString;
+  inherit (__.strings) substring;
+  inherit (__.trivial) div fromHexString;
 
   default = null;
 

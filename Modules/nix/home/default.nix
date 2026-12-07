@@ -1,19 +1,19 @@
 {
   top,
-  lix,
+  __,
   options,
   config,
   ...
 }: let
-  inherit (lix.attrsets.aggregation) mergeSafe;
-  inherit (lix.attrsets.construction) optionalAttrs;
-  inherit (lix.attrsets.predicates) isDerivation;
-  inherit (lix.attrsets.transformation) concatMapAttrs filterAttrs mapAttrs;
-  inherit (lix.modules.construction) mkLayer;
-  inherit (lix.options.construction) mkOption mkOptionType;
-  inherit (lix.types.primitives) anything;
-  inherit (lix.types.predicates) isAttrs;
-  inherit (lix.filesystem.traversal) importAllPaths;
+  inherit (__.attrsets.aggregation) mergeSafe;
+  inherit (__.attrsets.construction) optionalAttrs;
+  inherit (__.attrsets.predicates) isDerivation;
+  inherit (__.attrsets.transformation) concatMapAttrs filterAttrs mapAttrs;
+  inherit (__.modules.construction) mkLayer;
+  inherit (__.options.construction) mkOption mkOptionType;
+  inherit (__.types.primitives) anything;
+  inherit (__.types.predicates) isAttrs;
+  inherit (__.filesystem.traversal) importAllPaths;
 
   declaredDefaults = declarations:
     if declarations ? defined

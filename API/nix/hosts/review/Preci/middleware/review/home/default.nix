@@ -1,10 +1,10 @@
 {
   data,
-  lix,
+  __,
   ...
 }: let
-  inherit (lix.attrsets) listToAttrs attrValues;
-  inherit (lix.lists) unique;
+  inherit (__.attrsets) listToAttrs attrValues;
+  inherit (__.lists) unique;
 
   home = listToAttrs (map (user: {
     inherit (user) name;

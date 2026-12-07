@@ -1,18 +1,18 @@
 {
-  lix,
+  __,
   host ? {},
   ...
 }: let
-  inherit (lix.attrsets) attrNames isAttrs;
-  inherit (lix.lists) concatMap head optionals unique;
-  inherit (lix.strings) concatStringsSep;
+  inherit (__.attrsets) attrNames isAttrs;
+  inherit (__.lists) concatMap head optionals unique;
+  inherit (__.strings) concatStringsSep;
 
   #? `mkMergedList` puts `requested` first and appends `defaults`, so the
   #? requester's order is preserved and the host's declarations fill in
   #? behind. That is the priority rule: the primary principal's preferences
   #? lead, later principals follow, and the host is the fallback, not an
   #? override.
-  inherit (lix.lists) mkMergedList;
+  inherit (__.lists) mkMergedList;
 
   #? The same normalisation `functionalities.nix` performs: a field may be
   #? declared as a list of names or as an attrset of names to detail, and

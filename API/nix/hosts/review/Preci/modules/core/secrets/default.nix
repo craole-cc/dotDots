@@ -14,10 +14,10 @@
 {
   config,
   host,
-  lix,
+  __,
   ...
 }: let
-  inherit (lix.strings) mkPath;
+  inherit (__.strings) mkPath;
 in {
   sops = {
     age = {

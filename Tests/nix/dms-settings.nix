@@ -1,10 +1,10 @@
-{lix ? (import ../.. {}).libraries.default}: let
-  inherit (lix) lib;
-  inherit (lix.attrsets.access) attrNames;
-  inherit (lix.lists.access) length;
+{__ ? (import ../.. {}).libraries.default}: let
+  inherit (__) lib;
+  inherit (__.attrsets.access) attrNames;
+  inherit (__.lists.access) length;
   root = ../../Modules/nix/home/interface/panels/dank-material-shell;
-  defaults = import (root + "/defaults") {inherit lix;};
-  toOutput = import (root + "/settings-output.nix") {inherit lix;};
+  defaults = import (root + "/defaults") {inherit __;};
+  toOutput = import (root + "/settings-output.nix") {inherit __;};
   output = toOutput defaults.settings;
   custom = toOutput {
     theme.name = "custom";

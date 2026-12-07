@@ -15,11 +15,11 @@
 {
   context,
   host,
-  lix,
+  __,
   inputs,
   ...
 }: let
-  inherit (lix.attrsets) getAttr listToAttrs;
+  inherit (__.attrsets) getAttr listToAttrs;
 
   #? One `home-manager.users` entry for a principal declared on this host.
   #?

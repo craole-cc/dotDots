@@ -1,13 +1,13 @@
 {
   config,
-  lix,
+  __,
   user,
   ...
 }: let
-  inherit (lix.toolkit) write binaries packages;
-  inherit (lix.modules.construction) mkConfig mkContext;
-  inherit (lix.options.construction) mkEnable;
-  inherit (lix.lists.predicates) elem;
+  inherit (__.toolkit) write binaries packages;
+  inherit (__.modules.construction) mkConfig mkContext;
+  inherit (__.options.construction) mkEnable;
+  inherit (__.lists.predicates) elem;
   context = mkContext {
     inherit config;
     dom = "communication";

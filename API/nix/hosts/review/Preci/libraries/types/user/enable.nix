@@ -1,5 +1,5 @@
-{lix, ...}: let
-  inherit (lix.debug) requireThat;
+{__, ...}: let
+  inherit (__.debug) requireThat;
 
   default = true;
 

@@ -2,7 +2,7 @@
   config,
   pkgs,
   options,
-  lix,
+  __,
   user,
   host ? {},
   entryBetween,
@@ -14,20 +14,20 @@
   context = mkContext {inherit config dom sub mod;};
 
   inherit (context) cfg;
-  inherit (lix.attrsets.aggregation) intersectAttrs mergeSafe;
-  inherit (lix.attrsets.transformation) mapAttrs;
-  inherit (lix.lists.predicates) isIn;
-  inherit (lix.lists.construction) optionals;
-  inherit (lix.filesystem.construction) concatPath;
-  inherit (lix.schema.construction) mkSchema;
-  inherit (lix.modules.construction) mkConfig mkContext mkMerge mkDefault mkLayer;
-  inherit (lix.options.construction) mkEnable mkOption;
-  inherit (lix.schema.packages) selectedPackages;
-  inherit (lix.toolkit) packages platform;
-  inherit (lix.schema.hermes) mkHermes isValidProfileName;
-  inherit (lix.types.primitives) str;
+  inherit (__.attrsets.aggregation) intersectAttrs mergeSafe;
+  inherit (__.attrsets.transformation) mapAttrs;
+  inherit (__.lists.predicates) isIn;
+  inherit (__.lists.construction) optionals;
+  inherit (__.filesystem.construction) concatPath;
+  inherit (__.schema.construction) mkSchema;
+  inherit (__.modules.construction) mkConfig mkContext mkMerge mkDefault mkLayer;
+  inherit (__.options.construction) mkEnable mkOption;
+  inherit (__.schema.packages) selectedPackages;
+  inherit (__.toolkit) packages platform;
+  inherit (__.schema.hermes) mkHermes isValidProfileName;
+  inherit (__.types.primitives) str;
 
-  common = lix.toolkit.hermes;
+  common = __.toolkit.hermes;
   inherit (common) validator;
   runtime = common.forConfig config.services.hermes-agent;
   # Export the baseline from the declarations so each default has one owner.
@@ -38,7 +38,7 @@
       else declaredDefaults declaration)
     declarations;
   defaults = declaredDefaults core.options;
-  interface = import ./interface {inherit lix;};
+  interface = import ./interface {inherit __;};
 
   projects =
     user.paths.home.projects.stem or user.paths.stems.home.projects
@@ -51,7 +51,7 @@
 
   resolve = defaults:
     mkHermes {
-      inherit defaults host user lix;
+      inherit defaults host user __;
       inherit (config.home) homeDirectory;
       homePath = cfg.home.path;
     };
@@ -64,7 +64,7 @@
     });
   upstreamOptions = common.sharedOptions {
     defaultPackage = packages.hermes;
-    defaultPackageText = "lix.toolkit.packages.hermes";
+    defaultPackageText = "__.toolkit.packages.hermes";
     defaultWorkingDirectory = ".";
     defaultWorkingDirectoryText = "\".\" (resolved to the Home Manager home directory)";
   };

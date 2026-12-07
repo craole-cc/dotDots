@@ -1,5 +1,5 @@
-{lix, ...}: let
-  inherit (lix.attrsets.construction) genAttrs;
+{__, ...}: let
+  inherit (__.attrsets.construction) genAttrs;
 in {
   model = {
     provider = "deepseek";

@@ -1,7 +1,7 @@
 /**
 Test collector + shared test harness.
 
-Takes the shared args (`{lix, host, context, api}`) positionally, builds the
+Takes the shared args (`{__, host, context, api}`) positionally, builds the
 harness, discovers every suite under this directory and returns one report.
 
   nix-repl> :p tests.summary
@@ -28,12 +28,12 @@ cases. `report` takes an attrset of suites keyed by suite name.
 args: let
   inherit (args) lix;
 
-  inherit (lix.attrsets) attrNames mapAttrs;
-  inherit (lix.lists) concatLists elem filter foldl' head length;
-  inherit (lix.debug) deepSeq tryEval;
-  inherit (lix.filesystem) readDir;
-  inherit (lix.strings) concatStringsSep match;
-  inherit (lix.trivial) isFunction;
+  inherit (__.attrsets) attrNames mapAttrs;
+  inherit (__.lists) concatLists elem filter foldl' head length;
+  inherit (__.debug) deepSeq tryEval;
+  inherit (__.filesystem) readDir;
+  inherit (__.strings) concatStringsSep match;
+  inherit (__.trivial) isFunction;
 
   #~@ Harness
 

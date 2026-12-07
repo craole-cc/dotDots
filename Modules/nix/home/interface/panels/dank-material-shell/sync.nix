@@ -1,19 +1,19 @@
 {
   config,
-  lix,
+  __,
   pkgs,
   style,
   themes,
   ...
 }: let
-  inherit (lix.strings.transformation) escapeShellArg;
-  inherit (lix.toolkit.write) script;
-  terminalContrast = lix.toolkit.write.rust {
+  inherit (__.strings.transformation) escapeShellArg;
+  inherit (__.toolkit.write) script;
+  terminalContrast = __.toolkit.write.rust {
     name = "dms-terminal-contrast";
     src = ./themes/terminal-contrast.rs;
   };
   inherit (themes) icons cursors;
-  inherit (lix.toolkit.binaries) cat chmod0644 chmodRef cmps dirname dmsCall gSetDI jaqRr mkdirp mktemp mvf pkill pkillUSR1x pkillUSR2x rgFxq rgq rmf sd systemctlUserR;
+  inherit (__.toolkit.binaries) cat chmod0644 chmodRef cmps dirname dmsCall gSetDI jaqRr mkdirp mktemp mvf pkill pkillUSR1x pkillUSR2x rgFxq rgq rmf sd systemctlUserR;
   gds = pkgs.gsettings-desktop-schemas;
 in
   script "sync-dms-desktop-appearance" ''

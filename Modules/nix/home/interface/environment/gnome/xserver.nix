@@ -1,12 +1,12 @@
 {
-  lix,
+  __,
   config,
   host,
   lib,
   top,
   ...
 }: let
-  inherit (lix.modules.core.staging) mkStaged;
+  inherit (__.modules.core.staging) mkStaged;
   inherit (config.dots.interface) display desktop;
   cfgEnabled = desktop.environment == "gnome" && display.protocol == "xserver";
   gpu = host.hardware.gpu or {};

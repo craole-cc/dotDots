@@ -1,12 +1,12 @@
 {
   config,
   entryAfter,
-  lix,
+  __,
   pkgs,
   ...
 }: let
-  inherit (lix.filesystem.primitives) concat;
-  inherit (lix.strings.transformation) escapeShellArg;
+  inherit (__.filesystem.primitives) concat;
+  inherit (__.strings.transformation) escapeShellArg;
   inherit (pkgs) writeText;
   directory = concat {
     root = config.xdg.configHome;

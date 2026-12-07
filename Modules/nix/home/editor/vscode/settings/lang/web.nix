@@ -1,5 +1,5 @@
 {
-  # lix,
+  # __,
   context,
   mkEnable,
   ...
@@ -9,9 +9,9 @@
   enable = condition;
   options.${lang}.enable = mkEnable {inherit context condition;};
 
-  # inherit (lix.attrsets.construction) optionalAttrs;
-  # inherit (lix.attrsets.aggregation) mergeSafe;
-  # inherit (lix.lists.predicates) isIn;
+  # inherit (__.attrsets.construction) optionalAttrs;
+  # inherit (__.attrsets.aggregation) mergeSafe;
+  # inherit (__.lists.predicates) isIn;
 
   defaultFormatter = "biomejs.biome";
 

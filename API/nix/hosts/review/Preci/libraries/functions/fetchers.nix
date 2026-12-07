@@ -1,9 +1,9 @@
-{lix, ...}: let
-  inherit (lix.attrsets) attrByPath optionalAttrs;
-  inherit (lix.lists) filter head;
-  inherit (lix.strings) concatStringsSep;
+{__, ...}: let
+  inherit (__.attrsets) attrByPath optionalAttrs;
+  inherit (__.lists) filter head;
+  inherit (__.strings) concatStringsSep;
   #? `or` guards a missing attribute only at the level it is written, so
-  #? `lix.flakes.inputs or ...` throws when `flakes` itself is absent rather
+  #? `__.flakes.inputs or ...` throws when `flakes` itself is absent rather
   #? than falling through to the alternative. `attrByPath` walks the path and
   #? returns the default instead, which is what the nesting needs.
   flakeInputs =

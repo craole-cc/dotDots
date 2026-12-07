@@ -1,7 +1,7 @@
-{lix, ...}: let
-  inherit (lix.attrsets) filterAttrs isAttrs recursiveUpdate;
-  inherit (lix.lists) elem elemAt filter findFirst foldl' isList length optional;
-  inherit (lix.strings) hasPrefix removePrefix fromJSON isString match showList splitString concatStringsSep typeOf;
+{__, ...}: let
+  inherit (__.attrsets) filterAttrs isAttrs recursiveUpdate;
+  inherit (__.lists) elem elemAt filter findFirst foldl' isList length optional;
+  inherit (__.strings) hasPrefix removePrefix fromJSON isString match showList splitString concatStringsSep typeOf;
 
   default = {
     arch = "x86_64";

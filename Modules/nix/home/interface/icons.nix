@@ -1,14 +1,14 @@
 {
   inputs,
-  lix,
+  __,
   pkgs,
   style,
   ...
 }: let
-  inherit (lix.lists.predicates) isIn;
-  inherit (lix.options.construction) mkOption;
-  inherit (lix.styles.icons) mkOne;
-  inherit (lix.types.primitives) str;
+  inherit (__.lists.predicates) isIn;
+  inherit (__.options.construction) mkOption;
+  inherit (__.styles.icons) mkOne;
+  inherit (__.types.primitives) str;
 
   buufIcons = pkgs.stdenvNoCC.mkDerivation {
     pname = "buuf-icons";

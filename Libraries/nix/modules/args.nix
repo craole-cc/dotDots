@@ -43,7 +43,7 @@
       that composes them, and `flake.nix` never sees the split at all.
     '';
     functions = {
-      inherit mkFlakeArgs mkSpecialArgs mkExtraSpecialArgs mkModuleArgs;
+      inherit mkArgs mkFlakeArgs mkSpecialArgs mkExtraSpecialArgs mkModuleArgs;
       mkContext = mkModuleArgs;
     };
     exports = {
@@ -151,11 +151,6 @@
       or __defaults.paths.repo.src.store;
 
     context = import src (args // flake // {inherit host top;} // host);
-
-    # Second pass, now that the host's own `pkgs` exists. The first pass's
-    # toolkit is lazy and never forced, so its `mkAll` fallback never runs.
-    resolved = mkFlakeArgs (args // {inherit (context) pkgs;});
-    inherit (resolved) libraries;
   in
     removeAttrs context [
       # Pass only the host context as extra module arguments. The module
@@ -167,12 +162,7 @@
       "options" #? Evaluated option declarations; these belong to this module evaluation.
       "pkgs" #? Package set is supplied by the evaluator and must match its platform/config.
     ]
-    // {
-      inherit libraries;
-      inherit (libraries) toolkit;
-      "${flake.names.lib}" = libraries.default;
-      __ = libraries.default;
-    }
+    // mkArgs (args // context)
     // extraArgs;
 
   mkExtraSpecialArgs = args: let
@@ -184,6 +174,20 @@
       inherit lib;
       inherit (lib.dag) entryBefore entryBetween entryAfter;
     };
+
+  mkArgs = {
+    host ? {},
+    pkgs ? null,
+    ...
+  } @ args: let
+    flake = mkFlakeArgs args;
+    inherit (flake) libraries;
+  in {
+    inherit libraries;
+    inherit (libraries) toolkit;
+    __ = libraries.default;
+    "${flake.names.lib}" = libraries.default;
+  };
 
   # argsOf = host: let
   #   #   hostArgs = import paths.repo.src.store (

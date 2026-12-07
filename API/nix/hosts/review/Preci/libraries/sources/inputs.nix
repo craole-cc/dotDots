@@ -1,11 +1,11 @@
 {
-  lix,
+  __,
   sources,
-  inputs ? lix.inputs or null,
+  inputs ? __.inputs or null,
   ...
 }: let
-  inherit (lix.attrsets) mapAttrs;
-  inherit (lix.fetchers) materialiseSource mkGitHubSource;
+  inherit (__.attrsets) mapAttrs;
+  inherit (__.fetchers) materialiseSource mkGitHubSource;
 
   resolveSource = name: spec: let
     type = spec.type or (throw "sources.${name}: missing 'type'");

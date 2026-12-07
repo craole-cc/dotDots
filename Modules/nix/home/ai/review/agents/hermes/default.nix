@@ -1,5 +1,5 @@
-{lix, ...} @ args:
-lix.attrsets.aggregation.mkShellFragments {
+{__, ...} @ args:
+__.attrsets.aggregation.mkShellFragments {
   dirs = [
     ./environment
     ./packages/tools

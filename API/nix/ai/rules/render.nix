@@ -1,7 +1,7 @@
-{lix, ...}: let
-  inherit (lix.lists.aggregation) concatMap;
-  inherit (lix.lists.transformation) filter;
-  inherit (lix.strings.construction) concatStringsSep toJSON;
+{__, ...}: let
+  inherit (__.lists.aggregation) concatMap;
+  inherit (__.lists.transformation) filter;
+  inherit (__.strings.construction) concatStringsSep toJSON;
 
   rules = import ./default.nix;
   command = rule: concatStringsSep " " rule.pattern;

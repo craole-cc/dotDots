@@ -4,19 +4,19 @@
   resolve,
   pkgs,
   entryBetween,
-  lix,
+  __,
   ...
 }: let
-  inherit (lix.attrsets.construction) optionalAttrs;
-  inherit (lix.attrsets.transformation) filterAttrs mapAttrs;
-  inherit (lix.lists.predicates) all;
-  inherit (lix.modules.construction) mkIf mkLayer;
-  inherit (lix.strings.transformation) escapeShellArg;
-  inherit (lix.options.construction) mkEnable mkOption;
-  inherit (lix.toolkit) platform write;
-  inherit (lix.strings.transformation) trim;
-  inherit (lix.types.combinators) listOf nullOr submodule;
-  inherit (lix.types.primitives) bool str;
+  inherit (__.attrsets.construction) optionalAttrs;
+  inherit (__.attrsets.transformation) filterAttrs mapAttrs;
+  inherit (__.lists.predicates) all;
+  inherit (__.modules.construction) mkIf mkLayer;
+  inherit (__.strings.transformation) escapeShellArg;
+  inherit (__.options.construction) mkEnable mkOption;
+  inherit (__.toolkit) platform write;
+  inherit (__.strings.transformation) trim;
+  inherit (__.types.combinators) listOf nullOr submodule;
+  inherit (__.types.primitives) bool str;
 
   active = filterAttrs (_name: profile: profile.enable) cfg.profiles;
   known = name: name == "default" || active ? ${name};
@@ -146,8 +146,8 @@ in {
           cfg.gateway.telegram.source
           == null
           || (
-            lix.strings.predicates.hasPrefix "/" cfg.gateway.telegram.source
-            && lix.strings.predicates.hasPrefix "/" cfg.gateway.telegram.destination
+            __.strings.predicates.hasPrefix "/" cfg.gateway.telegram.source
+            && __.strings.predicates.hasPrefix "/" cfg.gateway.telegram.destination
             && cfg.gateway.telegram.source != cfg.gateway.telegram.destination
           );
         message = "Telegram migration requires distinct absolute runtime source and destination paths.";

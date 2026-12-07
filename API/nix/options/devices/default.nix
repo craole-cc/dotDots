@@ -1,7 +1,7 @@
-{lix, ...}: let
-  inherit (lix.std.options) mkOption;
+{__, ...}: let
+  inherit (__.std.options) mkOption;
   inherit
-    (lix.std.types)
+    (__.std.types)
     nullOr
     either
     int
@@ -11,7 +11,7 @@
     submodule
     attrsOf
     ;
-  inherit (lix.enums) cpuBrands cpuPowerModes gpuBrands;
+  inherit (__.enums) cpuBrands cpuPowerModes gpuBrands;
 in {
   devices = mkOption {
     description = "Device configuration for boot, file systems, swap, and network interfaces";

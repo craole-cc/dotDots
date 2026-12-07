@@ -1,9 +1,9 @@
-{lix}: let
-  inherit (lix.attrsets.construction) listToAttrs;
-  inherit (lix.attrsets.transformation) mapAttrsToList;
-  inherit (lix.lists.construction) concatLists;
-  inherit (lix.strings.construction) concatStringsSep;
-  inherit (lix.types.predicates) isAttrs isString;
+{__}: let
+  inherit (__.attrsets.construction) listToAttrs;
+  inherit (__.attrsets.transformation) mapAttrsToList;
+  inherit (__.lists.construction) concatLists;
+  inherit (__.strings.construction) concatStringsSep;
+  inherit (__.types.predicates) isAttrs isString;
 
   fields = {
     animation = {

@@ -12,14 +12,14 @@ arguments exit with status 2.
 */
 {
   cfg,
-  lix,
+  __,
   ...
 }: let
-  inherit (lix.attrsets.transformation) filterAttrs mapAttrsToList;
-  inherit (lix.strings.construction) concatStringsSep;
-  inherit (lix.strings.transformation) escapeShellArg;
-  inherit (lix.toolkit.write) bin;
-  inherit (lix.toolkit.binaries) rust-script;
+  inherit (__.attrsets.transformation) filterAttrs mapAttrsToList;
+  inherit (__.strings.construction) concatStringsSep;
+  inherit (__.strings.transformation) escapeShellArg;
+  inherit (__.toolkit.write) bin;
+  inherit (__.toolkit.binaries) rust-script;
 
   #> Quote each environment value as one shell argument, including paths with spaces.
   mkVar = key: value: "export ${key}=${escapeShellArg value}";

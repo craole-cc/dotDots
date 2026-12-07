@@ -1,5 +1,5 @@
-{lix, ...}: let
-  inherit (lix.options.construction) mkFalse mkIntOption mkTrue mkStrOption;
+{__, ...}: let
+  inherit (__.options.construction) mkFalse mkIntOption mkTrue mkStrOption;
 in {
   constraints = {
     desiredColor = {

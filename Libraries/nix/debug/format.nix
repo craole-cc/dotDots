@@ -43,11 +43,11 @@
 
   # Examples
   ```nix
-  mkRef { path = ["lix" "strings"]; function = "normalize"; }
-  # => "lix.strings.normalize"
+  mkRef { path = ["__" "strings"]; function = "normalize"; }
+  # => "__.strings.normalize"
 
-  mkRef { name = "lix"; function = "normalize"; }
-  # => "lix.normalize"
+  mkRef { name = "__"; function = "normalize"; }
+  # => "__.normalize"
   ```
   */
   mkRef = {

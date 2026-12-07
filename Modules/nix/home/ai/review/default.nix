@@ -1,13 +1,13 @@
 {
   args,
   core,
-  lix,
+  __,
   inputs, # This is not ideal
   ...
 }: let
   inherit (args) pkgs;
-  inherit (lix.attrsets.transformation) mapAttrs;
-  inherit (lix.strings.transformation) toLower;
+  inherit (__.attrsets.transformation) mapAttrs;
+  inherit (__.strings.transformation) toLower;
   inherit (pkgs) mkShell;
 
   cfg = args.host.shells.ai or (throw "AI shell configuration is missing from host.shells.ai");

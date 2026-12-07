@@ -1,5 +1,5 @@
 {
-  lix,
+  __,
   lib,
   config,
   pkgs,
@@ -11,7 +11,7 @@
   top,
   ...
 }: let
-  inherit (lix.modules.core.staging) mkStaged;
+  inherit (__.modules.core.staging) mkStaged;
   inherit (lib.attrsets) optionalAttrs;
   inherit (lib.modules) mkMerge mkForce;
   inherit (keyboard) mod vimKeybinds;

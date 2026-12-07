@@ -1,12 +1,12 @@
 {
-  lix,
+  __,
   cfg,
   ...
 }: let
-  inherit (lix.attrsets.construction) optionalAttrs;
-  inherit (lix.options.construction) mkOption mkTrue;
-  inherit (lix.types.combinators) attrsOf;
-  inherit (lix.types.primitives) anything;
+  inherit (__.attrsets.construction) optionalAttrs;
+  inherit (__.options.construction) mkOption mkTrue;
+  inherit (__.types.combinators) attrsOf;
+  inherit (__.types.primitives) anything;
 in {
   options.mcp = {
     enable = mkTrue ''

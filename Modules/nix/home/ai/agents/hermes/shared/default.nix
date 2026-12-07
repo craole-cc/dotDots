@@ -1,29 +1,29 @@
 {
   cfg,
-  lix,
+  __,
   pkgs,
   inputs ? {},
   resolve,
   ...
 }: let
-  inherit (lix.attrsets.construction) genAttrs;
-  inherit (lix.attrsets.transformation) concatMapAttrs;
-  inherit (lix.filesystem.access) readDir;
-  inherit (lix.filesystem.predicates) pathExists;
-  inherit (lix.strings.predicates) hasPrefix;
-  inherit (lix.strings.transformation) unsafeDiscardStringContext;
-  inherit (lix.types.predicates) isPath isString;
-  inherit (lix.modules.construction) mkIf mkLayer mkMerge mkOverride;
-  inherit (lix.options.construction) mkFalse mkOption;
-  inherit (lix.types.combinators) listOf;
-  inherit (lix.types.primitives) lines str;
+  inherit (__.attrsets.construction) genAttrs;
+  inherit (__.attrsets.transformation) concatMapAttrs;
+  inherit (__.filesystem.access) readDir;
+  inherit (__.filesystem.predicates) pathExists;
+  inherit (__.strings.predicates) hasPrefix;
+  inherit (__.strings.transformation) unsafeDiscardStringContext;
+  inherit (__.types.predicates) isPath isString;
+  inherit (__.modules.construction) mkIf mkLayer mkMerge mkOverride;
+  inherit (__.options.construction) mkFalse mkOption;
+  inherit (__.types.combinators) listOf;
+  inherit (__.types.primitives) lines str;
 
-  inherit (lix.schema.construction) mkSchema;
+  inherit (__.schema.construction) mkSchema;
   catalog = (mkSchema {}).ai;
   shared = {
-    skills = catalog.skills {inherit lix pkgs inputs;};
+    skills = catalog.skills {inherit __ pkgs inputs;};
   };
-  policy = catalog.policy {inherit lix;};
+  policy = catalog.policy {inherit __;};
   resolved = resolve {};
   files = prefix: directory:
     concatMapAttrs (name: kind:

@@ -1,7 +1,7 @@
 {
   config,
   entryAfter,
-  lix,
+  __,
   inputs,
   paths,
   pkgs,
@@ -16,17 +16,17 @@
     mod = "wallpaper";
   };
   inherit (context) cfg ctx;
-  inherit (lix.attrsets.access) attrNames;
-  inherit (lix.attrsets.aggregation) recursiveUpdate;
-  inherit (lix.attrsets.transformation) mapAttrs;
-  inherit (lix.lists.access) findFirst;
-  inherit (lix.lists.construction) optional optionals;
-  inherit (lix.modules.home.paths) mkUserPath;
-  inherit (lix.modules.construction) mkConfig mkContext mkIf mkMerge;
-  inherit (lix.options.construction) mkEnable mkOption;
-  inherit (lix.types.combinators) enum nullOr;
-  inherit (lix.types.primitives) package;
-  inherit (lix.toolkit) packages;
+  inherit (__.attrsets.access) attrNames;
+  inherit (__.attrsets.aggregation) recursiveUpdate;
+  inherit (__.attrsets.transformation) mapAttrs;
+  inherit (__.lists.access) findFirst;
+  inherit (__.lists.construction) optional optionals;
+  inherit (__.modules.home.paths) mkUserPath;
+  inherit (__.modules.construction) mkConfig mkContext mkIf mkMerge;
+  inherit (__.options.construction) mkEnable mkOption;
+  inherit (__.types.combinators) enum nullOr;
+  inherit (__.types.primitives) package;
+  inherit (__.toolkit) packages;
 
   args = recursiveUpdate passthru {
     paths = let

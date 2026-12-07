@@ -1,10 +1,10 @@
 {
   config,
-  lix,
+  __,
   pkgs,
   ...
 }: let
-  inherit (lix.filesystem.primitives) concat;
+  inherit (__.filesystem.primitives) concat;
   inherit (pkgs) writeText;
 in {
   hermes = let

@@ -1,13 +1,13 @@
 {
   ghosttyEnabled,
   keyboard,
-  lix,
+  __,
 }: let
-  inherit (lix.attrsets.transformation) mapAttrsToList;
-  inherit (lix.lists.construction) toList;
-  inherit (lix.lists.predicates) elem;
-  inherit (lix.lists.selection) filter;
-  inherit (lix.strings.construction) concatStringsSep splitString toJSON;
+  inherit (__.attrsets.transformation) mapAttrsToList;
+  inherit (__.lists.construction) toList;
+  inherit (__.lists.predicates) elem;
+  inherit (__.lists.selection) filter;
+  inherit (__.strings.construction) concatStringsSep splitString toJSON;
 
   chord = binding: concatStringsSep " + " ((filter (part: part != "") (splitString " " binding.mod)) ++ [binding.key]);
   valid = binding: (binding.key or null) != null && (binding.mod or null) != null;

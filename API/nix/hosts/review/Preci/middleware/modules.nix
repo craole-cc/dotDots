@@ -1,13 +1,13 @@
 {
-  lix,
+  __,
   host,
   principals,
   ...
 }: let
   inherit (lix) modules;
-  inherit (lix.attrsets) attrNames attrValues filterAttrs genAttrs mapAttrs;
-  inherit (lix.lists) concatLists elem filter isList;
-  inherit (lix.strings) aliasOf slugify;
+  inherit (__.attrsets) attrNames attrValues filterAttrs genAttrs mapAttrs;
+  inherit (__.lists) concatLists elem filter isList;
+  inherit (__.strings) aliasOf slugify;
 
   #? The module groups this context gates.
   groups = ["core" "home"];
@@ -121,7 +121,7 @@
 
   #? Whether a registry entry is unconditional.
   #?
-  #? Read from `lix.registry`, not from `modules`. `libraries/inputs/modules.nix`
+  #? Read from `__.registry`, not from `modules`. `libraries/inputs/modules.nix`
   #? strips `always` before calling `fetchModule`, because it is a registry
   #? marker rather than an argument the fetcher accepts -- so the resolved group
   #? cannot report it, and reading it there silently yields `false` for every
@@ -132,12 +132,12 @@
   #? host rather than a leaner one. Everything else is a candidate, imported
   #? only when something named it.
   alwaysOf = group: name:
-    lix.registry.modules.${group}.${name}.always or false;
+    __.registry.modules.${group}.${name}.always or false;
 
   #? Per registry name: whether this module is imported on this host.
   #?
   #? Valued `true` rather than the module itself, so this is a *gate*: a reader
-  #? wanting the modules filters `lix.modules.<group>` by it, and a reader only
+  #? wanting the modules filters `__.modules.<group>` by it, and a reader only
   #? wanting the answer reads the bool. Two views of one decision, so a module
   #? tree and a service module cannot disagree about what was requested.
   gate = group:

@@ -4,11 +4,11 @@
   libraries,
   ...
 }: let
-  lix = libraries;
-  inherit (lix.attrsets.construction) optionalAttrs;
-  inherit (lix.filesystem.access) readFile;
-  inherit (lix.strings.construction) fromJSON;
-  inherit (lix.strings.transformation) removePrefix;
+  __ = libraries;
+  inherit (__.attrsets.construction) optionalAttrs;
+  inherit (__.filesystem.access) readFile;
+  inherit (__.strings.construction) fromJSON;
+  inherit (__.strings.transformation) removePrefix;
   release = fromJSON (readFile ../release.json);
 in
   package.override (arguments: {

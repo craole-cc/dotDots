@@ -1,12 +1,12 @@
 {
-  lix,
+  __,
   cfg,
   ...
 }: let
-  inherit (lix.attrsets.transformation) removeNulls;
-  inherit (lix.options.construction) mkEnum mkFalse mkOption;
-  inherit (lix.types.combinators) listOf nullOr;
-  inherit (lix.types.primitives) str;
+  inherit (__.attrsets.transformation) removeNulls;
+  inherit (__.options.construction) mkEnum mkFalse mkOption;
+  inherit (__.types.combinators) listOf nullOr;
+  inherit (__.types.primitives) str;
   policy = import ../../../../../../../API/nix/ai/model-policy.nix;
 in {
   options = {

@@ -1,19 +1,19 @@
 {
   config,
-  lix,
+  __,
   paths,
   inputs,
   pkgs,
   ...
 }: let
-  inherit (lix.attrsets.access) attrNames;
-  inherit (lix.attrsets.construction) listToAttrs nameValuePair;
-  inherit (lix.filesystem.access) readDir;
-  inherit (lix.filesystem.construction) mkPath;
-  inherit (lix.filesystem.predicates) pathExists;
-  inherit (lix.lists.transformation) filter;
-  inherit (lix.strings.access) stringLength substring;
-  inherit (lix.strings.predicates) hasSuffix;
+  inherit (__.attrsets.access) attrNames;
+  inherit (__.attrsets.construction) listToAttrs nameValuePair;
+  inherit (__.filesystem.access) readDir;
+  inherit (__.filesystem.construction) mkPath;
+  inherit (__.filesystem.predicates) pathExists;
+  inherit (__.lists.transformation) filter;
+  inherit (__.strings.access) stringLength substring;
+  inherit (__.strings.predicates) hasSuffix;
 
   openai = let
     source =
@@ -21,30 +21,30 @@
         throw "openaiSkills input missing"
       ));
   in
-    lix.attrsets.construction.listToAttrs (map (
+    __.attrsets.construction.listToAttrs (map (
       name:
-        lix.attrsets.construction.nameValuePair name
-        (lix.filesystem.construction.mkPath source ["skills" ".curated" name])
+        __.attrsets.construction.nameValuePair name
+        (__.filesystem.construction.mkPath source ["skills" ".curated" name])
     ) ["gh-fix-ci" "gh-address-comments"]);
 
   skillsDir = paths.skills or null;
-  hasLocal = skillsDir != null && lix.filesystem.predicates.pathExists skillsDir;
+  hasLocal = skillsDir != null && __.filesystem.predicates.pathExists skillsDir;
   entries =
     if hasLocal
-    then lix.filesystem.access.readDir skillsDir
+    then __.filesystem.access.readDir skillsDir
     else {};
   localFiles =
     if hasLocal
     then
-      lix.lists.transformation.filter
-      (file: (entries.${file} == "regular") && (lix.strings.predicates.hasSuffix ".md" file))
-      (lix.attrsets.access.attrNames entries)
+      __.lists.transformation.filter
+      (file: (entries.${file} == "regular") && (__.strings.predicates.hasSuffix ".md" file))
+      (__.attrsets.access.attrNames entries)
     else [];
-  stemOf = file: lix.strings.access.substring 0 (lix.strings.access.stringLength file - 3) file;
-  local = lix.attrsets.construction.listToAttrs (
+  stemOf = file: __.strings.access.substring 0 (__.strings.access.stringLength file - 3) file;
+  local = __.attrsets.construction.listToAttrs (
     map (
       file:
-        lix.attrsets.construction.nameValuePair (stemOf file) (
+        __.attrsets.construction.nameValuePair (stemOf file) (
           pkgs.runCommandLocal "skill-${stemOf file}" {} ''
             mkdir -p "$out"
             cp ${skillsDir + "/${file}"} "$out/SKILL.md"

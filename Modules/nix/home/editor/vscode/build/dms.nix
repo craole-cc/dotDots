@@ -2,14 +2,14 @@
   config,
   cfg,
   entryAfter,
-  lix,
+  __,
   app,
   pkgs,
   ...
 }: let
-  inherit (lix.attrsets.construction) optionalAttrs;
-  inherit (lix.filesystem.construction) concat;
-  inherit (lix.strings.transformation) escapeShellArg;
+  inherit (__.attrsets.construction) optionalAttrs;
+  inherit (__.filesystem.construction) concat;
+  inherit (__.strings.transformation) escapeShellArg;
 in
   optionalAttrs cfg.features.ui.dms {
     syncDmsVSCodeWallpaper = entryAfter ["reloadSystemd" "materialiseVSCodeProfile"] ''
@@ -25,25 +25,25 @@ in
         root = config.programs.dank-material-shell.package.shellSource;
         stem = ["matugen" "vsix-build"];
       })}
-      theme_version=$(${lix.toolkit.binaries.jaq} -er '.version | strings | select(length > 0)' "$source/package.json")
+      theme_version=$(${__.toolkit.binaries.jaq} -er '.version | strings | select(length > 0)' "$source/package.json")
       theme_dir="danklinux.dms-theme-$theme_version"
 
       seed_dms_theme() {
         root="$1"
         target="$root/$theme_dir"
 
-        ${lix.toolkit.binaries.mkdirp} "$root"
+        ${__.toolkit.binaries.mkdirp} "$root"
 
         for candidate in "$root"/danklinux.dms-theme-*; do
           [ -e "$candidate" ] || [ -L "$candidate" ] || continue
-          [ "$candidate" = "$target" ] || ${lix.toolkit.binaries.rmrf} "$candidate"
+          [ "$candidate" = "$target" ] || ${__.toolkit.binaries.rmrf} "$candidate"
         done
 
         if [ -L "$target" ] || [ ! -f "$target/package.json" ]; then
-          ${lix.toolkit.binaries.rmrf} "$target"
-          ${lix.toolkit.binaries.cp} -RL "$source" "$target"
+          ${__.toolkit.binaries.rmrf} "$target"
+          ${__.toolkit.binaries.cp} -RL "$source" "$target"
         fi
-        ${lix.toolkit.binaries.chmodRuw} "$target"
+        ${__.toolkit.binaries.chmodRuw} "$target"
       }
 
       seed_dms_theme "${app.directories.extension}"

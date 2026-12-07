@@ -1,20 +1,20 @@
 {
   config,
   options,
-  lix,
+  __,
   user,
   pkgs,
   style,
   ...
 }: let
-  inherit (lix.attrsets.aggregation) mergeSafe;
-  inherit (lix.modules.construction) mkContext mkConfig mkMerge mkLayer;
-  inherit (lix.options.construction) mkEnable mkOption;
-  inherit (lix.applications.generators) userApplicationConfig;
-  inherit (lix.lists.transformation) filter;
-  inherit (lix.types.combinators) attrsOf either listOf nullOr oneOf;
-  inherit (lix.types.primitives) bool int float str;
-  inherit (lix.toolkit) packages;
+  inherit (__.attrsets.aggregation) mergeSafe;
+  inherit (__.modules.construction) mkContext mkConfig mkMerge mkLayer;
+  inherit (__.options.construction) mkEnable mkOption;
+  inherit (__.applications.generators) userApplicationConfig;
+  inherit (__.lists.transformation) filter;
+  inherit (__.types.combinators) attrsOf either listOf nullOr oneOf;
+  inherit (__.types.primitives) bool int float str;
+  inherit (__.toolkit) packages;
   inherit (context) cfg;
 
   settingValue = nullOr (oneOf [bool int float str]);
@@ -93,7 +93,7 @@ in
           shellAliases = resolved.home.shellAliases or {};
         };
       })
-      (import ./themes.nix {inherit config lix context;})
+      (import ./themes.nix {inherit config __ context;})
     ];
     outputs = {
       programs.ghostty = {inherit (cfg) enable package settings;};

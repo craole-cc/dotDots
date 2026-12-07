@@ -1,5 +1,5 @@
-{lix, ...}: let
-  inherit (lix.trivial) isNotEmpty;
+{__, ...}: let
+  inherit (__.trivial) isNotEmpty;
 
   default = null;
 

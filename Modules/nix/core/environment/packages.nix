@@ -1,6 +1,6 @@
 {
   config,
-  lix,
+  __,
   host,
   inputs,
   pkgs,
@@ -10,17 +10,17 @@
   dom = "environment";
   mod = "packages";
 
-  inherit (lix.applications.registry) resolve;
-  inherit (lix.applications.resolution) bars browsers editors launchers terminals;
-  inherit (lix.applications.runtime) resolvePackage;
-  inherit (lix.lists.construction) optionals;
-  inherit (lix.lists.predicates) elem;
-  inherit (lix.lists.selection) filter;
-  inherit (lix.lists.transformation) flatten unique;
-  inherit (lix.modules.construction) mkConfig mkContext mkIf;
-  inherit (lix.options.construction) mkEnable mkOption;
-  inherit (lix.types.combinators) listOf;
-  inherit (lix.types.primitives) package;
+  inherit (__.applications.registry) resolve;
+  inherit (__.applications.resolution) bars browsers editors launchers terminals;
+  inherit (__.applications.runtime) resolvePackage;
+  inherit (__.lists.construction) optionals;
+  inherit (__.lists.predicates) elem;
+  inherit (__.lists.selection) filter;
+  inherit (__.lists.transformation) flatten unique;
+  inherit (__.modules.construction) mkConfig mkContext mkIf;
+  inherit (__.options.construction) mkEnable mkOption;
+  inherit (__.types.combinators) listOf;
+  inherit (__.types.primitives) package;
   inherit (pkgs.stdenv.hostPlatform) isDarwin isLinux system;
 
   context = mkContext {inherit config dom mod top;};
@@ -38,7 +38,7 @@
     else "wayland";
 
   user = host.users.data.primary or {};
-  groups = user.packages or (lix.schema.packages.resolve {record = user;});
+  groups = user.packages or (__.schema.packages.resolve {record = user;});
 
   registry = let
     editor = editors.packages {

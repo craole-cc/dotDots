@@ -1,6 +1,6 @@
-{lix, ...}: let
-  inherit (lix.debug) requireThat;
-  inherit (lix.trivial) isBool;
+{__, ...}: let
+  inherit (__.debug) requireThat;
+  inherit (__.trivial) isBool;
 
   default = false;
 

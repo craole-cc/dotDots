@@ -1,18 +1,18 @@
 {
-  lix,
+  __,
   homeDirectory,
   homePath,
   ...
 }: let
-  inherit (lix.schema.construction) mkSchema;
-  inherit (lix.filesystem.primitives) concat;
-  inherit (lix.attrsets.aggregation) recursiveUpdate;
+  inherit (__.schema.construction) mkSchema;
+  inherit (__.filesystem.primitives) concat;
+  inherit (__.attrsets.aggregation) recursiveUpdate;
   private = concat {
     root = homeDirectory;
     stem = (mkSchema {}).paths.stems.home.private;
   };
   bots = (mkSchema {}).ai.bots {
-    inherit lix homeDirectory homePath;
+    inherit __ homeDirectory homePath;
     environmentFiles = ["${homePath}/credentials.env"];
     default = "receptionist";
     enabled = ["receptionist" "coordinator" "developer" "librarian" "anthropologist" "assistant" "architect" "scribe" "intern" "auditor"];

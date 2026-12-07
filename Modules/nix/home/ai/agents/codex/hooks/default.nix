@@ -1,13 +1,13 @@
 {
-  lix,
+  __,
   pkgs,
   cfg,
   ...
 }: let
-  inherit (lix.attrsets.construction) optionalAttrs;
-  inherit (lix.options.construction) mkOption;
-  inherit (lix.types.combinators) attrsOf either;
-  inherit (lix.types.primitives) anything path;
+  inherit (__.attrsets.construction) optionalAttrs;
+  inherit (__.options.construction) mkOption;
+  inherit (__.types.combinators) attrsOf either;
+  inherit (__.types.primitives) anything path;
   inherit (pkgs.stdenv) mkDerivation;
 in {
   options.hooks = mkOption {

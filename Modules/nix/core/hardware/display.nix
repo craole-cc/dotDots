@@ -1,7 +1,7 @@
 {
   config,
   host,
-  lix,
+  __,
   ...
 }: let
   context = mkContext {
@@ -12,15 +12,15 @@
   inherit (context) cfg;
 
   inherit
-    (lix.modules.construction)
+    (__.modules.construction)
     mkConfig
     mkContext
     mkDefault
     mkIf
     ;
-  inherit (lix.options.construction) mkEnable mkOption;
-  inherit (lix.strings.predicates) versionAtLeast;
-  inherit (lix.types.primitives) bool str;
+  inherit (__.options.construction) mkEnable mkOption;
+  inherit (__.strings.predicates) versionAtLeast;
+  inherit (__.types.primitives) bool str;
 
   # The schema's normalized interface contract exposes `displayProtocol`.
   # Do not use `attr or fallback` to chain nullable option values: `or` only

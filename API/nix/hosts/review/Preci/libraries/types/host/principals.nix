@@ -1,9 +1,9 @@
-{lix, ...}: let
-  inherit (lix.attrsets) attrNames;
-  inherit (lix.debug) requireThat;
-  inherit (lix.lists) any elem head filter;
-  inherit (lix.strings) toLower concatStringsSep;
-  inherit (lix.trivial) isNotEmpty;
+{__, ...}: let
+  inherit (__.attrsets) attrNames;
+  inherit (__.debug) requireThat;
+  inherit (__.lists) any elem head filter;
+  inherit (__.strings) toLower concatStringsSep;
+  inherit (__.trivial) isNotEmpty;
 
   default = [];
 

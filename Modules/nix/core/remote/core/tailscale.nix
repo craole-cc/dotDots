@@ -1,13 +1,13 @@
 {
   config,
   host,
-  lix,
+  __,
   ...
 }: let
-  inherit (lix.modules.construction) mkContext mkConfig;
-  inherit (lix.options.construction) mkOption mkEnableOption;
-  inherit (lix.lists.predicates) isIn;
-  portRanges = with lix.types.combinators; listOf attrs;
+  inherit (__.modules.construction) mkContext mkConfig;
+  inherit (__.options.construction) mkOption mkEnableOption;
+  inherit (__.lists.predicates) isIn;
+  portRanges = with __.types.combinators; listOf attrs;
   tailscaleInterface = "tailscale0";
 
   context = mkContext {

@@ -1,6 +1,6 @@
-{lix ? (import ../.. {}).libraries.default}: let
-  inherit (lix) lib;
-  inherit (lix.attrsets.construction) asAttrs optionalAttr;
+{__ ? (import ../.. {}).libraries.default}: let
+  inherit (__) lib;
+  inherit (__.attrsets.construction) asAttrs optionalAttr;
   tests = {
     testNamedPositional = {
       expr = asAttrs [true "port" 8080];
@@ -31,6 +31,6 @@
     };
   };
 in {
-  total = lix.lists.access.length (lix.attrsets.access.attrNames tests);
+  total = __.lists.access.length (__.attrsets.access.attrNames tests);
   failures = lib.runTests tests;
 }

@@ -1,11 +1,11 @@
 {
-  lix,
+  __,
   config,
   lib,
   top,
   ...
 }: let
-  inherit (lix.modules.core.staging) mkStaged;
+  inherit (__.modules.core.staging) mkStaged;
   inherit (config.dots.interface) display desktop;
   cfgEnabled = desktop.environment == "gnome" && display.protocol == "wayland";
   payload = {

@@ -10,7 +10,7 @@ The parent wallpaper component composes these options and outputs under its engi
 */
 {
   config,
-  lix,
+  __,
   paths,
   pkgs,
   wallpaper,
@@ -21,13 +21,13 @@ The parent wallpaper component composes these options and outputs under its engi
   cfg = wallpaper.cfg.engines.${mod};
   context = wallpaper // {inherit mod sub cfg;};
 
-  inherit (lix.attrsets.aggregation) recursiveUpdate;
-  inherit (lix.attrsets.transformation) mapAttrs;
-  inherit (lix.strings.predicates) hasPrefix;
-  inherit (lix.filesystem.construction) concat;
-  inherit (lix.filesystem.access) readFile;
-  inherit (lix.strings.transformation) escapeShellArg;
-  inherit (lix.toolkit) packages write;
+  inherit (__.attrsets.aggregation) recursiveUpdate;
+  inherit (__.attrsets.transformation) mapAttrs;
+  inherit (__.strings.predicates) hasPrefix;
+  inherit (__.filesystem.construction) concat;
+  inherit (__.filesystem.access) readFile;
+  inherit (__.strings.transformation) escapeShellArg;
+  inherit (__.toolkit) packages write;
 
   paths' = let
     inherit (config.xdg) configHome;
@@ -104,7 +104,7 @@ The parent wallpaper component composes these options and outputs under its engi
     '';
 
   hooks = import ./outputs/hooks.nix {
-    inherit cfg lix controller;
+    inherit cfg __ controller;
   };
 
   args = recursiveUpdate passthru {

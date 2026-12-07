@@ -1,5 +1,5 @@
-{lix, ...}: let
-  inherit (lix.attrsets) recursiveUpdate;
+{__, ...}: let
+  inherit (__.attrsets) recursiveUpdate;
 
   default = {
     machine = null;

@@ -1,7 +1,7 @@
 {
   config,
   host,
-  lix,
+  __,
   ...
 }: let
   context = mkContext {
@@ -9,8 +9,8 @@
     dom = "hardware";
     mod = "audio";
   };
-  inherit (lix.modules.construction) mkConfig mkContext;
-  inherit (lix.options.construction) mkEnable;
+  inherit (__.modules.construction) mkConfig mkContext;
+  inherit (__.options.construction) mkEnable;
 in
   mkConfig {
     inherit context;

@@ -1,12 +1,12 @@
 {
   config,
-  lix,
+  __,
   pkgs,
   ...
 }: let
-  inherit (lix.attrsets.construction) listToAttrs;
-  inherit (lix.modules.construction) mkContext mkConfig;
-  inherit (lix.sources.access) getExe;
+  inherit (__.attrsets.construction) listToAttrs;
+  inherit (__.modules.construction) mkContext mkConfig;
+  inherit (__.sources.access) getExe;
 
   context = mkContext {
     inherit config;

@@ -1,4 +1,4 @@
-{lix, ...}: let
+{__, ...}: let
   registry = import ./registry.nix;
 
   inputs = import ./inputs.nix {

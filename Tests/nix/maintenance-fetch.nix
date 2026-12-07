@@ -1,4 +1,4 @@
-{lix ? (import ../.. {}).libraries.default}: let
+{__ ? (import ../.. {}).libraries.default}: let
   pkgs = {
     fastfetch = {};
     nitch = {};
@@ -13,7 +13,7 @@
       };
   };
   paths.store.lib.sh = ../../Libraries/posix;
-  maintenance = lix.modules.core.software.mkMaintenance {
+  maintenance = __.modules.core.software.mkMaintenance {
     inherit pkgs paths;
     toolkit.write.binWith = name: runtimeInputs: text:
       pkgs.writeShellApplication {inherit name runtimeInputs text;};

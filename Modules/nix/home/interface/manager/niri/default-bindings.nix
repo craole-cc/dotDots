@@ -1,9 +1,9 @@
 {
   actions,
-  lix,
+  __,
 }: let
-  inherit (lix.attrsets.construction) listToAttrs;
-  inherit (lix.lists.construction) genList;
+  inherit (__.attrsets.construction) listToAttrs;
+  inherit (__.lists.construction) genList;
   bind = title: action: {
     action = actions action [];
     hotkey-overlay.title = title;

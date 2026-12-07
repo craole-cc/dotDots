@@ -2,12 +2,12 @@
   config,
   pkgs,
   style,
-  lix,
+  __,
   ...
 }: let
   inherit (config.xdg) configHome;
   inherit (pkgs) writeText;
-  inherit (lix.styles.palettes) mkKittyPalette;
+  inherit (__.styles.palettes) mkKittyPalette;
 in {
   kitty = {
     # Kitty loads DMS-generated dank-tabs.conf and dank-theme.conf when enabled.

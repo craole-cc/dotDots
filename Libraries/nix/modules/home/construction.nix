@@ -30,13 +30,13 @@
     external = {inherit mkHomeConfiguration mkHomeConfigurations mkHomeModules;};
   };
 
-  inherit (__.modules.home.users) mkUsers;
-  inherit (__.modules.evaluation) extend;
-  inherit (__.attrsets.transformation) mapAttrs;
   inherit (__.attrsets.access) attrNames;
+  inherit (__.attrsets.transformation) mapAttrs;
   inherit (__.debug.assertions) withContext;
   inherit (__.lists.predicates) isIn;
   inherit (__.modules.args) mkExtraSpecialArgs;
+  inherit (__.modules.construction) mkDefault;
+  inherit (__.modules.home.users) mkUsers;
   inherit (__.strings.construction) concat;
 
   /**
@@ -68,13 +68,17 @@
     ...
   }: {
     home-manager = {
-      inherit
-        backupFileExtension
-        overwriteBackup
-        useGlobalPkgs
-        useUserPackages
-        ;
+      inherit backupFileExtension overwriteBackup useGlobalPkgs useUserPackages;
       extraSpecialArgs = mkExtraSpecialArgs {inherit specialArgs;};
+      sharedModules = [
+        {
+          manual = {
+            manpages.enable = mkDefault false;
+            html.enable = mkDefault false;
+            json.enable = mkDefault false;
+          };
+        }
+      ];
       users = mkUsers {inherit inputs modules host;};
     };
   };
@@ -118,7 +122,10 @@
         }; primaryName;
     in
       inputs.home-manager.lib.homeManagerConfiguration {
-        modules = [specs.${primary}];
+        modules = [
+          specs.${primary}
+          {manual.manpages.enable = mkDefault false;}
+        ];
         pkgs = inputs.nixpkgs.legacyPackages.${host.system};
         extraSpecialArgs = mkExtraSpecialArgs (context // {inherit host;});
       })

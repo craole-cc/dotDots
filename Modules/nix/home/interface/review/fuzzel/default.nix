@@ -1,15 +1,15 @@
 {
   config,
   lib,
-  lix,
+  __,
   user,
   pkgs,
   top,
   ...
 }: let
-  inherit (lix.modules.core.staging) mkStaged;
+  inherit (__.modules.core.staging) mkStaged;
   inherit (lib.modules) mkMerge;
-  inherit (lix.applications.generators) userApplicationConfig;
+  inherit (__.applications.generators) userApplicationConfig;
 
   cfg = userApplicationConfig {
     inherit user pkgs config;

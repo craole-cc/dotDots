@@ -1,11 +1,11 @@
 {
   host,
-  lix,
+  __,
   pkgs,
   ...
 }: let
   inherit (host) stateVersion localisation;
-  inherit (lix.strings) toLower;
+  inherit (__.strings) toLower;
 in {
   catppuccin = {
     enable = true;

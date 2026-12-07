@@ -6,7 +6,7 @@ things to check if every suite starts failing at once.
 */
 args: harness: let
   inherit (harness) makeCase;
-  inherit (args.lix.debug) deepSeq tryEval;
+  inherit (args.__.debug) deepSeq tryEval;
 in [
   (
     makeCase "tryEval" "success" (tryEval 1) {

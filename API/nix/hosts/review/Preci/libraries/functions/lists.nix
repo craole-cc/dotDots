@@ -1,5 +1,5 @@
-{lix, ...}: let
-  inherit (lix.lists) unique;
+{__, ...}: let
+  inherit (__.lists) unique;
 
   mkMergedList = args: let
     #? See `mkMergedAttrs` for why these read different attributes.

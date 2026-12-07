@@ -1,12 +1,13 @@
 {
   dmsEnabled ? false,
   config,
-  lix,mkIf,
+  __,
+  mkIf,
   mkMerge,
   ...
 }: {
   programs = mkMerge [
-    (import ./lock.nix {inherit config lix;})
+    (import ./lock.nix {inherit config __;})
     # (import ./panel.nix)
     (import ./shot.nix)
   ];

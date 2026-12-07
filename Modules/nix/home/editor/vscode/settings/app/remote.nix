@@ -1,13 +1,13 @@
 {
   context,
   host,
-  lix,
+  __,
   mkEnable,
   user,
   ...
 }: let
-  inherit (lix.attrsets.construction) listToAttrs optionalAttrs;
-  inherit (lix.lists.construction) optional optionals;
+  inherit (__.attrsets.construction) listToAttrs optionalAttrs;
+  inherit (__.lists.construction) optional optionals;
   inherit (host.access.remote) ssh tailscale;
   inherit (user.firewall.tcp) ports;
 

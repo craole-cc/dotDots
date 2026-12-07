@@ -1,13 +1,13 @@
 {
   host,
   # lib,
-  lix,
+  __,
   pkgs,
   user,
   ...
 }: let
-  inherit (lix.attrsets.resolution) package;
-  inherit (lix.filesystem.traversal) importAll;
+  inherit (__.attrsets.resolution) package;
+  inherit (__.filesystem.traversal) importAll;
 in {
   home = {
     inherit (host) stateVersion;

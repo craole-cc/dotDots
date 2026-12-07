@@ -1,7 +1,7 @@
 {
   config,
   host,
-  lix,
+  __,
   pkgs,
   user,
   apps,
@@ -18,14 +18,14 @@
     mod = "hyprland";
   };
   inherit (context) cfg ctx;
-  inherit (lix.modules.construction) mkConfig mkContext mkIf mkMerge;
-  inherit (lix.options.construction) mkEnable mkOption;
-  inherit (lix.types.primitives) bool;
-  inherit (lix.lists.access) head;
-  inherit (lix.lists.construction) toList;
-  inherit (lix.lists.selection) filter;
-  inherit (lix.strings.construction) concat splitString toJSON;
-  inherit (lix.strings.transformation) escapeShellArg;
+  inherit (__.modules.construction) mkConfig mkContext mkIf mkMerge;
+  inherit (__.options.construction) mkEnable mkOption;
+  inherit (__.types.primitives) bool;
+  inherit (__.lists.access) head;
+  inherit (__.lists.construction) toList;
+  inherit (__.lists.selection) filter;
+  inherit (__.strings.construction) concat splitString toJSON;
+  inherit (__.strings.transformation) escapeShellArg;
 
   dmsEnabled = config.programs.dank-material-shell.enable or false;
   #? Source layout differs by provider: nixpkgs keeps the repo root in `src`
@@ -50,11 +50,11 @@
     );
 
   applicationBinds = import ./applications.nix {
-    inherit apps lix;
+    inherit apps __;
     inherit (keyboard) scratchpads;
   };
   keyboardBinds = import ./bindings.nix {
-    inherit keyboard lix;
+    inherit keyboard __;
     ghosttyEnabled = config.programs.ghostty.enable or false;
   };
 
@@ -241,7 +241,7 @@
 
   mkAddons = target:
     mkIf cfg.withAddons
-    (import ./addons {inherit config lix mkMerge mkIf dmsEnabled;}).${target};
+    (import ./addons {inherit config __ mkMerge mkIf dmsEnabled;}).${target};
 
   payload = {
     wayland.windowManager.hyprland = mkMerge [
@@ -262,7 +262,7 @@
       (import ./settings {
         inherit
           host
-          lix
+          __
           apps
           user
           keyboard

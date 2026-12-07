@@ -1,6 +1,6 @@
 {
   config,
-  lix,
+  __,
   user,
   inputs,
   pkgs,
@@ -11,23 +11,23 @@
   sub = "agents";
   mod = "codex";
 
-  inherit (lix.attrsets.aggregation) recursiveUpdate mergeSafe;
-  inherit (lix.attrsets.construction) optionalAttrs;
-  inherit (lix.filesystem.access) readFile;
-  inherit (lix.lists.aggregation) foldl';
-  inherit (lix.lists.predicates) isIn;
-  inherit (lix.schema.packages) selectedPackages;
-  inherit (lix.modules.construction) mkConfig mkContext mkIf mkMerge mkLayer;
-  inherit (lix.options.construction) mkEnable mkOption mkTrue;
-  inherit (lix.types.combinators) attrsOf either nullOr;
-  inherit (lix.types.primitives) anything lines path;
+  inherit (__.attrsets.aggregation) recursiveUpdate mergeSafe;
+  inherit (__.attrsets.construction) optionalAttrs;
+  inherit (__.filesystem.access) readFile;
+  inherit (__.lists.aggregation) foldl';
+  inherit (__.lists.predicates) isIn;
+  inherit (__.schema.packages) selectedPackages;
+  inherit (__.modules.construction) mkConfig mkContext mkIf mkMerge mkLayer;
+  inherit (__.options.construction) mkEnable mkOption mkTrue;
+  inherit (__.types.combinators) attrsOf either nullOr;
+  inherit (__.types.primitives) anything lines path;
 
   context = mkContext {inherit config dom sub mod;};
   inherit (context) cfg;
 
   collect = field:
     mergeSafe (map (part: part.${field} or {}) (map
-      (file: import file {inherit cfg dom host lix pkgs inputs user;})
+      (file: import file {inherit cfg dom host __ pkgs inputs user;})
       [
         ./hooks
         ./integrations

@@ -2,7 +2,7 @@
   config,
   host,
   lib,
-  lix,
+  __,
   pkgs,
   top,
   ...
@@ -15,7 +15,7 @@
   inherit (lib.attrsets) recursiveUpdate;
   inherit (lib.options) literalExpression mkEnableOption mkOption;
   inherit (lib.types) attrsOf anything str;
-  inherit (lix.modules.core.style) resolveThemes;
+  inherit (__.modules.core.style) resolveThemes;
 
   user = recursiveUpdate {
     interface.style.theme = {

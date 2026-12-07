@@ -1,7 +1,7 @@
 #? The host module tree.
 #?
 #? Only this host''s own modules are listed here. The registry groups -- NixOS
-#? (`lix.modules.core`) and Home Manager (`lix.modules.home`) -- are *gated*
+#? (`__.modules.core`) and Home Manager (`__.modules.home`) -- are *gated*
 #? through `context.modules`, which has already decided which registry entries
 #? this host asked for, and are added in the root `default.nix` where that
 #? record is in scope.

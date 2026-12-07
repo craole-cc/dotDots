@@ -2,22 +2,22 @@
   config,
   inputs,
   system,
-  lix,
+  __,
   user,
   pkgs,
   ...
 }: let
-  inherit (lix.lists.predicates) isIn;
-  inherit (lix.schema.packages) selectedPackages;
-  inherit (lix.packages.construction) hiPrio;
-  inherit (lix.modules.construction) mkConfig mkContext;
-  inherit (lix.options.construction) mkEnable mkOption;
-  inherit (lix.types.primitives) package str port;
-  inherit (lix.types.combinators) listOf;
-  inherit (lix.strings.transformation) escapeShellArg escapeShellArgs;
-  inherit (lix.strings.construction) toJSON;
-  inherit (lix.filesystem.access) readFile;
-  inherit (lix.toolkit.binaries) rust-script;
+  inherit (__.lists.predicates) isIn;
+  inherit (__.schema.packages) selectedPackages;
+  inherit (__.packages.construction) hiPrio;
+  inherit (__.modules.construction) mkConfig mkContext;
+  inherit (__.options.construction) mkEnable mkOption;
+  inherit (__.types.primitives) package str port;
+  inherit (__.types.combinators) listOf;
+  inherit (__.strings.transformation) escapeShellArg escapeShellArgs;
+  inherit (__.strings.construction) toJSON;
+  inherit (__.filesystem.access) readFile;
+  inherit (__.toolkit.binaries) rust-script;
 
   dom = "ai";
   sub = "agents";

@@ -2,15 +2,15 @@
   configHome,
   config,
   inputs,
-  lix,
+  __,
   ...
 }: let
   inherit (inputs.home-manager.lib.hm.dag) entryBetween;
-  inherit (lix.attrsets.access) attrNames;
-  inherit (lix.attrsets.construction) listToAttrs;
-  inherit (lix.attrsets.transformation) filterAttrs;
-  inherit (lix.strings.transformation) escapeShellArg escapeShellArgs;
-  inherit (lix.toolkit.binaries) mkdirp mvt readlink;
+  inherit (__.attrsets.access) attrNames;
+  inherit (__.attrsets.construction) listToAttrs;
+  inherit (__.attrsets.transformation) filterAttrs;
+  inherit (__.strings.transformation) escapeShellArg escapeShellArgs;
+  inherit (__.toolkit.binaries) mkdirp mvt readlink;
   enabled = attrNames (filterAttrs (_: plugin: plugin.enable) config.programs.dank-material-shell.plugins);
 
   pluginPath = let

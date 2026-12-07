@@ -1,6 +1,6 @@
 {
   config,
-  lix,
+  __,
   host,
   ...
 }: let
@@ -11,10 +11,10 @@
   };
   inherit (context) cfg;
 
-  inherit (lix.modules.construction) mkConfig mkContext mkIf;
-  inherit (lix.options.construction) literalExpression mkEnable mkOption mkTrue;
-  inherit (lix.types.combinators) nullOr;
-  inherit (lix.types.primitives) float str;
+  inherit (__.modules.construction) mkConfig mkContext mkIf;
+  inherit (__.options.construction) literalExpression mkEnable mkOption mkTrue;
+  inherit (__.types.combinators) nullOr;
+  inherit (__.types.primitives) float str;
 
   loc = host.locale;
 in

@@ -1,8 +1,8 @@
-{lix, ...}: let
-  inherit (lix.attrsets) attrNames;
-  inherit (lix.strings) concatStringsSep replaceStrings stringLength substring toLower toUpper;
-  inherit (lix.lists) filter foldl' head tail toList unique;
-  inherit (lix.trivial) isNotEmpty;
+{__, ...}: let
+  inherit (__.attrsets) attrNames;
+  inherit (__.strings) concatStringsSep replaceStrings stringLength substring toLower toUpper;
+  inherit (__.lists) filter foldl' head tail toList unique;
+  inherit (__.trivial) isNotEmpty;
 
   showList = names:
     concatStringsSep ", " (
@@ -64,7 +64,7 @@
   #?
   #? This is the *shape* of a name, not its meaning. Turning `zen-twilight`
   #? into the key `twilight` is a different question, answered by an alias table
-  #? -- see `lix.strings.aliases`. Keeping the two apart is deliberate: shape
+  #? -- see `__.strings.aliases`. Keeping the two apart is deliberate: shape
   #? reduction is safe to apply to anything, whereas an alias is a judgement
   #? about one name.
   #?

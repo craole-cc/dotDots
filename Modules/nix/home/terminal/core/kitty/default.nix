@@ -1,18 +1,18 @@
 {
   config,
   options,
-  lix,
+  __,
   pkgs,
   style,
   user,
   ...
 }: let
-  inherit (lix.attrsets.aggregation) mergeSafe;
-  inherit (lix.applications.generators) userApplicationConfig;
-  inherit (lix.modules.construction) mkConfig mkContext mkLayer mkMerge;
-  inherit (lix.options.construction) mkEnable mkOption;
-  inherit (lix.lists.transformation) filter;
-  inherit (lix.toolkit) packages;
+  inherit (__.attrsets.aggregation) mergeSafe;
+  inherit (__.applications.generators) userApplicationConfig;
+  inherit (__.modules.construction) mkConfig mkContext mkLayer mkMerge;
+  inherit (__.options.construction) mkEnable mkOption;
+  inherit (__.lists.transformation) filter;
+  inherit (__.toolkit) packages;
   inherit (context) cfg;
 
   context = mkContext {
@@ -88,7 +88,7 @@ in
           shellAliases = resolved.home.shellAliases or {};
         };
       })
-      (import ./themes.nix {inherit context lix;})
+      (import ./themes.nix {inherit context __;})
     ];
     outputs = {
       programs.kitty = {inherit (cfg) enable package settings extraConfig;};

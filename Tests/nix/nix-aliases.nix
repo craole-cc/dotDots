@@ -1,7 +1,7 @@
-{lix ? (import ../.. {}).libraries.default}: let
-  inherit (lix) lib;
+{__ ? (import ../.. {}).libraries.default}: let
+  inherit (__) lib;
   moduleLix =
-    lix
+    __
     // {
       toolkit.commandsFor = _packages: {
         binaries = {};
@@ -18,10 +18,10 @@
       };
       toolkit.write.rust = _arguments: "/xin-test";
       modules =
-        lix.modules
+        __.modules
         // {
           construction =
-            lix.modules.construction
+            __.modules.construction
             // {
               mkContext = _arguments: {
                 cfg.repo = {
@@ -32,7 +32,7 @@
               mkConfig = specification: specification.outputs;
             };
           core =
-            lix.modules.core
+            __.modules.core
             // {
               software = {
                 mkNix = _arguments: {};
@@ -42,7 +42,7 @@
         };
     };
   module = import ../../Modules/nix/core/system/nix.nix {
-    lix = moduleLix;
+    __ = moduleLix;
     inherit (moduleLix) toolkit;
     config = {};
     host.class = "nixos";
@@ -65,7 +65,7 @@
   aliases = evaluated.config.environment.shellAliases;
   generic = import ../../Modules/nix/core/environment/aliases.nix {
     config = {};
-    lix =
+    __ =
       moduleLix
       // {
         modules =

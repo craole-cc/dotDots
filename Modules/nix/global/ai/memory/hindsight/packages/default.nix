@@ -1,6 +1,6 @@
 {
   pkgs,
-  lix,
+  __,
   lib,
   cfg,
   paths,
@@ -22,8 +22,8 @@
     writeShellApplication
     writeText
     ;
-  inherit (lix.filesystem.access) readFile;
-  inherit (lix.filesystem.construction) makeLibraryPath;
+  inherit (__.filesystem.access) readFile;
+  inherit (__.filesystem.construction) makeLibraryPath;
   inherit (lib) target tag set;
 
   runtime = cfg.hindsight.runtime or "podman";

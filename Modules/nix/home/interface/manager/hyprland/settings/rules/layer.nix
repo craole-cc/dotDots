@@ -1,5 +1,5 @@
-{lix, ...}: let
-  inherit (lix.strings.construction) concat;
+{__, ...}: let
+  inherit (__.strings.construction) concat;
   toRegex = list: "^(${concat "|" list})$";
   common = [
     "ags"

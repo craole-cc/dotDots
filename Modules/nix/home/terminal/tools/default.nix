@@ -1,1 +1,1 @@
-{lix, ...}: {imports = (lix.filesystem.traversal.importAllPaths ./.).value;}
+{__, ...}: {imports = (__.filesystem.traversal.importAllPaths ./.).value;}

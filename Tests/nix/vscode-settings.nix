@@ -1,14 +1,14 @@
 {
-  lix ? (import ../.. {}).libraries.default,
+  __ ? (import ../.. {}).libraries.default,
   pkgs ? import <nixpkgs> {},
   inputs ? {},
 }: let
-  inherit (lix) lib;
-  inherit (lix.applications.editors) flattenVSCodeSetting mkVSCodeSetting mkVSCodeSubFeature normalizeSettings;
-  inherit (lix.modules.construction) mkForce mkIf mkMerge;
-  inherit (lix.options.construction) mkEnable;
-  toolkit = lix.sources.toolkit.mkToolkit {inherit pkgs inputs;};
-  lix' = lix // {inherit toolkit;};
+  inherit (__) lib;
+  inherit (__.applications.editors) flattenVSCodeSetting mkVSCodeSetting mkVSCodeSubFeature normalizeSettings;
+  inherit (__.modules.construction) mkForce mkIf mkMerge;
+  inherit (__.options.construction) mkEnable;
+  toolkit = __.sources.toolkit.mkToolkit {inherit pkgs inputs;};
+  __' = __ // {inherit toolkit;};
   context = {
     dom = "editor";
     sub = null;
@@ -16,7 +16,7 @@
     wantsDmsShell.condition = false;
   };
   entryArgs = {
-    lix = lix';
+    __ = __';
     inherit context mkEnable;
     requires = _name: true;
   };
@@ -88,7 +88,7 @@
     (lib.evalModules {
       modules = [
         {
-          options.settings = lib.mkOption {type = lix'.toolkit.types.formats.json;};
+          options.settings = lib.mkOption {type = __'.toolkit.types.formats.json;};
           config.settings = value;
         }
       ];

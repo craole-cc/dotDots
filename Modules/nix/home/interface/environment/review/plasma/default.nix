@@ -1,6 +1,6 @@
 {
   lib,
-  lix,
+  __,
   user,
   config,
   nixosConfig,
@@ -9,7 +9,7 @@
   top,
   ...
 }: let
-  inherit (lix.modules.core.staging) mkStaged;
+  inherit (__.modules.core.staging) mkStaged;
   app = "plasma";
   alt = "kde";
   opt = [
@@ -20,7 +20,7 @@
 
   inherit (lib.modules) mkMerge;
   inherit (lib.attrsets) optionalAttrs;
-  inherit (lix.lists.predicates) isIn;
+  inherit (__.lists.predicates) isIn;
   isAllowed = isIn (user.interface.desktopEnvironment or null) opt;
 
   packages = import ./packages.nix {inherit pkgs;};

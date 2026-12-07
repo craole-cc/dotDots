@@ -1,9 +1,9 @@
-{lix, ...}: let
-  inherit (lix.attrsets) recursiveUpdate;
-  inherit (lix.attrsets) attrValues;
-  inherit (lix.lists) concatLists filter isList unique;
-  inherit (lix.packages) resolvePackageGroups;
-  inherit (lix.strings) aliasOf;
+{__, ...}: let
+  inherit (__.attrsets) recursiveUpdate;
+  inherit (__.attrsets) attrValues;
+  inherit (__.lists) concatLists filter isList unique;
+  inherit (__.packages) resolvePackageGroups;
+  inherit (__.strings) aliasOf;
 
   default = {
     allowUnfree = true;

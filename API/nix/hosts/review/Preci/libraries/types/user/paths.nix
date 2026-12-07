@@ -1,7 +1,7 @@
-{lix, ...}: let
-  inherit (lix.attrsets) recursiveUpdate mapAttrs;
-  inherit (lix.debug) requireNonEmpty;
-  inherit (lix.strings) concatStringsSep;
+{__, ...}: let
+  inherit (__.attrsets) recursiveUpdate mapAttrs;
+  inherit (__.debug) requireNonEmpty;
+  inherit (__.strings) concatStringsSep;
 
   default = {
     roots = {

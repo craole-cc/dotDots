@@ -1,7 +1,7 @@
 {
   config,
   host,
-  lix,
+  __,
   ...
 }: let
   context = mkContext {
@@ -11,11 +11,11 @@
   };
   inherit (context) cfg;
 
-  inherit (lix.attrsets.transformation) mapAttrs;
-  inherit (lix.attrsets.construction) optionalAttrs;
-  inherit (lix.modules.construction) mkConfig mkContext mkIf;
-  inherit (lix.options.construction) mkEnable mkOption;
-  inherit (lix.types.primitives) bool;
+  inherit (__.attrsets.transformation) mapAttrs;
+  inherit (__.attrsets.construction) optionalAttrs;
+  inherit (__.modules.construction) mkConfig mkContext mkIf;
+  inherit (__.options.construction) mkEnable mkOption;
+  inherit (__.types.primitives) bool;
 
   hw = host.hardware;
   inherit (host) storage;

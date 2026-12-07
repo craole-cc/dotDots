@@ -1,7 +1,7 @@
 {
   config,
   host,
-  lix,
+  __,
   pkgs,
   ...
 }: let
@@ -11,22 +11,22 @@
   context = mkContext {inherit config dom sub mod;};
   inherit (context) cfg;
 
-  inherit (lix.attrsets.aggregation) recursiveUpdate;
-  inherit (lix.attrsets.access) attrNames;
-  inherit (lix.attrsets.construction) genAttrs;
-  inherit (lix.lists.access) head tail;
-  inherit (lix.lists.aggregation) concatMap;
-  inherit (lix.lists.construction) optional asList;
-  inherit (lix.lists.predicates) isIn;
-  inherit (lix.lists.transformation) filter unique;
-  inherit (lix.modules.construction) mkConfig mkContext;
-  inherit (lix.options.construction) mkEnable mkOption;
-  inherit (lix.schema.packages) selectedPackages;
-  inherit (lix.toolkit) packages;
-  inherit (lix.types.combinators) attrsOf listOf nullOr;
-  inherit (lix.types.primitives) port package str;
-  inherit (lix.types.predicates) isString;
-  inherit (lix.content.emptiness) isNotEmpty;
+  inherit (__.attrsets.aggregation) recursiveUpdate;
+  inherit (__.attrsets.access) attrNames;
+  inherit (__.attrsets.construction) genAttrs;
+  inherit (__.lists.access) head tail;
+  inherit (__.lists.aggregation) concatMap;
+  inherit (__.lists.construction) optional asList;
+  inherit (__.lists.predicates) isIn;
+  inherit (__.lists.transformation) filter unique;
+  inherit (__.modules.construction) mkConfig mkContext;
+  inherit (__.options.construction) mkEnable mkOption;
+  inherit (__.schema.packages) selectedPackages;
+  inherit (__.toolkit) packages;
+  inherit (__.types.combinators) attrsOf listOf nullOr;
+  inherit (__.types.primitives) port package str;
+  inherit (__.types.predicates) isString;
+  inherit (__.content.emptiness) isNotEmpty;
 
   defaults = {
     cfg = host.ai.${mod};
