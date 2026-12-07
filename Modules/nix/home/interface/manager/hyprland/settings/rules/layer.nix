@@ -1,6 +1,6 @@
-{lib, ...}: let
-  inherit (lib.strings) concatStringsSep;
-  toRegex = list: "^(${concatStringsSep "|" list})$";
+{lix, ...}: let
+  inherit (lix.strings.construction) concat;
+  toRegex = list: "^(${concat "|" list})$";
   common = [
     "ags"
     "calendar"

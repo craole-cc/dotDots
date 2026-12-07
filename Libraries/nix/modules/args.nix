@@ -62,11 +62,11 @@
     apiPath ? args.api or null,
     host ? {},
     inputs ? {},
-    libName ? null,
+    libName ? args.names.lib or __defaults.names.lib,
     libPath ? args.libDir or null,
     pkgs ? null,
     self ? null,
-    srcName ? null,
+    srcName ? args.names.src or __defaults.names.src,
     srcPath ? args.src or null,
     ...
   } @ args: let
@@ -94,6 +94,7 @@
             inherit (resolved) inputs;
             inherit host pkgs;
           };
+          "${libName}" = __;
         };
       lib = mkLib {
         inherit (resolved) inputs;

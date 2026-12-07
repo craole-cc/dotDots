@@ -1,7 +1,6 @@
 {
   apps,
   host,
-  lib,
   lix,
   keyboard,
   style,
@@ -10,29 +9,16 @@
   withRules ? true,
   ...
 }: let
-  inherit (lib.modules) mkIf;
+  inherit (lix.modules.construction) mkIf;
 in {
   settings = mkMerge [
     (import ./core.nix {inherit apps keyboard;})
     (import ./io.nix {
-      inherit
-        apps
-        host
-        lix
-        lib
-        ;
+      inherit apps host lix;
       keyboard = keys;
     })
     (mkIf withRules (
-      import ./rules {
-        inherit
-          apps
-          keyboard
-          lib
-          style
-          mkMerge
-          ;
-      }
+      import ./rules {inherit apps keyboard lix style mkMerge;}
     ))
   ];
 }

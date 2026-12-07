@@ -1,8 +1,7 @@
 {
   dmsEnabled ? false,
   config,
-  lix,
-  lib,
+  lix,mkIf,
   mkMerge,
   ...
 }: {
@@ -13,9 +12,9 @@
   ];
 
   services = mkMerge [
-    (lib.mkIf (!dmsEnabled) (import ./idle.nix))
+    (mkIf (!dmsEnabled) (import ./idle.nix))
     (import ./paper.nix {})
-    (lib.mkIf (!dmsEnabled) (import ./polkit.nix))
+    (mkIf (!dmsEnabled) (import ./polkit.nix))
     # // (import ./shell.nix)
     (import ./sunset.nix)
     # {

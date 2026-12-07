@@ -3,7 +3,7 @@
   excludedDirs ? [],
   excludedFiles ? [],
   excludedPatterns ? [],
-  allowAliases ? false,
+  allowAliases ? true,
   allowTests ? false,
   paths ? {},
   host ? {},

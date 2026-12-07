@@ -54,15 +54,15 @@ in
       #? Test structure exists
       hasValues = mkTest {
         desired = true;
-        outcome = hasAttrByPath ["enums" "developmentLanguages" "values"] _;
+        outcome = hasAttrByPath ["enums" "developmentLanguages" "values"] __;
       };
       hasValidator = mkTest {
         desired = true;
-        outcome = hasAttrByPath ["enums" "developmentLanguages" "validator"] _;
+        outcome = hasAttrByPath ["enums" "developmentLanguages" "validator"] __;
       };
       hasRootAlias = mkTest {
         desired = true;
-        outcome = hasAttrByPath ["enums" "developmentLanguages"] _;
+        outcome = hasAttrByPath ["enums" "developmentLanguages"] __;
       };
 
       #? Test actual functionality
@@ -80,11 +80,11 @@ in
         desired = true;
         outcome =
           true
-          && hasAttrByPath ["enums" "developmentLanguages"] _
-          && hasAttrByPath ["enums" "hostFunctionalities"] _
-          && hasAttrByPath ["enums" "userRoles"] _
-          && hasAttrByPath ["enums" "bootLoaders"] _
-          && hasAttrByPath ["enums" "shells"] _;
+          && hasAttrByPath ["enums" "developmentLanguages"] __
+          && hasAttrByPath ["enums" "hostFunctionalities"] __
+          && hasAttrByPath ["enums" "userRoles"] __
+          && hasAttrByPath ["enums" "bootLoaders"] __
+          && hasAttrByPath ["enums" "shells"] __;
       };
 
       # Test enum count

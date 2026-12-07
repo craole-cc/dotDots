@@ -1,24 +1,7 @@
 {lib}: let
   inherit (lib.attrsets) attrNames listToAttrs optionalAttrs;
-  inherit
-    (lib.lists)
-    filter
-    head
-    uniqueStrings
-    ;
-  inherit
-    (lib.strings)
-    concatStrings
-    hasPrefix
-    optionalString
-    removePrefix
-    removeSuffix
-    splitString
-    stringLength
-    substring
-    toLower
-    toUpper
-    ;
+  inherit (lib.lists) filter head uniqueStrings;
+  inherit (lib.strings) concatStrings hasPrefix optionalString removePrefix removeSuffix splitString stringLength substring toLower toUpper;
 
   capitalize = input:
     optionalString (input != "" && input != null) (
@@ -99,15 +82,7 @@
   in
     functions
     // mkAliases functions
-    # // optionalAttrs (doc != null || doc != "") {_docs = doc;}
-    # // optionalAttrs (tests != {} || tests != null) {__tests = tests;}
-    optionalAttrs
-    (doc != null || doc != "")
-    {_docs = doc;}
-    optionalAttrs
-    (tests != {} || tests != null)
-    {__tests = tests;}
-    {__rootAliases = mkExternal functions;};
-in {
-  inherit mkModuleExports toSingular;
-}
+    // optionalAttrs (doc != null && doc != "") {_docs = doc;}
+    // optionalAttrs (tests != null && tests != {}) {__tests = tests;}
+    // {__rootAliases = mkExternal functions;};
+in {inherit mkModuleExports toSingular;}
