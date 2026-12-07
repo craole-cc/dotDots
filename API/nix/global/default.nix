@@ -27,7 +27,6 @@
 
     home = [
       "age"
-      "niri-float-sticky"
       "caelestia"
       "catppuccin"
       "dank-material-shell"
@@ -37,8 +36,10 @@
       "hermes-agent"
       "home-manager"
       "llm-agents"
+      "niri-float-sticky"
       "noctalia-shell"
       "nvf"
+      "pi"
       "plasma"
       "quickshell"
       "treefmt"

@@ -4,7 +4,7 @@ let
     "chatgpt"
     "claude-desktop"
     "deepseek"
-    "hermes-desktop"
+    # "hermes-desktop"
     "claude-code"
     "codex"
     "ollama"

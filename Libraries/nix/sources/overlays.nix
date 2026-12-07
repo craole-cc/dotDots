@@ -115,10 +115,17 @@
       (fromInputs {inherit packages;})
     ]
     ++ (with inputs; [
-      (rust-overlay.overlays.default or (_: _: {}))
       (chaotic.overlays.default or (_: _: {}))
       (codex.overlays.default or (_: _: {}))
-    ]);
+      (pi.overlays.default or (_: _: {}))
+      (rust-overlay.overlays.default or (_: _: {}))
+    ])
+    ++ [
+      # nixpkgs calls it pi-coding-agent; point that name at the flake's build.
+      (_final: prev: {
+        pi-coding-agent = packages.pi.${systemOf prev}.default;
+      })
+    ];
 
   mkAll = {
     config,

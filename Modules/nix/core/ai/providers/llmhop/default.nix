@@ -1,7 +1,7 @@
 {
+  __,
   config,
   host,
-  __,
   pkgs,
   ...
 }: let
@@ -202,8 +202,8 @@ in
     outputs = {
       services.${mod} = {
         gateway = {
-          type = "llmhop";
-          llmhop.listen.default = {
+          enable = true;
+          listen.default = {
             inherit (cfg) host port;
             openFirewall = cfg.allowRemoteAccess;
           };
