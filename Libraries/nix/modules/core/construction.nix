@@ -113,6 +113,7 @@
             ++ [core]
             ++ (host.imports or [])
             ++ [paths.repo.mod.default.store]
+            ++ [{nixpkgs = {inherit (specialArgs) overlays;};}]
             ++ [{config._module.args = specialArgs;}];
         };
       in

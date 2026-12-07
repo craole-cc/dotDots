@@ -344,14 +344,6 @@
         ];
       };
 
-      rust-overlay = {
-        names = [
-          "rustOverlay"
-          "rust-overlay"
-          "oxalica"
-        ];
-      };
-
       noctalia-shell = {
         names = [
           "shellNoctalia"
@@ -373,6 +365,17 @@
         ];
       };
 
+      pi = {
+        names = [
+          "piAgent"
+          "pi-agent"
+          "piCodingAgent"
+          "pi-coding-agent"
+          "pi-mono"
+          "pi"
+        ];
+      };
+
       plasma = {
         names = [
           "shellPlasma"
@@ -391,6 +394,14 @@
           "qmlshell"
           "quick"
           "quickshell"
+        ];
+      };
+
+      rust-overlay = {
+        names = [
+          "rustOverlay"
+          "rust-overlay"
+          "oxalica"
         ];
       };
 

@@ -288,6 +288,7 @@
       flake = false;
     };
     hermes = {
+      rev = "83b889e7d45edebd7470ea4847a4edacef946a7b";
       repo = "hermes-agent";
       owner = "NousResearch";
       type = "github";

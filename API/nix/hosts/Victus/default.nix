@@ -5,7 +5,7 @@ let
   admin = "craole"; #? Primary admin user
   cloudAi = [
     "pi"
-    "hermes-desktop"
+    # "hermes-desktop"
     "chatgpt"
     "claude-desktop"
     "claude-code"
@@ -69,11 +69,13 @@ in {
     };
   };
   #? Host-scoped stable SOT read-only MCP launcher; its identity is tied to this checkout root.
-  ai.hermes = {homeDirectory, ...}: {
-    settings.mcp_servers."source-of-truth" = {
-      command = "${homeDirectory}/.local/state/sot/vault/efef607624b94949/mcp-client";
-      args = [];
-      enabled = true;
+  ai = {
+    hermes = {homeDirectory, ...}: {
+      settings.mcp_servers."source-of-truth" = {
+        command = "${homeDirectory}/.local/state/sot/vault/efef607624b94949/mcp-client";
+        args = [];
+        enabled = true;
+      };
     };
   };
 
@@ -342,7 +344,7 @@ in {
       "podman-compose"
       "buildah"
       "skopeo"
-      "hadolint"
+      # "hadolint"
       "dive"
     ];
     media = ["mpv" "ffmpeg" "imv"];

@@ -30,11 +30,11 @@
     };
   };
 
-  inherit (__.sources.inputs) mkInputs;
-  inherit (__.filesystem.paths) normalizePath;
-  inherit (__.attrsets.construction) genAttrs;
+  inherit (__.attrsets.construction) genAttrs optionalAttrs;
   inherit (__.content.emptiness) isEmpty;
+  inherit (__.filesystem.paths) normalizePath;
   inherit (__.lists.construction) optionals;
+  inherit (__.sources.inputs) mkInputs;
   classes = ["nixos" "darwin" "home-manager"];
 
   /**
@@ -88,27 +88,27 @@
           (dux-plugins.nixosModules.default or {})
           (home-manager.nixosModules.home-manager or {})
           (
-            if llmhop ? nixosModules.default
-            then let
+            optionalAttrs (llmhop ? nixosModules.default)
+            (let
               core = "${llmhop}/nix/modules/core.nix";
             in {
               imports = [
-                llmhop.nixosModules.default
-                ({
-                    config,
-                    lib,
-                    pkgs,
-                    ...
-                  } @ args: let
-                    module = import core args;
-                  in
-                    module // {meta = removeAttrs module.meta ["doc"];})
+                (llmhop.nixosModules.default or {})
+                # llmhop.nixosModules.default
+                # ({
+                #     config,
+                #     lib,
+                #     pkgs,
+                #     ...
+                #   } @ args: let
+                #     module = import core args;
+                #   in
+                #     module // {meta = removeAttrs module.meta ["doc"];})
               ];
               # llmhop's internal guide lacks the heading IDs required by
               # nixos-render-docs. Keep its options, but omit that chapter.
               disabledModules = [core];
-            }
-            else {}
+            })
           )
           (niri.nixosModules.default or {})
           (stylix.nixosModules.stylix or {})

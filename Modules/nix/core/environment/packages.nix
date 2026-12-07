@@ -309,7 +309,16 @@ in
 
     outputs = mkIf cfg.enable {
       nixpkgs.overlays = [
-        inputs."rust-overlay".overlays.default
+        # inputs."rust-overlay".overlays.default
+
+        # #> Use pi from the flake input instead of nixpkgs.
+        # (_final: previous: let
+        #   pi = inputs.pi.packages.${previous.stdenv.hostPlatform.system}.default;
+        # in {
+        #   inherit pi;
+        #   pi-coding-agent = pi;
+        # })
+
         # nu-lint's Nushell dependencies link SQLite, absent from its inputs.
         (final: previous: {
           nu-lint = previous.nu-lint.overrideAttrs (old: {
