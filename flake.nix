@@ -264,11 +264,6 @@
       owner = "numtide";
       type = "github";
     };
-    hermes = {
-      repo = "hermes-agent";
-      owner = "NousResearch";
-      type = "github";
-    };
     codex = {
       repo = "codex-cli-nix";
       owner = "sadjow";
@@ -292,12 +287,23 @@
       type = "github";
       flake = false;
     };
-
+    hermes = {
+      repo = "hermes-agent";
+      owner = "NousResearch";
+      type = "github";
+    };
     llmhop = {
       repo = "llmhop";
       owner = "mirkolenz";
       type = "github";
       inputs.nixpkgs.follows = "nixPackagesUnstable";
+    };
+    pi = {
+      ref = "stable";
+      repo = "pi";
+      owner = "earendil-works";
+      type = "github";
+      # inputs.nixpkgs.follows = "nixPackagesUnstable";
     };
 
     rustOverlay = {
