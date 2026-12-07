@@ -64,12 +64,15 @@
     inputs ? {},
     names ? [],
   }: let
-    default = __defaults.inputs.${target};
+    selection = (mkInputs inputs).selection.${target};
+    exclude = (__defaults.inputs.${target}.exclude or {}).packages or [];
   in
     mkOne {
       inherit inputs;
-      inherit (default) attrs;
-      names = default.names ++ names;
+      inherit (selection) attrs;
+      names =
+        filter (name: !(elem name exclude))
+        (unique (selection.names ++ names));
     };
   mkCore = _mk "core";
   mkHome = _mk "home";

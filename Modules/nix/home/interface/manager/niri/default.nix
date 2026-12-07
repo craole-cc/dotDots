@@ -1,13 +1,13 @@
 {
+  __,
+  apps,
   config,
   host,
+  inputs,
   keyboard,
-  __,
   pkgs,
   style,
-  apps,
   user,
-  inputs,
   ...
 }: let
   dom = "interface";
@@ -17,7 +17,7 @@
 
   #> The home-manager module declares `wayland.windowManager.niri`, not
   #> `programs.niri` (that one is NixOS-only).
-  package = pkgs.niri;
+  package = pkgs.fromInputs.${mod}.niri-unstable or pkgs.${mod};
 
   inherit (context) cfg ctx;
   inherit (__.attrsets.access) attrNames;
