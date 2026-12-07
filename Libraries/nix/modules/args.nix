@@ -53,10 +53,24 @@
   in {inherit doc exports functions;};
   inherit (__.attrsets.access) getAttrFromPath;
   inherit (__.attrsets.construction) optionalAttrs;
+  inherit (__.attrsets.aggregation) mergeSafe;
   inherit (__.lists.construction) optional optionals;
+  inherit (__.lists.transformation) filter;
   inherit (__.lists.predicates) isIn;
   inherit (__.sources.inputs) mkInputs mkLib mkLibs;
   inherit (__.tools.construction) mkToolkit;
+
+  mkFlatLib = {
+    libraries,
+    order ? ["nixpkgs" "home-manager"],
+  }:
+    mergeSafe (
+      map (n: libraries.${n}) (filter (n: libraries ? ${n}) order)
+      ++ [
+        (removeAttrs __ ["extend" "seed" "__unfix__" "unfix" "__rootAliases"])
+        (removeAttrs libraries ["default"])
+      ]
+    );
 
   mkFlakeArgs = {
     apiPath ? args.api or null,
@@ -101,9 +115,11 @@
         lib = args.lib or null;
       };
     };
+    inherit (resolved) libraries;
   in
     {
-      inherit (resolved) libraries lib inputs;
+      inherit (resolved) lib inputs;
+      libraries = libraries // {default = mkFlatLib {inherit libraries;};};
       self =
         if self != null
         then self
@@ -154,16 +170,20 @@
     // {
       inherit libraries;
       inherit (libraries) toolkit;
-      "${flake.names.lib}" = __ // libraries;
+      "${flake.names.lib}" = libraries.default;
+      __ = libraries.default;
     }
     // extraArgs;
 
   mkExtraSpecialArgs = args: let
     specialArgs = args.specialArgs or (mkSpecialArgs args);
-    inherit (specialArgs.libraries) home-manager;
+    lib = specialArgs.libraries.default;
   in
     specialArgs
-    // {inherit (home-manager.dag) entryBefore entryBetween entryAfter;};
+    // {
+      inherit lib;
+      inherit (lib.dag) entryBefore entryBetween entryAfter;
+    };
 
   # argsOf = host: let
   #   #   hostArgs = import paths.repo.src.store (
