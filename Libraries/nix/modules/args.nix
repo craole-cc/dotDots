@@ -1,7 +1,6 @@
 {
   __,
   __defaults,
-  name ? __defaults.names.lib,
   ...
 }: let
   meta = let
@@ -52,103 +51,118 @@
       store = functions;
     };
   in {inherit doc exports functions;};
-  inherit (__.attrsets.access) attrNames attrValues getAttrFromPath;
-  inherit (__.attrsets.aggregation) recursiveUpdate mergeSafe;
-  inherit (__.attrsets.construction) genAttrs listToAttrs optionalAttrs;
-  inherit (__.attrsets.predicates) isDerivation;
-  inherit (__.attrsets.transformation) filterAttrs mapAttrs mapAttrsRecursiveCond setAttrByPath;
-  inherit (__.debug.assertions) withContext;
-  inherit (__.hardware.system) getSystems;
-  inherit (__.lists.access) tail;
-  inherit (__.lists.construction) concatLists optional optionals;
-  inherit (__.lists.predicates) all elem isIn;
-  inherit (__.modules.construction) mkIf mkMerge mkOverride;
-  inherit (__.modules.evaluation) evalModules extend;
-  inherit (__.modules.assembly) mkConfigurations mkUtilities;
-  inherit (__.configuration.core) mkCoreConfiguration;
-  inherit (__.modules.home.users) mkUsers;
-  inherit (__.options.construction) mkOption mkOptionType;
-  inherit (__.schema.construction) mkSchema;
-  inherit (__.sources.modules) modulesByClass;
-  inherit (__.sources.inputs) mkInputs mkLib;
-  inherit (__.strings.construction) concat;
-  inherit (__.strings.transformation) toPascal;
+  inherit (__.attrsets.access) getAttrFromPath;
+  inherit (__.attrsets.construction) optionalAttrs;
+  inherit (__.lists.construction) optional optionals;
+  inherit (__.lists.predicates) isIn;
+  inherit (__.sources.inputs) mkInputs mkLib mkLibs;
   inherit (__.tools.construction) mkToolkit;
 
   mkFlakeArgs = {
-    self ? null,
-    inputs ? {},
-    srcPath ? args.src or null,
     apiPath ? args.api or null,
-    libPath ? args.libDir or null,
-    srcName ? null,
+    host ? {},
+    inputs ? {},
     libName ? null,
+    libPath ? args.libDir or null,
+    pkgs ? null,
+    self ? null,
+    srcName ? null,
+    srcPath ? args.src or null,
     ...
   } @ args: let
     resolved = {
       inputs = mkInputs (
-        {inherit inputs;}
-        // removeAttrs args ["self" "srcPath" "apiPath" "libPath" "srcName" "libName" "api" "src"]
+        {inputs = inputs.__meta.defined or inputs;}
+        // removeAttrs args [
+          "api"
+          "apiPath"
+          "host"
+          "inputs"
+          "libName"
+          "libPath"
+          "pkgs"
+          "self"
+          "src"
+          "srcName"
+          "srcPath"
+        ]
       );
+      libraries =
+        mkLibs resolved.inputs
+        // {
+          toolkit = mkToolkit {
+            inherit (resolved) inputs;
+            inherit host pkgs;
+          };
+        };
       lib = mkLib {
         inherit (resolved) inputs;
         lib = args.lib or null;
       };
     };
-    rawInputs = resolved.inputs.__meta.defined;
   in
     {
-      inherit (resolved) lib;
-      inputs = rawInputs;
+      inherit (resolved) libraries lib inputs;
       self =
         if self != null
         then self
-        else rawInputs.self or null;
+        else resolved.inputs.__meta.defined.self or null;
     }
     // optionalAttrs (args ? inputMap) {inherit (args) inputMap;}
     // optionalAttrs (args ? nixpkgsTag) {inherit (args) nixpkgsTag;}
     // optionalAttrs (srcPath != null) {paths.repo.src.store = srcPath;}
     // optionalAttrs (apiPath != null) {paths.repo.api.default.store = apiPath;}
     // optionalAttrs (libPath != null) {paths.repo.lib.default.store = libPath;}
-    // optionalAttrs (srcName != null || libName != null) {
+    // {
       names =
-        optionalAttrs (srcName != null) {src = srcName;}
+        (__defaults.names or {})
+        // (args.names or {})
+        // optionalAttrs (srcName != null) {src = srcName;}
         // optionalAttrs (libName != null) {lib = libName;};
     };
 
-  mkHostArgs = {
-    inputs,
-    host ? {},
-    paths ? __defaults.paths,
+  mkSpecialArgs = {
+    host,
     top ? __defaults.names.top or "_",
-    passthru ? {},
-    extra ? {},
+    extraArgs ? {},
     ...
-  }: let
-    hostArgs = import paths.repo.src.store (passthru // {inherit host top;} // host);
+  } @ args: let
+    flake = mkFlakeArgs args;
+    src =
+      flake.paths.repo.src.store
+      or args.paths.repo.src.store
+      or __defaults.paths.repo.src.store;
 
-    toolkit = mkToolkit {
-      inherit inputs host;
-      inherit (hostArgs) pkgs;
-    };
+    context = import src (args // flake // {inherit host top;} // host);
 
-    hm = inputs.home-manager.lib.hm or {};
-    lib = extend (_self: _super: {inherit hm;});
-
-    specialArgs =
-      removeAttrs hostArgs ["config" "lib" name "name" "options" "pkgs"]
-      // {
-        inherit toolkit;
-        ${name} = __ // {inherit toolkit;};
-      }
-      // extra;
-
-    extraSpecialArgs =
-      specialArgs
-      // {inherit lib;}
-      // optionalAttrs (hm ? dag) {inherit (hm.dag) entryBefore entryBetween entryAfter;};
+    # Second pass, now that the host's own `pkgs` exists. The first pass's
+    # toolkit is lazy and never forced, so its `mkAll` fallback never runs.
+    resolved = mkFlakeArgs (args // {inherit (context) pkgs;});
+    inherit (resolved) libraries;
   in
-    hostArgs // {inherit hostArgs specialArgs extraSpecialArgs;};
+    removeAttrs context [
+      # Pass only the host context as extra module arguments. The module
+      # system owns these names; forwarding hostArgs wholesale would
+      # shadow evaluator values, expose incomplete state, or cause cycles.
+      "config" #? Evaluated configuration; passing it back would be recursive.
+      "lib" #? Owned by the module system; `libraries` carries the resolved libs, and Home Manager's extended lib is built in `mkExtraSpecialArgs`.
+      "name" #? Module identity supplied by the evaluator, not a host special argument.
+      "options" #? Evaluated option declarations; these belong to this module evaluation.
+      "pkgs" #? Package set is supplied by the evaluator and must match its platform/config.
+    ]
+    // {
+      inherit libraries;
+      inherit (libraries) toolkit;
+      "${flake.names.lib}" = __ // libraries;
+    }
+    // extraArgs;
+
+  mkExtraSpecialArgs = args: let
+    specialArgs = args.specialArgs or (mkSpecialArgs args);
+    inherit (specialArgs.libraries) home-manager;
+  in
+    specialArgs
+    // {inherit (home-manager.dag) entryBefore entryBetween entryAfter;};
 
   # argsOf = host: let
   #   #   hostArgs = import paths.repo.src.store (
@@ -164,57 +178,6 @@
   #   specialArgs = mkSpecialArgs {};
   #   # extraSpecialArgs
   # in {};
-
-  mkSpecialArgs = {
-    names ? __defaults.names,
-    paths ? __defaults.paths or {},
-    libName ? names.lib or "lix",
-    srcName ? names.top or "dots",
-    top ? srcName,
-    srcPath ? paths.repo.src.store,
-    src ? srcPath,
-    inputs,
-    api ? null,
-    schema ? mkSchema {inherit api;},
-    hosts ? schema.hosts or {},
-    hostName ? host.name or "example",
-    host ? {},
-    extra ? {},
-    ...
-  } @ args: let
-    resolved = {
-      inherit inputs top;
-      extraArgs = removeAttrs (args // extra) [];
-      paths = recursiveUpdate resolved.paths paths;
-      host = import src (recursiveUpdate host hosts.${hostName});
-      libraries = let
-        lix = __;
-        toolkit = mkToolkit {inherit (resolved) inputs host pkgs;};
-        home-manager = inputs.home-manager.lib.hm or {};
-      in {
-        inherit lix toolkit home-manager;
-        all = mergeSafe [home-manager lix toolkit];
-      };
-      modules = modulesByClass inputs;
-    };
-  in
-    removeAttrs (resolved // {${libName} = resolved.libraries.all;}) [
-      # Pass only the host context as extra module arguments. The module
-      # system owns these names; forwarding hostArgs wholesale would
-      # shadow evaluator values, expose incomplete state, or cause cycles.
-      "config" #? Evaluated configuration; passing it back would be recursive.
-      "lib" #? Supplied by the module system and extended separately for Home Manager.
-      name #? Replaced below with the toolkit-augmented library namespace.
-      "name" #? Module identity supplied by the evaluator, not a host special argument.
-      "options" #? Evaluated option declarations; these belong to this module evaluation.
-      "pkgs" #? Package set is supplied by the evaluator and must match its platform/config.
-    ];
-
-  mkExtraSpecialArgs = specialArgs:
-    specialArgs
-    // optionalAttrs specialArgs.libraries.home-manager.hm.dag {
-      inherit (specialArgs.libraries.home-manager.hm.dag) entryBefore entryBetween entryAfter;
-    };
 
   mkModuleArgs = {
     config,

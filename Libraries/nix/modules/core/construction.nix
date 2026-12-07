@@ -37,8 +37,8 @@
   inherit (__.attrsets.construction) optionalAttrs;
   inherit (__.attrsets.transformation) mapAttrs;
   inherit (__.modules.evaluation) evalModules;
-  inherit (__.modules.home) mkHomeModules;
-  inherit (__.modules.home.users) mkUsers;
+  inherit (__.modules.home.construction) mkHomeModules;
+  inherit (__.modules.args) mkSpecialArgs;
 
   mkStagedCore = {
     top ? __defaults.names.top,
@@ -74,7 +74,6 @@
     tree ? {},
     ...
   }: [
-    # {inherit nixpkgs;}
     (mkHome {
       inherit host specialArgs inputs tree;
       modules = modules.home;
@@ -85,30 +84,21 @@
     inputs,
     hosts,
     paths,
-    mkArgs,
+    context,
     modulesOf,
     wireHome ? true,
+    ...
   }:
     mapAttrs (
       _name: host: let
         class = host.class or "nixos";
-        args = mkArgs host;
-        inherit (args) specialArgs;
+        specialArgs = mkSpecialArgs (context // {inherit host;});
         classified = modulesOf class;
 
-        core = optionalAttrs wireHome {
-          home-manager = {
-            inherit (args) extraSpecialArgs;
-            backupFileExtension = "hm-backup";
-            overwriteBackup = true;
-            useGlobalPkgs = true;
-            useUserPackages = true;
-            users = mkUsers {
-              inherit inputs host;
-              modules = classified.homeModules;
-            };
-          };
-        };
+        core = optionalAttrs wireHome (mkHomeModules {
+          inherit host inputs specialArgs;
+          modules = classified.homeModules;
+        });
 
         evaluated = evalModules {
           specialArgs =

@@ -80,11 +80,8 @@
   inherit (__.strings.construction) concat;
   inherit (__.strings.transformation) toPascal;
   inherit (__.tools.construction) mkToolkit;
-  inherit (__.types.combinators) attrsOf listOf;
   inherit (__.types.modules) derivedValueAttrs;
-  inherit (__.types.predicates) isAttrs isList;
-  inherit (__.types.primitives) anything;
-  inherit (__.modules.args) mkFlakeArgs;
+  inherit (__.modules.args) mkFlakeArgs mkSpecialArgs mkExtraSpecialArgs;
 
   mkFlakeFrom = {opts ? {}, ...} @ raw: let
     cfg = mkFlakeArgs raw;
@@ -161,45 +158,9 @@
     # only modules already migrated to the mkContext/mkConfig contract.
     wireHome = true; # FIXME: This is not something we want to keep
 
-    inherit (inputs.home-manager.lib) hm homeManagerConfiguration;
-    lib = extend (_self: _super: {inherit hm;});
-
-    mkArgs = host: let
-      hostArgs = import paths.repo.src.store (
-        passthru // {inherit host top;} // host
-      );
-
-      toolkit = mkToolkit {
-        inherit inputs host;
-        inherit (hostArgs) pkgs;
-      };
-
-      specialArgs = mergeSafe [
-        (removeAttrs hostArgs [
-          # Pass only the host context as extra module arguments. The module
-          # system owns these names; forwarding hostArgs wholesale would
-          # shadow evaluator values, expose incomplete state, or cause cycles.
-          "config" #? Evaluated configuration; passing it back would be recursive.
-          "lib" #? Supplied by the module system and extended separately for Home Manager.
-          name #? Replaced below with the toolkit-augmented library namespace.
-          "name" #? Module identity supplied by the evaluator, not a host special argument.
-          "options" #? Evaluated option declarations; these belong to this module evaluation.
-          "pkgs" #? Package set is supplied by the evaluator and must match its platform/config.
-        ])
-        {
-          inherit toolkit;
-          ${name} = __ // {inherit toolkit;};
-        }
-      ];
-
-      extraSpecialArgs =
-        specialArgs
-        // {
-          inherit lib;
-          inherit (lib.hm.dag) entryBefore entryBetween entryAfter;
-        };
-    in
-      hostArgs // {inherit hostArgs specialArgs extraSpecialArgs;};
+    # Base arguments shared by every host. The builders add `host` themselves
+    # and derive `specialArgs`/`extraSpecialArgs` from it.
+    context = passthru // {inherit inputs top;};
 
     types = let
       of = class:
@@ -219,19 +180,19 @@
   in
     optionalAttrs (types.nixos != {}) {
       nixosConfigurations = mkCoreConfigurations {
-        inherit inputs paths mkArgs modulesOf wireHome;
+        inherit inputs paths context modulesOf wireHome;
         hosts = types.nixos;
       };
     }
     // optionalAttrs (types.darwin != {}) {
       darwinConfigurations = mkCoreConfigurations {
-        inherit inputs paths mkArgs modulesOf wireHome;
+        inherit inputs paths context modulesOf wireHome;
         hosts = types.darwin;
       };
     }
     // optionalAttrs (wireHome && types.home != {}) {
       homeConfigurations = mkHomeConfigurations {
-        inherit inputs mkArgs modulesOf;
+        inherit inputs context modulesOf;
         hosts = types.home;
       };
     };
@@ -257,10 +218,7 @@
     }: let
       toolkit = mkToolkit {
         inherit inputs pkgs;
-        host =
-          if host == null
-          then {}
-          else host;
+        host = optionalAttrs (host != null) host;
       };
     in
       import paths.repo.mod.global.store (

@@ -13,7 +13,7 @@
 
     exports = let
       internal = {
-        inherit mkInputs mkCaches mkSource mkLibs;
+        inherit mkInputs mkCaches mkSource mkLibs mkLib;
         normalize = mkInputs;
         resolve = mkInputs;
       };
@@ -506,15 +506,15 @@
     ))
     // registry.caches;
 
-  mkLibs = normalized:
+  mkLibs = inputs:
     mapAttrs
-    (name: spec: spec.lib normalized.${name})
+    (name: spec: spec.lib inputs.${name})
     (
       filterAttrs
       (
         name: spec:
           (spec ? lib)
-          && (isNotEmpty (normalized.${name} or null))
+          && (isNotEmpty (inputs.${name} or null))
       )
       (registry.core // registry.home)
     );
