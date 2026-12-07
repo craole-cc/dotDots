@@ -60,7 +60,7 @@
     then name
     else "${name}@${version}";
 
-  built = (import (paths.packages + "/piia/plugins") {inherit __ pkgs;}).plugins;
+  built = (import (paths.repo.pkg.default.store + "/piia/plugins") {inherit __ pkgs;}).plugins;
 
   pluginPackages =
     optional cfg.plugins.remote.enable cfg.plugins.remote.package
