@@ -135,9 +135,8 @@
         ];
 
         lib = input:
-          optionalAttrs (input ? lib.hm) (
-            input.lib.hm // removeAttrs input.lib ["hm"]
-          );
+          optionalAttrs (input ? lib.hm)
+          (input.lib.hm // input.lib);
       };
 
       age = {

@@ -42,7 +42,7 @@
 
   # TODO: This is SO wrong. I never want to load files like this. This should come from the schema keyboard/actions, not a file stored in the schema
   niriActions = import ../../../../../../Libraries/nix/schema/keyboard/niri.nix {
-    __ = lix;
+    inherit __;
     terminals = apps.terminal or [];
   };
 
