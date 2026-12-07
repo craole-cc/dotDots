@@ -1,4 +1,8 @@
-{__, ...}: let
+{
+  __,
+  __defaults,
+  ...
+}: let
   __doc = ''
     Input Overlays Generation
 
@@ -109,7 +113,7 @@
       # package to shadow pkgs.helix during whole-system evaluation.
       (flattened {
         inherit packages;
-        exclude = ["helix"];
+        exclude = __defaults.inputs.home.exclude.flatten or [];
       })
       (variant {inherit packages;})
       (fromInputs {inherit packages;})

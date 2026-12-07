@@ -28,7 +28,7 @@
     in {inherit internal external;};
   in {inherit doc exports;};
 
-  inherit (__.attrsets.access) attrNames;
+  inherit (__.attrsets.access) attrNames attrValues catAttrs;
   inherit (__.attrsets.aggregation) intersectAttrs;
   inherit (__.attrsets.construction) listToAttrs optionalAttrs;
   inherit (__.attrsets.predicates) hasAttr;
@@ -812,7 +812,13 @@
           // optionalAttrs (differentRev nixpkgs-stable nixpkgs')
           {inherit nixpkgs-stable;};
 
-        home = intersectAttrs registry.home flat;
+        home = let
+          known = intersectAttrs registry.home flat;
+          # Original input keys already matched by the registry.
+          claimed = catAttrs "name" (attrValues flat);
+          other = removeAttrs inputs (claimed ++ ["self"]);
+        in
+          other // known;
       in {
         inherit core home;
         flat = core // home;

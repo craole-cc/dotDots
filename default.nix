@@ -14,39 +14,9 @@
         allowUnfree = true;
         allowBroken = false;
       };
-      core = {
-        attrs = "legacyPackages";
-        names = ["nixpkgs" "nixpkgs-stable" "nixpkgs-unstable"];
-      };
-      home = {
-        attrs = "packages";
-        names = [
-          "age"
-          "buuf-icons"
-          "caelestia"
-          "catppuccin"
-          "codex-plugins"
-          "codex-skills"
-          "codex"
-          "dank-material-shell"
-          "dms-plugin-registry"
-          "fresh-editor"
-          "helix"
-          "hermes-agent"
-          "home-manager"
-          "llm-agents"
-          "niri-float-sticky"
-          "noctalia-shell"
-          "nvf"
-          "pi"
-          "plasma"
-          "quickshell"
-          "treefmt"
-          "typix"
-          "vscode-insiders"
-          "warp-terminal"
-          "zen-browser"
-        ];
+      home.exclude = {
+        packages = []; # never collected
+        flatten = ["helix" "niri"]; # in fromInputs, but don't replace pkgs.<name>
       };
     };
     configurations.enable = true;

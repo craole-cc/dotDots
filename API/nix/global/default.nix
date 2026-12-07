@@ -18,35 +18,10 @@
     allowUnfree = true;
     allowBroken = false;
     allowUnsupportedSystem = true;
-
-    core = [
-      "nixpkgs"
-      "nixpkgs-stable"
-      "nixpkgs-unstable"
-    ];
-
-    home = [
-      "age"
-      "caelestia"
-      "catppuccin"
-      "dank-material-shell"
-      "dms-plugin-registry"
-      "fresh-editor"
-      "helix"
-      "hermes-agent"
-      "home-manager"
-      "llm-agents"
-      "niri-float-sticky"
-      "noctalia-shell"
-      "nvf"
-      "pi"
-      "plasma"
-      "quickshell"
-      "treefmt"
-      "typix"
-      "vscode-insiders"
-      "zen-browser"
-    ];
+    # inputs.home.exclude = {
+    #   packages = []; # never collected
+    #   flatten = ["helix" "niri"]; # in fromInputs, but don't replace pkgs.<name>
+    # };
   };
 
   environment = {
