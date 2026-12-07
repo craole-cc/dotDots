@@ -1,8 +1,8 @@
 {
   host,
-  lib,
   pkgs,
   user,
+  mkIf,
   ...
 }: let
   guacamole = host.access.remote.guacamole or {};
@@ -10,7 +10,7 @@
   desktopUser = guacamole.desktopUser or null;
   vncPort = guacamole.vncPort or 5900;
 in
-  lib.mkIf (enable && user.name == desktopUser) {
+  mkIf (enable && user.name == desktopUser) {
     systemd.user.services.wayvnc = {
       Unit = {
         Description = "WayVNC server for the current Hyprland session";

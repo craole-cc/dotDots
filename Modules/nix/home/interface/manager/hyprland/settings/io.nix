@@ -1,12 +1,11 @@
 {
   lix,
   apps,
-  lib,
   host,
   keyboard,
   ...
 }: let
-  inherit (lib.modules) mkIf;
+  inherit (lix.modules.construction) mkIf;
   inherit (lix.hardware.display) mkHyprlandMonitors;
   inherit (lix.schema.io) mkHyprKeybindings;
   inherit (lix.lists.access) head;

@@ -23,37 +23,39 @@
     // {seed = extra: import ./. (recursiveUpdate args extra);};
 
   extended = assembleLibrary (
-    makeExtensible (self: let
-      safe = handleCollisions {
-        msg = "Custom library has collisions with nixpkgs lib";
-        overrides = self;
-      };
-
-      env = let
-        extraArgs = {
-          inherit safe;
-          _ = self;
-          __ = self;
-          inherit self;
-          library = names.lib;
-          name = names.lib;
-          __defaults = defaults;
-          _defaults = defaults;
-          _default = defaults;
-          src = args.paths.repo.src.store;
-          projectPath = args.paths.repo.src.store;
-          projectHome = args.paths.repo.src.local;
+    makeExtensible (
+      self: let
+        safe = handleCollisions {
+          msg = "Custom library has collisions with nixpkgs lib";
+          overrides = self;
         };
+
+        env = let
+          extraArgs = {
+            inherit safe;
+            _ = self;
+            __ = self;
+            inherit self;
+            library = names.lib;
+            name = names.lib;
+            __defaults = defaults;
+            _defaults = defaults;
+            _default = defaults;
+            src = args.paths.repo.src.store;
+            projectPath = args.paths.repo.src.store;
+            projectHome = args.paths.repo.src.local;
+          };
+        in
+          args // extraArgs;
+
+        scan = import ./scan.nix {
+          inherit env paths lib allowTests exclusions;
+        };
+
+        resolved = scan paths.repo.lib.default.store [];
       in
-        args // extraArgs;
-
-      scan = import ./scan.nix {
-        inherit env paths lib allowTests exclusions;
-      };
-
-      resolved = scan paths.repo.lib.default.store [];
-    in
-      resolved.modules // {__rootAliases = resolved.rootAliases;})
+        {__rootAliases = resolved.rootAliases;} // resolved.modules
+    )
   );
 
   inherit (extended.sources.inputs) mkInputs mkLibs;

@@ -1,15 +1,15 @@
 {
   config,
   host,
-  lib,
   lix,
   pkgs,
   user,
   apps,
   keyboard,
+  entryAfter,
   style,
   ...
-}: let
+} @ passthru: let
   legacyApps = apps.legacy;
   context = mkContext {
     inherit config;
@@ -18,15 +18,14 @@
     mod = "hyprland";
   };
   inherit (context) cfg ctx;
-
-  inherit (lib.modules) mkIf mkMerge;
-  inherit (lix.modules.construction) mkConfig mkContext;
+  inherit (lix.modules.construction) mkConfig mkContext mkIf mkMerge;
   inherit (lix.options.construction) mkEnable mkOption;
   inherit (lix.types.primitives) bool;
   inherit (lix.lists.access) head;
   inherit (lix.lists.construction) toList;
   inherit (lix.lists.selection) filter;
-  inherit (lix.strings.construction) concatStringsSep splitString toJSON;
+  inherit (lix.strings.construction) concat splitString toJSON;
+  inherit (lix.strings.transformation) escapeShellArg;
 
   dmsEnabled = config.programs.dank-material-shell.enable or false;
   #? Source layout differs by provider: nixpkgs keeps the repo root in `src`
@@ -38,13 +37,17 @@
   firstBinding = name: let
     bindings = toList (keyboard.bindings.${name} or []);
   in
-    if bindings == []
-    then {}
-    else head bindings;
+    if bindings != []
+    then head bindings
+    else {};
   windowCycle = firstBinding "windowCycle";
   windowCycleReverse = firstBinding "windowCycleReverse";
   windowLast = firstBinding "windowLast";
-  mkDmsChord = binding: concatStringsSep " + " ((filter (part: part != "") (splitString " " binding.mod)) ++ [binding.key]);
+  mkDmsChord = binding:
+    concat " + " (
+      (filter (part: part != "") (splitString " " binding.mod))
+      ++ [binding.key]
+    );
 
   applicationBinds = import ./applications.nix {
     inherit apps lix;
@@ -109,7 +112,7 @@
             dotdots_mru_cycle(-1)
           end, { description = "Cycle recent windows backwards" })
         '';
-      releaseBinds = concatStringsSep "" (map (
+      releaseBinds = concat "" (map (
         binding:
           if (binding.key or null) == null || (binding.mod or null) == null
           then ""
@@ -218,7 +221,7 @@
     ${pkgs.gnused}/bin/sed \
       '/-- DMS_STARTUP_BEGIN/,/-- DMS_STARTUP_END/d' \
       ${dmsEmbedded}/hyprland.lua \
-      | ${pkgs.gawk}/bin/awk -v binds=${lib.escapeShellArg dmsDotBinds} '
+      | ${pkgs.gawk}/bin/awk -v binds=${escapeShellArg dmsDotBinds} '
           { print }
           /require\("dms.binds-user"\)/ {
             while ((getline line < binds) > 0) print line
@@ -233,16 +236,12 @@
       "$out" \
       --replace-fail \
         '{{TERMINAL_COMMAND}}' \
-        ${lib.escapeShellArg legacyApps.terminal.primary.command}
+        ${escapeShellArg legacyApps.terminal.primary.command}
   '';
 
   mkAddons = target:
     mkIf cfg.withAddons
-    (import ./addons {
-      inherit config lib lix mkMerge dmsEnabled;
-    }).${
-      target
-    };
+    (import ./addons {inherit config lix mkMerge mkIf dmsEnabled;}).${target};
 
   payload = {
     wayland.windowManager.hyprland = mkMerge [
@@ -263,18 +262,18 @@
       (import ./settings {
         inherit
           host
-          lib
           lix
           apps
           user
           keyboard
           style
           mkMerge
+          mkIf
           ;
         inherit (cfg) withRules;
         keys = user.interface.keyboard;
       })
-      (import ./submaps {inherit mkMerge;})
+      (import ./submaps {inherit mkMerge mkIf;})
     ];
 
     # Home Manager enables portal integration for the Hyprland profile. Since
@@ -297,8 +296,8 @@
     # Materialise all dependencies before atomically replacing the active Lua
     # entrypoint. Hyprland watches this path, so replacing it last avoids a
     # transient reload against a missing or half-written configuration.
-    home.activation.materializeDmsHyprlandLua = mkIf dmsEnabled (lib.hm.dag.entryAfter ["writeBoundary"] ''
-      config_dir=${lib.escapeShellArg config.xdg.configHome}/hypr
+    home.activation.materializeDmsHyprlandLua = mkIf dmsEnabled (entryAfter ["writeBoundary"] ''
+      config_dir=${escapeShellArg config.xdg.configHome}/hypr
       dms_dir="$config_dir/dms"
 
       ${pkgs.coreutils}/bin/mkdir -p "$dms_dir"
@@ -356,7 +355,7 @@
     # Old user-local portal descriptors shadow the NixOS-owned descriptors in
     # /run/current-system/sw/share/xdg-desktop-portal/portals. Remove only the
     # known stale copies; the system packages remain the source of truth.
-    home.activation.removeLegacyUserPortalDescriptors = lib.hm.dag.entryAfter ["writeBoundary"] ''
+    home.activation.removeLegacyUserPortalDescriptors = entryAfter ["writeBoundary"] ''
       portal_dir="$HOME/.local/share/xdg-desktop-portal/portals"
       for portal in gtk.portal darkman.portal; do
         path="$portal_dir/$portal"
@@ -382,6 +381,6 @@ in
     };
     outputs = mkMerge [
       payload
-      (import ./wayvnc.nix {inherit host lib pkgs user;})
+      (import ./wayvnc.nix {inherit host pkgs user mkIf;})
     ];
   }

@@ -1,15 +1,18 @@
 {
-  lib,
+  lix,
   keyboard,
   ...
 }: let
-  inherit (lib.lists) elem flatten range;
+  inherit (lix.lists.construction) range;
+  inherit (lix.lists.predicates) isIn;
+  inherit (lix.lists.transformation) flatten;
+  inherit (lix.strings.construction) optionalString;
   inherit (keyboard) mod;
-  cat = lib.lists.concatMap;
-  mat = lib.attrsets.mapAttrsToList;
+  inherit (lix.lists.aggregation) concatMap;
+  inherit (lix.attrsets.transformation) mapAttrsToList;
 
   numWorkspaces = map toString (range 0 9);
-  fWorkspaces = map (n: "F${toString n}") (range 1 12);
+  fnWorkspaces = map (num: "F${toString num}") (range 1 12);
 
   directions = let
     left = "l";
@@ -17,12 +20,7 @@
     up = "u";
     down = "d";
   in {
-    inherit
-      left
-      right
-      up
-      down
-      ;
+    inherit left right up down;
     h = left;
     l = right;
     k = up;
@@ -41,7 +39,7 @@
       if workdir != null
       then
         if
-          (elem class [
+          (isIn class [
             "foot"
             "feet"
             "com.mitchellh.ghostty"
@@ -52,7 +50,7 @@
       else command;
 
     moveScript = "for i in {1..10}; do sleep 0.3; hyprctl dispatch movetoworkspacesilent 'special:${workspace},class:^(${class})$' 2>/dev/null | grep -q 'ok' && break; done";
-    modStr = "${mod}${lib.optionalString (extraMod != "") " ${extraMod}"}";
+    modStr = "${mod}${optionalString (extraMod != "") " ${extraMod}"}";
   in {
     bind = "${modStr},${key},togglespecialworkspace,${workspace}";
     exec =
@@ -106,46 +104,43 @@
     # };
   };
 
-  allVariants = flatten (mat mkWorkspace specialWorkspaces);
+  allVariants = flatten (mapAttrsToList mkWorkspace specialWorkspaces);
 
   mkDirectionalBinds = {
     modifier ? mod,
     action,
   }:
-    mat (key: dir: "${modifier},${key},${action},${dir}") directions;
+    mapAttrsToList (key: dir: "${modifier},${key},${action},${dir}") directions;
 in {
   specialWorkspaceNames = flatten (
-    mat (name: _: [
-      name
-      "${name}Alt"
-    ])
-    specialWorkspaces
+    mapAttrsToList (name: _: [name "${name}Alt"]) specialWorkspaces
   );
-  windowrule = cat (v: v.rule) allVariants;
-  exec-once = map (v: v.exec) allVariants;
+  windowrule = concatMap (variant: variant.rule) allVariants;
+  exec-once = map (variant: variant.exec) allVariants;
 
   bind = flatten [
-    (map (v: v.bind) allVariants)
-
-    (cat (
-        n: let
-          ws =
-            if n == "0"
+    (map (variant: variant.bind) allVariants)
+    (
+      concatMap (
+        num: let
+          workspace =
+            if num == "0"
             then "10"
-            else n;
+            else num;
         in [
-          "${mod},${n},workspace,${ws}"
-          "${mod} SHIFT,${n},movetoworkspacesilent,${ws}"
+          "${mod},${num},workspace,${workspace}"
+          "${mod} SHIFT,${num},movetoworkspacesilent,${workspace}"
         ]
       )
-      numWorkspaces)
-
-    (cat (n: [
-        "${mod},${n},workspace,name:${n}"
-        "${mod} SHIFT,${n},movetoworkspacesilent,name:${n}"
+      numWorkspaces
+    )
+    (
+      concatMap (num: [
+        "${mod},${num},workspace,name:${num}"
+        "${mod} SHIFT,${num},movetoworkspacesilent,name:${num}"
       ])
-      fWorkspaces)
-
+      fnWorkspaces
+    )
     (mkDirectionalBinds {action = "movefocus";})
     (mkDirectionalBinds {
       modifier = "${mod} SHIFT";
