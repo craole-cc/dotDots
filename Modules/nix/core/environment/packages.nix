@@ -3,6 +3,7 @@
   __,
   host,
   inputs,
+  paths,
   pkgs,
   top,
   ...
@@ -311,13 +312,13 @@ in
       nixpkgs.overlays = [
         # inputs."rust-overlay".overlays.default
 
-        # #> Use pi from the flake input instead of nixpkgs.
-        # (_final: previous: let
-        #   pi = inputs.pi.packages.${previous.stdenv.hostPlatform.system}.default;
-        # in {
-        #   inherit pi;
-        #   pi-coding-agent = pi;
-        # })
+        # Keep the Pi workspace separate from the installed CLI package.
+        (final: _previous: {
+          pi-workspace = import (paths.repo.pkg.default.store + "/piia/workspace.nix") {
+            pkgs = final;
+            source = inputs.pi.outPath;
+          };
+        })
 
         # nu-lint's Nushell dependencies link SQLite, absent from its inputs.
         (final: previous: {
