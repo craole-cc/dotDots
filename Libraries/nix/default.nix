@@ -4,7 +4,7 @@
   excludedFiles ? [],
   excludedPatterns ? [],
   allowAliases ? true,
-  allowTests ? false,
+  allowTests ? true,
   paths ? {},
   host ? {},
   ...
