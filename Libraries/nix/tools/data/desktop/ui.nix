@@ -17,14 +17,13 @@
     transform = {
       package,
       builders,
+      source,
       ...
     }: let
-      #? Patch the resolved package's own source, not the flake input tree:
-      #? fetchFromGitHub with submodules keeps dux-qml-common populated, and
-      #? `core/Makefile`'s sync-shell target requires quickshell/DCommon.
+      #? The package builds core and installs quickshell from separate paths.
       patchedSource = builders.applyPatches {
         name = "dms-patched-source";
-        inherit (package) src;
+        src = source;
         patches = [
           ./patches/dux/theme-control.patch
           ./patches/dux/catppuccin-matugen.patch
@@ -33,7 +32,17 @@
       };
     in
       package.overrideAttrs (previous: {
-        src = patchedSource;
+        src = "${patchedSource}/core";
+        postInstall = previous.postInstall + ''
+          for file in \
+            Services/ThemeAutoService.qml \
+            Common/Theme.qml \
+            Services/CompositorService.qml \
+            Modules/Notifications/NotificationActions.qml \
+            Modules/Notifications/Popup/NotificationPopup.qml; do
+            install -Dm644 "${patchedSource}/quickshell/$file" "$out/share/quickshell/dms/$file"
+          done
+        '';
         passthru =
           (previous.passthru or {})
           // {
