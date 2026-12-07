@@ -74,14 +74,7 @@
         useGlobalPkgs
         useUserPackages
         ;
-      extraSpecialArgs =
-        mkExtraSpecialArgs {inherit specialArgs;}
-        specialArgs
-        // {
-          lib = extend (_self: _super: {
-            hm = inputs.home-manager.lib.hm or {};
-          });
-        };
+      extraSpecialArgs = mkExtraSpecialArgs {inherit specialArgs;};
       users = mkUsers {inherit inputs modules host;};
     };
   };
@@ -97,18 +90,17 @@
   in
     inputs.home-manager.lib.homeManagerConfiguration {
       inherit pkgs;
-      extraSpecialArgs = mkExtraSpecialArgs specialArgs;
+      extraSpecialArgs = mkExtraSpecialArgs {inherit specialArgs;};
       modules = [(paths.store.mod or paths).home] ++ extraModules;
     };
 
   mkHomeConfigurations = {
     inputs,
     hosts,
-    mkArgs,
+    context,
     modulesOf,
   }:
     mapAttrs (name: host: let
-      args = mkArgs host;
       specs = mkUsers {
         inherit host inputs;
         modules = (modulesOf "home-manager").home;
@@ -127,7 +119,8 @@
     in
       inputs.home-manager.lib.homeManagerConfiguration {
         modules = [specs.${primary}];
-        inherit (args) pkgs extraSpecialArgs;
+        pkgs = inputs.nixpkgs.legacyPackages.${host.system};
+        extraSpecialArgs = mkExtraSpecialArgs (context // {inherit host;});
       })
     hosts;
 in
