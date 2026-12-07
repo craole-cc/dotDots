@@ -6,13 +6,13 @@ chooses a cachyOS microarchitecture build when the host's CPU record is
 specific enough to do so safely.
 */
 {
-  lix,
+  __,
   cpu,
   ...
 }: let
-  inherit (lix.attrsets) isAttrs;
-  inherit (lix.lists) all elem filter findFirstIndex head length optional range take;
-  inherit (lix.strings) concatStringsSep hasInfix isString showList toLower typeOf;
+  inherit (__.attrsets) isAttrs;
+  inherit (__.lists) all elem filter findFirstIndex head length optional range take;
+  inherit (__.strings) concatStringsSep hasInfix isString showList toLower typeOf;
 
   /**
       The resolved record a host with no declared kernel and an unplaceable CPU

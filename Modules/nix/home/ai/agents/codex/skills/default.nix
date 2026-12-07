@@ -1,16 +1,16 @@
 {
-  lix,
+  __,
   pkgs,
   inputs,
   cfg,
   ...
 }: let
-  inherit (lix.schema.construction) mkSchema;
-  inherit (lix.attrsets.construction) genAttrs;
-  inherit (lix.options.construction) mkOption;
-  inherit (lix.types.combinators) attrsOf either listOf;
-  inherit (lix.types.primitives) lines path str;
-  shared = (mkSchema {}).ai.skills {inherit lix pkgs inputs;};
+  inherit (__.schema.construction) mkSchema;
+  inherit (__.attrsets.construction) genAttrs;
+  inherit (__.options.construction) mkOption;
+  inherit (__.types.combinators) attrsOf either listOf;
+  inherit (__.types.primitives) lines path str;
+  shared = (mkSchema {}).ai.skills {inherit __ pkgs inputs;};
 in {
   options = {
     curated.skills = mkOption {

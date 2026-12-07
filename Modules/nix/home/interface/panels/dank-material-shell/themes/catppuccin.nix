@@ -1,12 +1,12 @@
 {
   config,
-  lix,
+  __,
   pkgs,
   user,
   ...
 }: let
-  inherit (lix.strings.construction) toJSON;
-  inherit (lix.strings.transformation) escapeShellArg;
+  inherit (__.strings.construction) toJSON;
+  inherit (__.strings.transformation) escapeShellArg;
   inherit (pkgs) writeText;
   inherit (user.theme.palettes.catppuccin) frappe latte;
 

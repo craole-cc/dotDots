@@ -2,7 +2,7 @@
   config,
   host,
   lib,
-  lix,
+  __,
   ...
 }: let
   context = mkContext {
@@ -13,11 +13,11 @@
   };
   inherit (context) cfg;
 
-  inherit (lix.modules.construction) mkConfig mkContext;
-  inherit (lix.attrsets.transformation) filterAttrs mapAttrsToList;
-  inherit (lix.options.construction) literalExpression mkEnable mkOption;
-  inherit (lix.types.combinators) nullOr;
-  inherit (lix.types.primitives) str;
+  inherit (__.modules.construction) mkConfig mkContext;
+  inherit (__.attrsets.transformation) filterAttrs mapAttrsToList;
+  inherit (__.options.construction) literalExpression mkEnable mkOption;
+  inherit (__.types.combinators) nullOr;
+  inherit (__.types.primitives) str;
 
   interface = host.interface or {};
   selected = interface.displayManager or null;

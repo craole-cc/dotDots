@@ -1,19 +1,19 @@
 {
   config,
-  lix,
+  __,
   host,
   ...
 }: let
   inherit
-    (lix.modules.construction)
+    (__.modules.construction)
     mkConfig
     mkContext
     mkIf
     mkMerge
     ;
-  inherit (lix.options.construction) literalExpression mkEnable mkOption;
-  inherit (lix.types.combinators) enum nullOr;
-  inherit (lix.types.primitives) int str;
+  inherit (__.options.construction) literalExpression mkEnable mkOption;
+  inherit (__.types.combinators) enum nullOr;
+  inherit (__.types.primitives) int str;
 
   context = mkContext {
     inherit config;

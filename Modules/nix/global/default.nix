@@ -1,14 +1,14 @@
 {
-  lix,
+  __,
   pkgs,
   ...
 } @ passthru: let
-  inherit (lix.attrsets.access) attrValues;
-  inherit (lix.attrsets.aggregation) recursiveUpdate;
-  inherit (lix.attrsets.transformation) mapAttrs;
-  inherit (lix.filesystem.traversal) importAllNamed;
-  inherit (lix.lists.aggregation) concatMap foldl';
-  inherit (lix.lists.transformation) reverseList;
+  inherit (__.attrsets.access) attrValues;
+  inherit (__.attrsets.aggregation) recursiveUpdate;
+  inherit (__.attrsets.transformation) mapAttrs;
+  inherit (__.filesystem.traversal) importAllNamed;
+  inherit (__.lists.aggregation) concatMap foldl';
+  inherit (__.lists.transformation) reverseList;
   inherit (pkgs) mkShell;
 
   args = recursiveUpdate passthru (import ./shared passthru);

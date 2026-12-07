@@ -1,14 +1,14 @@
 {
   apps,
-  lix,
+  __,
   scratchpads,
 }: let
-  inherit (lix.attrsets.transformation) mapAttrsToList;
-  inherit (lix.lists.access) elemAt length;
-  inherit (lix.lists.selection) filter;
-  inherit (lix.strings.construction) concatStringsSep splitString toJSON;
-  inherit (lix.types.predicates) isAttrs;
-  inherit (lix.filesystem.access) readFile;
+  inherit (__.attrsets.transformation) mapAttrsToList;
+  inherit (__.lists.access) elemAt length;
+  inherit (__.lists.selection) filter;
+  inherit (__.strings.construction) concatStringsSep splitString toJSON;
+  inherit (__.types.predicates) isAttrs;
+  inherit (__.filesystem.access) readFile;
 
   # The keyboard AI alias selects the canonical ai-agent package group.
   # Editor and IDE shortcuts use their own declared package groups.

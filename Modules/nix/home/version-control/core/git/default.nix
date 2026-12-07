@@ -1,11 +1,11 @@
 {
   config,
   entryAfter,
-  lix,
+  __,
   user,
   ...
 }: let
-  inherit (lix.modules.construction) mkContext mkConfig;
+  inherit (__.modules.construction) mkContext mkConfig;
 
   context = mkContext {
     inherit config;
@@ -17,7 +17,7 @@
   defined = user.git;
 
   args = {
-    inherit config context defined lix user entryAfter;
+    inherit config context defined __ user entryAfter;
     inherit (context) cfg;
   };
 in

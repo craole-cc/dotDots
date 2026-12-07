@@ -1,10 +1,10 @@
 {
   host,
-  lix,
+  __,
   top,
   ...
 }: let
-  inherit (lix.schema.ui) mkOptions;
+  inherit (__.schema.ui) mkOptions;
 in {
   options.${top}.resolved.interface = mkOptions {
     ui = host.interface;

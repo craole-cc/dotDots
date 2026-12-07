@@ -1,10 +1,10 @@
 {
   osConfig ? {},
   pkgs,
-  lix,
+  __,
   ...
 }: let
-  inherit (lix.modules.construction) mkIf;
+  inherit (__.modules.construction) mkIf;
   phonePython = pkgs.python3.withPackages (packages: [packages.pygobject3]);
 in {
   services.udiskie = {

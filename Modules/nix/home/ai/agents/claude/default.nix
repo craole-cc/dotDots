@@ -2,7 +2,7 @@
   config,
   inputs,
   system,
-  lix,
+  __,
   user,
   lib,
   pkgs,
@@ -12,15 +12,15 @@
   sub = "agents";
   mod = "claude";
 
-  inherit (lix.lists.predicates) isIn;
-  inherit (lix.schema.packages) selectedPackages;
-  inherit (lix.modules.construction) mkConfig mkContext mkIf mkMerge;
-  inherit (lix.options.construction) mkEnable mkOption;
-  inherit (lix.types.combinators) attrsOf listOf nullOr;
-  inherit (lix.types.primitives) anything package path str;
+  inherit (__.lists.predicates) isIn;
+  inherit (__.schema.packages) selectedPackages;
+  inherit (__.modules.construction) mkConfig mkContext mkIf mkMerge;
+  inherit (__.options.construction) mkEnable mkOption;
+  inherit (__.types.combinators) attrsOf listOf nullOr;
+  inherit (__.types.primitives) anything package path str;
   inherit (lib.hm.dag) entryAfter;
-  inherit (lix.strings.transformation) escapeShellArg;
-  inherit (lix.strings.construction) toJSON;
+  inherit (__.strings.transformation) escapeShellArg;
+  inherit (__.strings.construction) toJSON;
   inherit (pkgs) writeText;
   sh = with pkgs; {
     rm = "${coreutils}/bin/rm";

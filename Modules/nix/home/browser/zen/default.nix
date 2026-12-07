@@ -1,17 +1,17 @@
 {
   config,
   host,
-  lix,
+  __,
   style,
   user,
   paths,
   ...
 }: let
-  inherit (lix.modules.construction) mkConfig mkContext mkMerge;
-  inherit (lix.options.construction) mkEnable;
-  inherit (lix.applications.registry) resolve;
-  inherit (lix.strings.transformation) normalize;
-  inherit (lix.schema.packages) selectedPackages;
+  inherit (__.modules.construction) mkConfig mkContext mkMerge;
+  inherit (__.options.construction) mkEnable;
+  inherit (__.applications.registry) resolve;
+  inherit (__.strings.transformation) normalize;
+  inherit (__.schema.packages) selectedPackages;
 
   context = mkContext {
     inherit config;
@@ -20,7 +20,7 @@
   };
 
   allowed = map normalize (selectedPackages user);
-  selections = user.packages.browser or ((lix.schema.packages.resolve {record = user;}).browser or []);
+  selections = user.packages.browser or ((__.schema.packages.resolve {record = user;}).browser or []);
 
   browser = value:
     resolve {
@@ -86,8 +86,8 @@ in
         ];
         policies = mkMerge [
           (import ./policies.nix {inherit paths;})
-          (import ./extensions.nix {inherit lix;})
-          (import ./preferences.nix {inherit lix;})
+          (import ./extensions.nix {inherit __;})
+          (import ./preferences.nix {inherit __;})
         ];
       };
     };

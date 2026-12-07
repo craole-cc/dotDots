@@ -1,19 +1,19 @@
 {
   config,
-  lix,
+  __,
   options,
   top,
   ...
 }: let
-  inherit (lix.attrsets.access) foldlAttrs;
-  inherit (lix.attrsets.transformation) mapAttrs removeAttrs;
-  inherit (lix.lists.construction) concatLists;
-  inherit (lix.lists.access) last;
-  inherit (lix.lists.aggregation) foldl';
-  inherit (lix.lists.predicates) all;
-  inherit (lix.options.construction) mkOption mkOptionType;
-  inherit (lix.types.primitives) anything;
-  inherit (lix.types.predicates) isAttrs isDerivation isList isOption;
+  inherit (__.attrsets.access) foldlAttrs;
+  inherit (__.attrsets.transformation) mapAttrs removeAttrs;
+  inherit (__.lists.construction) concatLists;
+  inherit (__.lists.access) last;
+  inherit (__.lists.aggregation) foldl';
+  inherit (__.lists.predicates) all;
+  inherit (__.options.construction) mkOption mkOptionType;
+  inherit (__.types.primitives) anything;
+  inherit (__.types.predicates) isAttrs isDerivation isList isOption;
 
   mergeOutput = values:
     if all isAttrs values

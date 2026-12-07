@@ -2,29 +2,29 @@
   flake,
   exportFixture ? false,
 }: let
-  inherit (flake.lib) lix;
-  inherit (lix.lists.predicates) all any;
-  inherit (lix.lists.selection) filter;
-  inherit (lix.strings.predicates) hasInfix;
+  inherit (flake.lib) __;
+  inherit (__.lists.predicates) all any;
+  inherit (__.lists.selection) filter;
+  inherit (__.strings.predicates) hasInfix;
 
   pkgs = import flake.inputs.nixPackages {
     system = "x86_64-linux";
     config.allowUnfree = true;
   };
-  toolkit = lix.tools.construction.mkToolkit {
+  toolkit = __.tools.construction.mkToolkit {
     inherit pkgs;
-    inputs = lix.sources.inputs.normalize {inherit (flake) inputs;};
+    inputs = __.sources.inputs.normalize {inherit (flake) inputs;};
   };
-  toolkitAliases = lix.tools.construction.mkAliases {
+  toolkitAliases = __.tools.construction.mkAliases {
     binaries.hermes = toolkit.records.hermes.paths.executable;
-    aliases = lix.tools.construction.registry.sources.entries.hermes.aliases;
+    aliases = __.tools.construction.registry.sources.entries.hermes.aliases;
   };
   evaluateSchema = schema: toolkit: isolated: extra: let
     evaluated = flake.inputs.nixHomeManager.lib.homeManagerConfiguration {
       inherit pkgs;
       extraSpecialArgs = {
         inherit (flake) inputs;
-        lix = lix // {inherit toolkit;};
+        __ = __ // {inherit toolkit;};
         host = schema.host or {};
         user =
           {
@@ -43,7 +43,7 @@
         }:
           removeAttrs (import ../../../Modules/nix/home/default.nix {
             inherit config options;
-            lix = lix // {inherit toolkit;};
+            __ = __ // {inherit toolkit;};
             top = "_";
           }) ["imports"])
         ({lib, ...}: {
@@ -75,7 +75,7 @@
       ];
     };
     declared = declarations:
-      lix.attrsets.transformation.mapAttrs (_name: declaration:
+      __.attrsets.transformation.mapAttrs (_name: declaration:
         if (declaration._type or null) == "option"
         then declaration.default
         else declared declaration)
@@ -87,7 +87,7 @@
       user =
         if isolated
         then {}
-        else {inherit ((lix.schema.construction.mkSchema {}).users.craole) ai;};
+        else {inherit ((__.schema.construction.mkSchema {}).users.craole) ai;};
     }
     toolkit
     isolated;
@@ -97,13 +97,13 @@
   botFiles = schemaHome {
     host.ai.hermes.home.path = "/tmp/bot-home";
     user.ai.hermes = {
-      lix,
+      __,
       homeDirectory,
       homePath,
       ...
     }:
       import ../../../API/nix/ai/bots {
-        inherit lix homeDirectory homePath;
+        inherit __ homeDirectory homePath;
         definitions = {
           receptionist = ../../../API/nix/ai/bots/receptionist;
           worker = ./fixtures/local-bot;
@@ -258,7 +258,7 @@
   team = home declaration;
   activation = team.home.activation.hermesProfiles;
   settings = team.services.hermes-agent.settings;
-  withChange = change: lix.attrsets.aggregation.recursiveUpdate declaration change;
+  withChange = change: __.attrsets.aggregation.recursiveUpdate declaration change;
 in
   if exportFixture
   then {
@@ -271,7 +271,7 @@ in
         profiles.worker = {};
         kanban.enable = true;
       }).services.hermes-agent.settings;
-    profiles = lix.attrsets.transformation.mapAttrs (name: profile: {
+    profiles = __.attrsets.transformation.mapAttrs (name: profile: {
       inherit (profile) settings;
       metadata = {
         ui_meta.hermes-bots =
@@ -279,12 +279,12 @@ in
           then {inherit (profile.bot) title;}
           else null;
       };
-    }) (lix.attrsets.transformation.filterAttrs (_name: profile: profile.enable) team.__.resolved.ai.agents.hermes-agent.defined.profiles);
+    }) (__.attrsets.transformation.filterAttrs (_name: profile: profile.enable) team.__.resolved.ai.agents.hermes-agent.defined.profiles);
   }
   else {
     profileNameRules =
-      all lix.schema.hermes.isValidProfileName ["planner" "reviewer-2" "agent_1" "a" "0"]
-      && all (name: !lix.schema.hermes.isValidProfileName name) ["" "default" "Default" "Planner" "-planner" "_planner" "with space" "with/slash" "é"];
+      all __.schema.hermes.isValidProfileName ["planner" "reviewer-2" "agent_1" "a" "0"]
+      && all (name: !__.schema.hermes.isValidProfileName name) ["" "default" "Default" "Planner" "-planner" "_planner" "with space" "with/slash" "é"];
     baselineDeclarations = baseline.declaredHermesDefaults == baseline.__.defaults.ai.agents.hermes-agent;
     independentDefaults =
       hostConfigured.__.defaults.ai.agents.hermes-agent
@@ -338,7 +338,7 @@ in
     hostHomeOverride = let
       configured = schemaHome {
         host.ai.hermes.home.path = "/tmp/host-hermes";
-        user.ai.hermes = (lix.schema.construction.mkSchema {}).users.craole.ai.hermes;
+        user.ai.hermes = (__.schema.construction.mkSchema {}).users.craole.ai.hermes;
       };
     in
       configured.services.hermes-agent.hermesHome
@@ -408,25 +408,25 @@ in
     offlineDocumentation = let
       files = production.services.hermes-agent.hermesHomeFiles;
     in
-      hasInfix "# Hermes Agent Documentation" (lix.filesystem.access.readFile files."skills/hermes-agent-docs/SKILL.md")
+      hasInfix "# Hermes Agent Documentation" (__.filesystem.access.readFile files."skills/hermes-agent-docs/SKILL.md")
       && hasInfix "# Kanban"
-      (lix.filesystem.access.readFile files."skills/hermes-agent-docs/references/upstream/user-guide/features/kanban.md")
-      && hasInfix "MIT License" (lix.filesystem.access.readFile files."skills/hermes-agent-docs/references/UPSTREAM-LICENSE")
+      (__.filesystem.access.readFile files."skills/hermes-agent-docs/references/upstream/user-guide/features/kanban.md")
+      && hasInfix "MIT License" (__.filesystem.access.readFile files."skills/hermes-agent-docs/references/UPSTREAM-LICENSE")
       && hasInfix "https://github.com/NousResearch/hermes-agent"
-      (lix.filesystem.access.readFile files."skills/hermes-agent-docs/references/SOURCE.json");
+      (__.filesystem.access.readFile files."skills/hermes-agent-docs/references/SOURCE.json");
     curatedSkillContents = let
       files = production.services.hermes-agent.hermesHomeFiles;
     in
-      hasInfix "name: gh-address-comments" (lix.filesystem.access.readFile files."skills/gh-address-comments/SKILL.md")
-      && hasInfix ''name: "gh-fix-ci"'' (lix.filesystem.access.readFile files."skills/gh-fix-ci/SKILL.md");
+      hasInfix "name: gh-address-comments" (__.filesystem.access.readFile files."skills/gh-address-comments/SKILL.md")
+      && hasInfix ''name: "gh-fix-ci"'' (__.filesystem.access.readFile files."skills/gh-fix-ci/SKILL.md");
     binarySkillAssets = let
       asset = production.services.hermes-agent.hermesHomeFiles."skills/gh-address-comments/assets/github.png";
     in
-      lix.types.predicates.isPath asset
-      && lix.filesystem.predicates.pathExists asset;
+      __.types.predicates.isPath asset
+      && __.filesystem.predicates.pathExists asset;
     sharedRules =
-      lix.lists.predicates.elem "git push *" production.services.hermes-agent.settings.command_allowlist
-      && !(lix.lists.predicates.elem "git reset --hard *" production.services.hermes-agent.settings.command_allowlist)
+      __.lists.predicates.elem "git push *" production.services.hermes-agent.settings.command_allowlist
+      && !(__.lists.predicates.elem "git reset --hard *" production.services.hermes-agent.settings.command_allowlist)
       && hasInfix "Ask for approval before running `git reset --hard`" production.services.hermes-agent.hermesHomeFiles."AGENTS.md";
     botLocalInstructions =
       hasInfix "Receptionist is an alias" production.services.hermes-agent.hermesHomeFiles."AGENTS.md"
@@ -437,11 +437,11 @@ in
       hasInfix "You are Hermes, the gateway" production.services.hermes-agent.hermesHomeFiles."SOUL.md"
       && !(production.services.hermes-agent.settings.model ? base_url)
       && production.services.hermes-agent.authFile == null
-      && lix.lists.predicates.elem "${production.services.hermes-agent.hermesHome}/credentials.env" production.services.hermes-agent.environmentFiles;
+      && __.lists.predicates.elem "${production.services.hermes-agent.hermesHome}/credentials.env" production.services.hermes-agent.environmentFiles;
     productionRoster =
       failures production
       == []
-      && lix.attrsets.access.attrNames production.__.resolved.ai.agents.hermes-agent.defined.profiles
+      && __.attrsets.access.attrNames production.__.resolved.ai.agents.hermes-agent.defined.profiles
       == ["anthropologist" "architect" "assistant" "auditor" "coordinator" "developer" "intern" "librarian" "scribe"]
       && production.__.resolved.ai.agents.hermes-agent.defined.kanban.enable
       && production.__.resolved.ai.agents.hermes-agent.defined.gateway.multiplex;
@@ -453,10 +453,10 @@ in
       cfg.credentials.sources
       == ["${private}/hermes.env" "${private}/hermes/.env" "${private}/hermes/*.env"]
       && cfg.gateway.telegram.source == "${private}/hermes/.env"
-      && all (profile: lix.lists.predicates.elem destination profile.environment.files) (lix.attrsets.access.attrValues cfg.profiles)
-      && lix.lists.predicates.elem destination production.services.hermes-agent.environmentFiles
-      && lix.lists.predicates.elem "hermesProfiles" production.home.activation.hermesCredentials.before
-      && lix.lists.predicates.elem "hermesAgentSetup" production.home.activation.hermesCredentials.before;
+      && all (profile: __.lists.predicates.elem destination profile.environment.files) (__.attrsets.access.attrValues cfg.profiles)
+      && __.lists.predicates.elem destination production.services.hermes-agent.environmentFiles
+      && __.lists.predicates.elem "hermesProfiles" production.home.activation.hermesCredentials.before
+      && __.lists.predicates.elem "hermesAgentSetup" production.home.activation.hermesCredentials.before;
     coordinatorDelegation = let
       cfg = production.__.resolved.ai.agents.hermes-agent.defined;
       coordinator = cfg.profiles.coordinator;
@@ -464,7 +464,7 @@ in
       coordinator.extra.plugins
       == []
       && coordinator.settings.plugins.enabled == []
-      && lix.lists.predicates.elem "advanced-delegation" coordinator.settings.plugins.disabled
+      && __.lists.predicates.elem "advanced-delegation" coordinator.settings.plugins.disabled
       && coordinator.settings.agent.disabled_toolsets == ["delegation"]
       && all (platform:
         coordinator.settings.platform_toolsets.${platform} == ["repository_read" "skills" "kanban" "terminal"])
@@ -480,9 +480,9 @@ in
       && production.home.sessionVariables.CCKI == cfg.knowledge.root;
     scheduledProfiles = let
       profiles = production.__.resolved.ai.agents.hermes-agent.defined.profiles;
-      scheduled = lix.attrsets.transformation.filterAttrs (_name: profile: profile.settings.scheduled_routes.enabled or false) profiles;
+      scheduled = __.attrsets.transformation.filterAttrs (_name: profile: profile.settings.scheduled_routes.enabled or false) profiles;
     in
-      lix.attrsets.access.attrNames scheduled
+      __.attrsets.access.attrNames scheduled
       == ["architect" "developer" "intern" "scribe"]
       && production.services.hermes-agent.settings.agent.reasoning_effort == "medium"
       && profiles.developer.settings.model.default == "gpt-6.1-terra"
@@ -497,7 +497,7 @@ in
         profiles.${name}.settings.scheduled_routes.policy_file
         == "${production.services.hermes-agent.hermesHome}/profiles/${name}/routing-policy.json"
         && profiles.${name}.environment.files == ["${production.services.hermes-agent.hermesHome}/credentials.env"]
-        && hasInfix "deepseek" profiles.${name}.home.file."routing-policy.json") (lix.attrsets.access.attrNames scheduled);
+        && hasInfix "deepseek" profiles.${name}.home.file."routing-policy.json") (__.attrsets.access.attrNames scheduled);
     routineQuotaRoutes = let
       cfg = production.__.resolved.ai.agents.hermes-agent.defined;
       routes =
@@ -515,7 +515,7 @@ in
           task.provider
           == "deepseek"
           && task.model == "deepseek-flash"
-          && task.fallback_chain == []) (lix.attrsets.access.attrValues settings.auxiliary))
+          && task.fallback_chain == []) (__.attrsets.access.attrValues settings.auxiliary))
       routes
       && all (name: cfg.profiles.${name}.terse.level == "lite") ["coordinator" "intern" "scribe"]
       && hasInfix "Be concise. No filler" cfg.home.file."SOUL.md"
@@ -554,7 +554,7 @@ in
           cfg.profiles.${name}.settings.fallback_providers
           != []
           && hasInfix "fallback-policy.json"
-          (lix.lists.access.head cfg.profiles.${name}.settings.fallback_providers).off_peak_policy_file
+          (__.lists.access.head cfg.profiles.${name}.settings.fallback_providers).off_peak_policy_file
       )
       [
         "developer"
@@ -570,7 +570,7 @@ in
         "kanban"
       ]
       && cfg.profiles.auditor.settings.agent.max_turns == 30
-      && lix.lists.predicates.elem "sdlc-review" cfg.profiles.auditor.settings.skills.allowed;
+      && __.lists.predicates.elem "sdlc-review" cfg.profiles.auditor.settings.skills.allowed;
     portedProfileContracts = let
       profiles = production.__.resolved.ai.agents.hermes-agent.defined.profiles;
     in
@@ -580,10 +580,10 @@ in
         && !profiles.${name}.auth.overwrite
         && profiles.${name}.settings.skills.external_dirs == ["${production.services.hermes-agent.hermesHome}/skills"]
         && !(profiles.${name}.settings.model ? base_url)
-        && profiles.${name}.home.file ? "AGENTS.md") (lix.attrsets.access.attrNames profiles)
+        && profiles.${name}.home.file ? "AGENTS.md") (__.attrsets.access.attrNames profiles)
       && profiles.architect.settings.model.default == "gpt-6.2-sol"
       && profiles.intern.settings.model.default == "gpt-6-luna"
-      && lix.lists.predicates.elem "terminal" profiles.architect.settings.agent.disabled_toolsets
+      && __.lists.predicates.elem "terminal" profiles.architect.settings.agent.disabled_toolsets
       && hasInfix "Durable Work And Native Kanban" profiles.coordinator.home.file."AGENTS.md"
       && hasInfix "/profiles/coordinator/config.yaml" production.home.activation.hermesProfiles.data;
     partialRosterOverride = let
@@ -674,7 +674,7 @@ in
     toolkitPackage = baseline.services.hermes-agent.package == toolkit.packages.hermes;
     toolkitSource = toolkit.records.hermes.paths.outPath == flake.inputs.hermes.outPath;
     toolkitExecutable =
-      lix.tools.construction.registry.sources.entries.hermes.exe
+      __.tools.construction.registry.sources.entries.hermes.exe
       == "hermes"
       && toolkit.records.hermes.command == "hermes";
     toolkitAlias = hasInfix "/bin/hermes --tui" toolkitAliases.hermes-tui;
@@ -722,7 +722,7 @@ in
         defaultWorkingDirectory = baseline.home.homeDirectory;
         defaultWorkingDirectoryText = "home.homeDirectory";
       };
-      interface = import ../../../Modules/nix/home/ai/agents/hermes/interface {inherit lix;};
+      interface = import ../../../Modules/nix/home/ai/agents/hermes/interface {inherit __;};
     in
       builtins.attrNames (interface.config upstream defaults) == builtins.attrNames upstream;
     neutralProfileDefaults =
@@ -805,7 +805,7 @@ in
       all (trigger: trigger.drvPath != "") team.systemd.user.services.hermes-agent.Unit.X-Restart-Triggers
       && team.systemd.user.services.hermes-agent.Unit.X-Restart-Triggers != [];
     gatewayScopeExecutable = all (configured:
-      any (entry: hasInfix (lix.strings.transformation.unsafeDiscardStringContext "${pkgs.systemd}/bin") entry)
+      any (entry: hasInfix (__.strings.transformation.unsafeDiscardStringContext "${pkgs.systemd}/bin") entry)
       configured.systemd.user.services.hermes-agent.Service.Environment)
     [production grouped];
     activationDerivation = team.home.activationPackage.drvPath != "";

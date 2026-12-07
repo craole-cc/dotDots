@@ -1,7 +1,7 @@
-{lix, ...}: let
-  inherit (lix.attrsets) recursiveUpdate;
-  inherit (lix.debug) requireNonEmpty;
-  inherit (lix.strings) mkPath;
+{__, ...}: let
+  inherit (__.attrsets) recursiveUpdate;
+  inherit (__.debug) requireNonEmpty;
+  inherit (__.strings) mkPath;
 
   default = {
     roots = {

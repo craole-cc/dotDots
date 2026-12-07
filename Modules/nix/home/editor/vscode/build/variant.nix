@@ -2,15 +2,15 @@
   config,
   cfg,
   json,
-  lix,
+  __,
   profile,
   ...
 }: let
-  inherit (lix.attrsets.access) attrNames;
-  inherit (lix.attrsets.construction) listToAttrs;
-  inherit (lix.filesystem.access) readDir;
-  inherit (lix.filesystem.primitives) concat;
-  inherit (lix.lists.aggregation) concatMap;
+  inherit (__.attrsets.access) attrNames;
+  inherit (__.attrsets.construction) listToAttrs;
+  inherit (__.filesystem.access) readDir;
+  inherit (__.filesystem.primitives) concat;
+  inherit (__.lists.aggregation) concatMap;
 
   mkExtension = extension:
     if extension ? vscodeExtUniqueId

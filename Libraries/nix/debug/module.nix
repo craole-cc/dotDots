@@ -234,7 +234,7 @@
     # Examples
     ```nix
     _debug.mkError { function = "normalize"; message = "unexpected null"; }
-    # => "lix.strings.transform.normalize: unexpected null"
+    # => "__.strings.transform.normalize: unexpected null"
     ```
     */
     mkError = {

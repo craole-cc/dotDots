@@ -1,23 +1,23 @@
 {
   apps,
   config,
-  lix,
+  __,
   options,
   paths,
   pkgs,
   entryBefore,
   ...
 }: let
-  inherit (lix.modules.construction) mkConfig mkContext;
-  inherit (lix.options.construction) mkEnable mkOption mkTrue;
-  inherit (lix.attrsets.construction) genAttrs;
-  inherit (lix.attrsets.transformation) filterAttrs mapAttrs';
-  inherit (lix.filesystem.access) readDir readFile;
-  inherit (lix.filesystem.primitives) concat;
-  inherit (lix.strings.predicates) hasSuffix;
-  inherit (lix.strings.transformation) removeSuffix escapeShellArg;
-  inherit (lix.lists.construction) optionals;
-  inherit (lix.toolkit.platform) isDarwin;
+  inherit (__.modules.construction) mkConfig mkContext;
+  inherit (__.options.construction) mkEnable mkOption mkTrue;
+  inherit (__.attrsets.construction) genAttrs;
+  inherit (__.attrsets.transformation) filterAttrs mapAttrs';
+  inherit (__.filesystem.access) readDir readFile;
+  inherit (__.filesystem.primitives) concat;
+  inherit (__.strings.predicates) hasSuffix;
+  inherit (__.strings.transformation) removeSuffix escapeShellArg;
+  inherit (__.lists.construction) optionals;
+  inherit (__.toolkit.platform) isDarwin;
 
   dom = "environment";
   mod = "yazi";

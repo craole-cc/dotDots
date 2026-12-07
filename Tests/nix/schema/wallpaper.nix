@@ -1,8 +1,8 @@
-{lix ? (import ../../.. {}).libraries.default}: let
-  inherit (lix) lib;
-  inherit (lix.attrsets.access) attrNames;
-  inherit (lix.lists.access) length;
-  inherit (lix.schema.ui) mkUI normalize;
+{__ ? (import ../../.. {}).libraries.default}: let
+  inherit (__) lib;
+  inherit (__.attrsets.access) attrNames;
+  inherit (__.lists.access) length;
+  inherit (__.schema.ui) mkUI normalize;
 
   resolve = user:
     (mkUI {

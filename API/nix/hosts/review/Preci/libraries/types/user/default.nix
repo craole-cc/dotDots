@@ -1,8 +1,8 @@
-{lix, ...}: let
+{__, ...}: let
   __ = {inherit lix;};
-  inherit (lix.attrsets) recursiveUpdate;
-  inherit (lix.types) declareFields resolveFields;
-  inherit (lix.lists) concatMap elemAt foldl' head length optionals reverseList tail unique;
+  inherit (__.attrsets) recursiveUpdate;
+  inherit (__.types) declareFields resolveFields;
+  inherit (__.lists) concatMap elemAt foldl' head length optionals reverseList tail unique;
 
   fields = {
     applications = import ./applications.nix __;

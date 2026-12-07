@@ -1,13 +1,13 @@
 {
   paths,
-  lix,
+  __,
   ...
 }: let
-  inherit (lix.options.construction) mkOption mkStrOption mkTrue;
-  inherit (lix.types.combinators) listOf submodule;
-  inherit (lix.attrsets.aggregation) recursiveUpdate;
-  inherit (lix.lists.aggregation) concatMap;
-  inherit (lix.types.predicates) isString;
+  inherit (__.options.construction) mkOption mkStrOption mkTrue;
+  inherit (__.types.combinators) listOf submodule;
+  inherit (__.attrsets.aggregation) recursiveUpdate;
+  inherit (__.lists.aggregation) concatMap;
+  inherit (__.types.predicates) isString;
 
   sourceType = submodule {
     options = {

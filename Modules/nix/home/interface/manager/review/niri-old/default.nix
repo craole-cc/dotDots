@@ -1,16 +1,16 @@
 {
   user,
-  lix,
+  __,
   lib,
   config,
   src,
   top,
   ...
 }: let
-  inherit (lix.modules.core.staging) mkStaged;
+  inherit (__.modules.core.staging) mkStaged;
   name = "niri";
   inherit (lib.modules) mkIf;
-  inherit (lix.attrsets.predicates) waylandEnabled;
+  inherit (__.attrsets.predicates) waylandEnabled;
 
   isAllowed =
     waylandEnabled {

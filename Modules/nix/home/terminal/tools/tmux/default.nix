@@ -1,12 +1,12 @@
 {
   osConfig ? null,
   config,
-  lix,
+  __,
   user,
   ...
 }: let
-  inherit (lix.modules.construction) mkContext mkConfig mkMerge;
-  inherit (lix.options.construction) mkEnable;
+  inherit (__.modules.construction) mkContext mkConfig mkMerge;
+  inherit (__.options.construction) mkEnable;
 
   context = mkContext {
     inherit config;

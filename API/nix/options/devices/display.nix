@@ -1,8 +1,8 @@
-{lix, ...}: let
-  inherit (lix.std.options) mkOption;
-  inherit (lix.std.modules) mkDefault;
+{__, ...}: let
+  inherit (__.std.options) mkOption;
+  inherit (__.std.modules) mkDefault;
   inherit
-    (lix.std.types)
+    (__.std.types)
     attrsOf
     either
     float

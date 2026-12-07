@@ -1,22 +1,22 @@
 {
   config,
   options,
-  lix,
+  __,
   inputs,
   pkgs,
   user,
   ...
 }: let
-  inherit (lix.attrsets.aggregation) recursiveUpdate;
-  inherit (lix.lists.predicates) isIn;
-  inherit (lix.modules.construction) mkConfig mkContext mkLayer;
-  inherit (lix.options.construction) mkEnable mkOption;
-  inherit (lix.lists.transformation) filter;
-  inherit (lix.toolkit) packages fetch;
-  inherit (lix.sources.packages) pkgOf;
-  inherit (lix.strings.transformation) replaceStrings;
-  inherit (lix.types.combinators) nullOr attrs;
-  pkgType = nullOr lix.types.primitives.package;
+  inherit (__.attrsets.aggregation) recursiveUpdate;
+  inherit (__.lists.predicates) isIn;
+  inherit (__.modules.construction) mkConfig mkContext mkLayer;
+  inherit (__.options.construction) mkEnable mkOption;
+  inherit (__.lists.transformation) filter;
+  inherit (__.toolkit) packages fetch;
+  inherit (__.sources.packages) pkgOf;
+  inherit (__.strings.transformation) replaceStrings;
+  inherit (__.types.combinators) nullOr attrs;
+  pkgType = nullOr __.types.primitives.package;
 
   system = pkgs.stdenv.hostPlatform.system;
   warpInput = inputs."warp-terminal";

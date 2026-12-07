@@ -1,14 +1,14 @@
 {
-  lix,
+  __,
   cfg,
   style,
   pkgs,
   inputs,
   ...
 }: let
-  inherit (lix.options.construction) mkOption;
-  inherit (lix.types.primitives) package;
-  inherit (lix.attrsets.resolution) vscodePackage;
+  inherit (__.options.construction) mkOption;
+  inherit (__.types.primitives) package;
+  inherit (__.attrsets.resolution) vscodePackage;
 in {
   name = "catppuccin";
   description = "Catppuccin integration";

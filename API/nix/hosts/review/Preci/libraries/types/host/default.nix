@@ -1,7 +1,7 @@
-{lix, ...}: let
+{__, ...}: let
   __ = {inherit lix;};
-  inherit (lix.types) declareFields resolveFields;
-  inherit (lix.types.user) mkUsers;
+  inherit (__.types) declareFields resolveFields;
+  inherit (__.types.user) mkUsers;
 
   fields = {
     name = import ./name.nix __;

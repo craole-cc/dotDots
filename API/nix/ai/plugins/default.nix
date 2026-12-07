@@ -1,6 +1,6 @@
-{lix, ...}: let
-  inherit (lix.toolkit.builders) runCommand;
-  inherit (lix.toolkit.fetch) fromGitHub;
+{__, ...}: let
+  inherit (__.toolkit.builders) runCommand;
+  inherit (__.toolkit.fetch) fromGitHub;
   revision = "13b2c1c9c8204bf333df240b2aacf98c3e6250b7";
   source = fromGitHub {
     owner = "NousResearch";

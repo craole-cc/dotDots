@@ -1,15 +1,15 @@
 {
   config,
   lib,
-  lix,
+  __,
   user,
   pkgs,
   ...
 }: let
-  inherit (lix.modules.construction) mkConfig mkContext;
-  inherit (lix.options.construction) mkEnable;
+  inherit (__.modules.construction) mkConfig mkContext;
+  inherit (__.options.construction) mkEnable;
   inherit (lib.modules) mkMerge;
-  inherit (lix.applications.generators) userApplicationConfig;
+  inherit (__.applications.generators) userApplicationConfig;
 
   context = mkContext {
     inherit config;
@@ -19,8 +19,8 @@
   };
 
   session = import ./session {
-    inherit config lix pkgs;
-    name = (lix.applications.registry.resolve {value = "helix";}).launch.scratchpad;
+    inherit config __ pkgs;
+    name = (__.applications.registry.resolve {value = "helix";}).launch.scratchpad;
   };
 
   resolved = userApplicationConfig {
@@ -35,7 +35,7 @@
     extraPackages = [session];
     extraProgramConfig = mkMerge [
       (import ./editor.nix)
-      (import ./keybindings.nix {inherit pkgs lix;})
+      (import ./keybindings.nix {inherit pkgs __;})
       (import ./languages.nix)
       # (import ./themes.nix)
     ];

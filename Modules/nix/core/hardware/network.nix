@@ -1,7 +1,7 @@
 {
   config,
   host,
-  lix,
+  __,
   pkgs,
   ...
 }: let
@@ -12,11 +12,11 @@
   };
   inherit (context) cfg;
 
-  inherit (lix.attrsets.construction) genAttrs;
-  inherit (lix.modules.construction) mkConfig mkContext mkIf;
-  inherit (lix.options.construction) mkEnable mkOption;
-  inherit (lix.types.combinators) attrsOf enum listOf nullOr;
-  inherit (lix.types.primitives) bool int str;
+  inherit (__.attrsets.construction) genAttrs;
+  inherit (__.modules.construction) mkConfig mkContext mkIf;
+  inherit (__.options.construction) mkEnable mkOption;
+  inherit (__.types.combinators) attrsOf enum listOf nullOr;
+  inherit (__.types.primitives) bool int str;
 
   hw = host.hardware;
   access = host.access or {};

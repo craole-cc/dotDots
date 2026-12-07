@@ -1,5 +1,5 @@
 {
-  lix,
+  __,
   context,
   mkEnable,
   ...
@@ -7,7 +7,7 @@
   condition = true;
   lang = "markup";
 
-  inherit (lix.lists.construction) concatLists;
+  inherit (__.lists.construction) concatLists;
 
   json = let
     defaultFormatter = "biomejs.biome";

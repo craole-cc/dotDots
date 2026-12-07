@@ -3,16 +3,16 @@
   config,
   defined,
   entryAfter,
-  lix,
+  __,
   ...
 }: let
-  inherit (lix.attrsets.construction) optionalAttrs;
-  inherit (lix.attrsets.aggregation) recursiveUpdate;
-  inherit (lix.attrsets.transformation) filterAttrs;
-  inherit (lix.strings.construction) concat;
-  inherit (lix.filesystem.construction) concatPath;
-  inherit (lix.strings.predicates) hasPrefix;
-  inherit (lix.strings.transformation) escapeShellArg trimEnd;
+  inherit (__.attrsets.construction) optionalAttrs;
+  inherit (__.attrsets.aggregation) recursiveUpdate;
+  inherit (__.attrsets.transformation) filterAttrs;
+  inherit (__.strings.construction) concat;
+  inherit (__.filesystem.construction) concatPath;
+  inherit (__.strings.predicates) hasPrefix;
+  inherit (__.strings.transformation) escapeShellArg trimEnd;
 
   conf = {
     managed = escapeShellArg config.xdg.configFile."git/config".source;
@@ -67,7 +67,7 @@ in {
   #? keys that are now represented declaratively, preserving unrelated data.
   home = {
     activation.removeLegacyGitConfig = let
-      inherit (lix.toolkit.binaries) gitCfgFile rmf;
+      inherit (__.toolkit.binaries) gitCfgFile rmf;
       inherit (conf) managed legacy;
       keys = [
         "user.name"

@@ -1,7 +1,7 @@
 {
   config,
   host,
-  lix,
+  __,
   ...
 }: let
   context = mkContext {
@@ -11,8 +11,8 @@
   };
   inherit (context) cfg mod;
 
-  inherit (lix.modules.construction) mkConfig mkContext;
-  inherit (lix.options.construction) mkEnable mkTrue;
+  inherit (__.modules.construction) mkConfig mkContext;
+  inherit (__.options.construction) mkEnable mkTrue;
 
   shell = host.interface.shell.interactive or null;
   lineEditor = host.interface.shell.lineEditor or null;

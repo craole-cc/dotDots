@@ -7,7 +7,7 @@ from nixpkgs, which affects every caller written against nixpkgs semantics.
 args: harness: let
   inherit (harness) makeCase;
   inherit
-    (args.lix.strings)
+    (args.__.strings)
     concatStringsSep
     fromJSON
     hasInfix

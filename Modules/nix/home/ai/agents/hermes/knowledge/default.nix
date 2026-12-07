@@ -1,15 +1,15 @@
 {
   cfg,
   config,
-  lix,
+  __,
   pkgs,
   resolve,
   ...
 }: let
-  inherit (lix.modules.construction) mkIf mkLayer mkMerge mkOverride;
-  inherit (lix.options.construction) mkFalse mkOption;
-  inherit (lix.types.primitives) str;
-  inherit (lix.strings.transformation) escapeShellArg;
+  inherit (__.modules.construction) mkIf mkLayer mkMerge mkOverride;
+  inherit (__.options.construction) mkFalse mkOption;
+  inherit (__.types.primitives) str;
+  inherit (__.strings.transformation) escapeShellArg;
 
   # Command-only snapshot from craole-cc/ccki at
   # b64cb6448bb5b0a71e16d89860f14b554ac988bb. Knowledge data stays external.
@@ -92,8 +92,8 @@ in {
     assertions = [
       {
         assertion =
-          lix.strings.predicates.hasPrefix "/" cfg.knowledge.root
-          && !(lix.strings.predicates.hasPrefix "/nix/store/" cfg.knowledge.root)
+          __.strings.predicates.hasPrefix "/" cfg.knowledge.root
+          && !(__.strings.predicates.hasPrefix "/nix/store/" cfg.knowledge.root)
           && cfg.knowledge.root != config.home.homeDirectory;
         message = "CCKI requires an absolute writable repository root outside the Nix store and distinct from HOME.";
       }

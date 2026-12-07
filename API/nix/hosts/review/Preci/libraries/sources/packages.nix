@@ -1,13 +1,13 @@
 {
-  lix,
+  __,
   inputs,
   overlays,
   packages,
   ...
 }: let
-  inherit (lix.attrsets) attrByPath attrValues listToAttrs mapAttrs recursiveUpdate;
-  inherit (lix.lists) concatMap elem elemAt filter length toList optional partition unique;
-  inherit (lix.strings) concatStringsSep escapeShellArg isString mkPath splitString;
+  inherit (__.attrsets) attrByPath attrValues listToAttrs mapAttrs recursiveUpdate;
+  inherit (__.lists) concatMap elem elemAt filter length toList optional partition unique;
+  inherit (__.strings) concatStringsSep escapeShellArg isString mkPath splitString;
 
   /**
   Build the package set every other function in this file works against.

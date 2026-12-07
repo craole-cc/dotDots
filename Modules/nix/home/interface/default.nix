@@ -1,12 +1,12 @@
-{lix, ...}: {imports = (lix.filesystem.traversal.importAllPaths ./.).value;}
+{__, ...}: {imports = (__.filesystem.traversal.importAllPaths ./.).value;}
 # {
 #   lib,
-#   lix,
+#   __,
 #   inputs ? {},
 #   ...
 # }: let
 #   inherit (builtins) filter;
-#   imports = lix.filesystem.traversal.importAllPaths ./.;
+#   imports = __.filesystem.traversal.importAllPaths ./.;
 #   hasCaelestia = inputs.caelestia ? homeManagerModules;
 #   hasNoctalia = inputs.noctalia-shell ? homeModules;
 #   hasQuickshell = inputs.quickshell ? packages;

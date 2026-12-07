@@ -1,15 +1,15 @@
 {
   config,
   host,
-  lix,
+  __,
   pkgs,
   ...
 }: let
-  inherit (lix.modules.construction) mkContext mkConfig;
-  inherit (lix.options.construction) mkEnableOption mkOption;
-  inherit (lix.lists.predicates) isIn;
-  inherit (lix.types.combinators) listOf;
-  inherit (lix.types.primitives) str;
+  inherit (__.modules.construction) mkContext mkConfig;
+  inherit (__.options.construction) mkEnableOption mkOption;
+  inherit (__.lists.predicates) isIn;
+  inherit (__.types.combinators) listOf;
+  inherit (__.types.primitives) str;
   inherit (pkgs) iproute2 openvpn writeShellScript;
 
   context = mkContext {

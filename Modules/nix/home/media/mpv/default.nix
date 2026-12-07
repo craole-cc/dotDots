@@ -2,16 +2,16 @@
   config,
   apps,
   lib,
-  lix,
+  __,
   host,
   pkgs,
   ...
 }: let
-  inherit (lix.modules.construction) mkConfig mkContext;
-  inherit (lix.options.construction) mkEnable;
-  inherit (lix.lists.access) head;
+  inherit (__.modules.construction) mkConfig mkContext;
+  inherit (__.options.construction) mkEnable;
+  inherit (__.lists.access) head;
   inherit (lib.modules) mkMerge;
-  inherit (lix.lists.predicates) isIn;
+  inherit (__.lists.predicates) isIn;
 
   context = mkContext {
     inherit config;
@@ -21,7 +21,7 @@
   inherit (context) cfg;
 
   terminal = head apps.terminal;
-  args = context // {inherit lix pkgs terminal;};
+  args = context // {inherit __ pkgs terminal;};
 in
   mkConfig {
     inherit context;

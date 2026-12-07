@@ -1,20 +1,20 @@
 {
-  lix,
+  __,
   host,
-  inputs ? lix.inputs or {},
+  inputs ? __.inputs or {},
   ...
 }: let
-  inherit (lix.attrsets) attrValues listToAttrs;
-  inherit (lix.lists) concatLists unique;
-  inherit (lix.schemas.user) resolvePackages;
-  inherit (lix.packages) resolvePackageGroups;
+  inherit (__.attrsets) attrValues listToAttrs;
+  inherit (__.lists) concatLists unique;
+  inherit (__.schemas.user) resolvePackages;
+  inherit (__.packages) resolvePackageGroups;
 
   capabilities = import ./capabilities.nix {inherit lix inputs;};
   functionalities = import ./functionalities.nix {inherit lix host;};
   interface = import ./interface.nix {inherit lix host;};
   principals = import ./principals.nix {inherit lix host;};
 
-  #? `lix.inputs` entries are *source records* (owner/rev/path/...), not
+  #? `__.inputs` entries are *source records* (owner/rev/path/...), not
   #? package sets. Reading `inputs.nixpkgs.<pkg>` looks the attribute up on that
   #? record, which has no packages on it, so every resolution silently misses.
   #? The package set comes from importing the pinned source at `.path`.

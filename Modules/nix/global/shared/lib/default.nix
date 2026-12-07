@@ -1,16 +1,16 @@
 {
   pkgs,
-  lix,
+  __,
   inputs,
   names,
   paths,
   toolkit,
   ...
 } @ args: let
-  inherit (lix.sources.packages) pkgOf pkgsFrom;
-  inherit (lix.lists.construction) optionals;
-  inherit (lix.modules.core.software) mkFetch;
-  inherit (lix.strings.construction) concat;
+  inherit (__.sources.packages) pkgOf pkgsFrom;
+  inherit (__.lists.construction) optionals;
+  inherit (__.modules.core.software) mkFetch;
+  inherit (__.strings.construction) concat;
   inherit (pkgs) writeShellScriptBin writeShellApplication stdenv;
   inherit (stdenv.hostPlatform) system isLinux isDarwin;
 

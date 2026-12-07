@@ -1,7 +1,7 @@
 {
   config,
   host,
-  lix,
+  __,
   inputs,
   names,
   paths,
@@ -18,18 +18,18 @@
   inherit (context) cfg;
   inherit (cfg) repo;
 
-  inherit (lix.modules.construction) mkConfig mkContext mkMerge;
-  inherit (lix.attrsets.transformation) removeAttrs;
-  inherit (lix.lists.construction) optionals;
-  inherit (lix.options.construction) literalExpression mkEnable mkOption;
-  inherit (lix.types.combinators) attrsOf either listOf nullOr submodule;
-  inherit (lix.types.primitives) anything bool int ints path str;
-  inherit (lix.modules.core.software) mkNix mkMaintenance;
+  inherit (__.modules.construction) mkConfig mkContext mkMerge;
+  inherit (__.attrsets.transformation) removeAttrs;
+  inherit (__.lists.construction) optionals;
+  inherit (__.options.construction) literalExpression mkEnable mkOption;
+  inherit (__.types.combinators) attrsOf either listOf nullOr submodule;
+  inherit (__.types.primitives) anything bool int ints path str;
+  inherit (__.modules.core.software) mkNix mkMaintenance;
 
-  inherit (lix.attrsets.construction) optionalAttrs;
-  inherit (lix.strings.construction) concat;
-  inherit (lix.strings.transformation) replaceStrings;
-  inherit (lix.toolkit) binaries;
+  inherit (__.attrsets.construction) optionalAttrs;
+  inherit (__.strings.construction) concat;
+  inherit (__.strings.transformation) replaceStrings;
+  inherit (__.toolkit) binaries;
   xin = toolkit.write.rust {
     name = "xin";
     src = ../../../../Libraries/rust/src/xin.rs;

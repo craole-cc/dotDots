@@ -1,18 +1,18 @@
 {
-  lix,
+  __,
   homePath,
   environmentFiles ? [],
   ...
 }: let
-  inherit (lix.filesystem.access) readFile;
+  inherit (__.filesystem.access) readFile;
   role = (import ../../model-policy.nix).worker;
-  inherit (lix.attrsets.aggregation) recursiveUpdate;
+  inherit (__.attrsets.aggregation) recursiveUpdate;
   model = {
     provider = "openai-codex";
     default = role.model;
   };
   routing = import ../../routing {
-    inherit lix homePath model environmentFiles;
+    inherit __ homePath model environmentFiles;
     profile = "developer";
     offPeakModel = "deepseek-flash";
   };

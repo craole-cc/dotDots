@@ -1,9 +1,9 @@
 {
-  lix,
+  __,
   config,
   ...
 }: let
-  inherit (lix.filesystem.traversal) importAllPaths;
+  inherit (__.filesystem.traversal) importAllPaths;
   vars = config.home.sessionVariables;
   EDITOR = vars.EDITOR_PRI or vars.EDITOR_SEC or "nano";
   EDITOR_NAME = vars.EDITOR_PRI_NAME or vars.EDITOR_SEC_NAME or "nano";

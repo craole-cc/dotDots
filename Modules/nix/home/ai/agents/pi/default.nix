@@ -2,28 +2,28 @@
   config,
   inputs,
   system,
-  lix,
+  __,
   user,
   pkgs,
   ...
 }: let
-  inherit (lix.attrsets.construction) nameValuePair optionalAttrs;
-  inherit (lix.attrsets.aggregation) recursiveUpdate;
-  inherit (lix.attrsets.transformation) mapAttrs';
-  inherit (lix.lists.predicates) isIn;
-  inherit (lix.modules.construction) mkConfig mkContext mkIf;
-  inherit (lix.options.construction) mkEnable mkOption;
-  inherit (lix.packages.construction) hiPrio;
-  inherit (lix.schema.packages) selectedPackages;
-  inherit (lix.strings.construction) toInt toJSON;
-  inherit (lix.strings.transformation) escapeShellArg escapeShellArgs replaceStrings;
-  inherit (lix.filesystem.access) readFile;
+  inherit (__.attrsets.construction) nameValuePair optionalAttrs;
+  inherit (__.attrsets.aggregation) recursiveUpdate;
+  inherit (__.attrsets.transformation) mapAttrs';
+  inherit (__.lists.predicates) isIn;
+  inherit (__.modules.construction) mkConfig mkContext mkIf;
+  inherit (__.options.construction) mkEnable mkOption;
+  inherit (__.packages.construction) hiPrio;
+  inherit (__.schema.packages) selectedPackages;
+  inherit (__.strings.construction) toInt toJSON;
+  inherit (__.strings.transformation) escapeShellArg escapeShellArgs replaceStrings;
+  inherit (__.filesystem.access) readFile;
   environmentScript = pkgs.writeText "pi-environment.rs" (readFile ./environment.rs);
   modelPolicy = import ../../../../../../API/nix/ai/model-policy.nix;
   codexRouter = pkgs.writeText "codex-router.ts" (replaceStrings ["__ROLE_POLICY__"] [(toJSON modelPolicy)] (readFile ./extensions/codex-router.ts));
-  inherit (lix.toolkit.binaries) rust-script;
-  inherit (lix.types.combinators) attrsOf enum listOf nullOr;
-  inherit (lix.types.primitives) package path str;
+  inherit (__.toolkit.binaries) rust-script;
+  inherit (__.types.combinators) attrsOf enum listOf nullOr;
+  inherit (__.types.primitives) package path str;
 
   dom = "ai";
   sub = "agents";

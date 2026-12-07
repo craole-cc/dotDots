@@ -15,10 +15,10 @@
   inherit (lib.strings) concatMapStringsSep concatStringsSep escapeShellArg isString readFile substring toLower toUpper;
   inherit (lib.trivial) div fromHexString;
   inherit (lix) inputs modules;
-  inherit (lix.modules) mkNixPkgs;
-  inherit (lix.packages) mkBins';
-  inherit (lix.strings) capitalize hashString mkPath mkPathLiteral;
-  inherit (lix.trivial) isNotEmpty;
+  inherit (__.modules) mkNixPkgs;
+  inherit (__.packages) mkBins';
+  inherit (__.strings) capitalize hashString mkPath mkPathLiteral;
+  inherit (__.trivial) isNotEmpty;
   inherit (pkgs) runCommand writeShellApplication writeShellScript writeText;
   inherit (pkgs.stdenv.hostPlatform) isLinux isDarwin;
   inherit (pkgs.stdenvNoCC) mkDerivation;

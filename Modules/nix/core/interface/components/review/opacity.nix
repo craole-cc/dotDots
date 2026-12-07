@@ -1,7 +1,7 @@
 {
   host,
   lib,
-  lix,
+  __,
   top,
   ...
 }: let
@@ -10,7 +10,7 @@
   sub = "opacity";
 
   inherit (lib.options) literalExpression mkEnableOption mkOption;
-  inherit (lix.styles.types) opacity;
+  inherit (__.styles.types) opacity;
 
   user = host.users.data.primary.interface.style.opacity or {};
   seed = let

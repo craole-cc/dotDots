@@ -1,7 +1,7 @@
 {
   config,
   host,
-  lix,
+  __,
   ...
 }: let
   context = mkContext {
@@ -11,12 +11,12 @@
     mod = "cursors";
   };
 
-  inherit (lix.options.construction) literalExpression mkEnable mkOption;
-  inherit (lix.types.combinators) attrsOf either nullOr;
-  inherit (lix.types.primitives) int package str;
-  inherit (lix.modules.construction) mkConfig mkContext;
-  inherit (lix.styles.cursors.types.polarity) core;
-  inherit (lix.attrsets.resolution) withPath;
+  inherit (__.options.construction) literalExpression mkEnable mkOption;
+  inherit (__.types.combinators) attrsOf either nullOr;
+  inherit (__.types.primitives) int package str;
+  inherit (__.modules.construction) mkConfig mkContext;
+  inherit (__.styles.cursors.types.polarity) core;
+  inherit (__.attrsets.resolution) withPath;
 
   registry = let
     user = withPath {
@@ -115,7 +115,7 @@ in
 # {
 #   host,
 #   lib,
-#   lix,
+#   __,
 #   top,
 #   ...
 # }: let
@@ -131,8 +131,8 @@ in
 #     package
 #     str
 #     ;
-#   inherit (lix.styles.cursors.types.polarity) core;
-#   inherit (lix.attrsets.resolution) withPath;
+#   inherit (__.styles.cursors.types.polarity) core;
+#   inherit (__.attrsets.resolution) withPath;
 #   seed = let
 #     user = withPath {
 #       base = {

@@ -1,5 +1,5 @@
-{lix, ...}: let
-  inherit (lix.applications.editors) mkVSCodeSetting;
+{__, ...}: let
+  inherit (__.applications.editors) mkVSCodeSetting;
 in {
   # Shared Code Runner configuration.
   # Imported once per profile so `code-runner.executorMap` is defined in exactly one place.

@@ -1,12 +1,12 @@
 {
   pkgs,
-  lix,
+  __,
   sources,
   ...
 }: let
-  inherit (lix.strings.transformation) escapeShellArg;
-  inherit (lix.filesystem.access) readFile;
-  inherit (lix.strings.transformation) replaceStrings toUpper;
+  inherit (__.strings.transformation) escapeShellArg;
+  inherit (__.filesystem.access) readFile;
+  inherit (__.strings.transformation) replaceStrings toUpper;
   inherit (pkgs) writeScriptBin writeShellScript writeText;
 
   description = "WhatsApp Gateway";

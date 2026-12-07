@@ -1,11 +1,11 @@
 {
   host,
-  lix,
+  __,
   pkgs,
   ...
 }: let
-  inherit (lix.modules.construction) mkIf;
-  inherit (lix.lists.predicates) isIn;
+  inherit (__.modules.construction) mkIf;
+  inherit (__.lists.predicates) isIn;
   enable = isIn "control-plane" (host.functionalities or []);
 
   launcher = pkgs.writeShellApplication {

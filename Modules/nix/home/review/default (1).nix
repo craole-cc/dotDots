@@ -2,21 +2,21 @@
   config,
   apps,
   top,
-  lix,
+  __,
   ...
 }: let
-  #! Verify every lix path below; names outside your original inherit list are guesses.
-  inherit (lix.attrsets.construction) optionalAttrs mergeAttrsList;
-  inherit (lix.attrsets.transformation) mapAttrs concatMapAttrs;
-  inherit (lix.filesystem.traversal) importAllPaths;
-  inherit (lix.content.emptiness) isNotEmpty;
-  inherit (lix.lists.access) elemAt head length;
-  inherit (lix.lists.construction) concatLists optional;
-  inherit (lix.lists.transformation) filter imap0;
-  inherit (lix.modules.construction) mkConfig mkContext mkDefault;
-  inherit (lix.options.construction) mkOption;
-  inherit (lix.types.combinators) attrsOf listOf nullOr submodule;
-  inherit (lix.types.primitives) anything str;
+  #! Verify every __ path below; names outside your original inherit list are guesses.
+  inherit (__.attrsets.construction) optionalAttrs mergeAttrsList;
+  inherit (__.attrsets.transformation) mapAttrs concatMapAttrs;
+  inherit (__.filesystem.traversal) importAllPaths;
+  inherit (__.content.emptiness) isNotEmpty;
+  inherit (__.lists.access) elemAt head length;
+  inherit (__.lists.construction) concatLists optional;
+  inherit (__.lists.transformation) filter imap0;
+  inherit (__.modules.construction) mkConfig mkContext mkDefault;
+  inherit (__.options.construction) mkOption;
+  inherit (__.types.combinators) attrsOf listOf nullOr submodule;
+  inherit (__.types.primitives) anything str;
 
   dom = "environment";
   mod = "applications";

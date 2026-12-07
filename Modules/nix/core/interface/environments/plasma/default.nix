@@ -1,7 +1,7 @@
 {
   config,
   host,
-  lix,
+  __,
   pkgs,
   ...
 }: let
@@ -13,8 +13,8 @@
   };
   inherit (context) cfg ctx;
 
-  inherit (lix.modules.construction) mkConfig mkContext;
-  inherit (lix.options.construction) mkEnable;
+  inherit (__.modules.construction) mkConfig mkContext;
+  inherit (__.options.construction) mkEnable;
 in
   mkConfig {
     inherit context;

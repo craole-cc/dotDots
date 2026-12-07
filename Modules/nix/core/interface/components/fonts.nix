@@ -1,22 +1,22 @@
 {
   config,
   host,
-  lix,
+  __,
   pkgs,
   top ? "_",
   ...
 }: let
-  inherit (lix.attrsets.access) attrByPath attrValues;
-  inherit (lix.attrsets.transformation) mapAttrs;
-  inherit (lix.lists.aggregation) concatMap;
-  inherit (lix.lists.construction) toList;
-  inherit (lix.lists.transformation) unique;
-  inherit (lix.modules.construction) mkConfig mkContext;
-  inherit (lix.options.construction) mkOption mkTrue;
-  inherit (lix.schema.fonts) mkFonts;
-  inherit (lix.strings.construction) splitString;
-  inherit (lix.types.combinators) either listOf;
-  inherit (lix.types.primitives) package str;
+  inherit (__.attrsets.access) attrByPath attrValues;
+  inherit (__.attrsets.transformation) mapAttrs;
+  inherit (__.lists.aggregation) concatMap;
+  inherit (__.lists.construction) toList;
+  inherit (__.lists.transformation) unique;
+  inherit (__.modules.construction) mkConfig mkContext;
+  inherit (__.options.construction) mkOption mkTrue;
+  inherit (__.schema.fonts) mkFonts;
+  inherit (__.strings.construction) splitString;
+  inherit (__.types.combinators) either listOf;
+  inherit (__.types.primitives) package str;
 
   context = mkContext {
     inherit config top;

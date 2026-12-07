@@ -1,5 +1,5 @@
 {
-  lix,
+  __,
   context,
   wallpaper,
   paths,
@@ -7,11 +7,11 @@
   ...
 } @ passthru: let
   inherit (context) mod;
-  inherit (lix.attrsets.aggregation) recursiveMergeAll;
-  inherit (lix.options.construction) mkOption mkEnable;
-  inherit (lix.types.combinators) attrsOf enum nullOr oneOf;
-  inherit (lix.types.primitives) bool float package int str;
-  inherit (lix.toolkit) packages;
+  inherit (__.attrsets.aggregation) recursiveMergeAll;
+  inherit (__.options.construction) mkOption mkEnable;
+  inherit (__.types.combinators) attrsOf enum nullOr oneOf;
+  inherit (__.types.primitives) bool float package int str;
+  inherit (__.toolkit) packages;
 in
   {
     enable = mkEnable {

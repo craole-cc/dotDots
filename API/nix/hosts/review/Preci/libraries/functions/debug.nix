@@ -1,7 +1,7 @@
-{lix, ...}: let
-  inherit (lix.attrsets) attrByPath;
-  inherit (lix.strings) showPath;
-  inherit (lix.trivial) isEmpty;
+{__, ...}: let
+  inherit (__.attrsets) attrByPath;
+  inherit (__.strings) showPath;
+  inherit (__.trivial) isEmpty;
 
   requireNonEmpty = {
     context,

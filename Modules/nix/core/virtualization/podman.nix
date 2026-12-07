@@ -1,13 +1,13 @@
 {
   config,
   host,
-  lix,
+  __,
   ...
 }: let
-  inherit (lix.lists.predicates) isIn;
-  inherit (lix.modules.construction) mkConfig mkContext mkForce;
-  inherit (lix.options.construction) mkEnable;
-  inherit (lix.attrsets.transformation) mapAttrs;
+  inherit (__.lists.predicates) isIn;
+  inherit (__.modules.construction) mkConfig mkContext mkForce;
+  inherit (__.options.construction) mkEnable;
+  inherit (__.attrsets.transformation) mapAttrs;
 
   context = mkContext {
     inherit config;
@@ -17,7 +17,7 @@
   inherit (context) cfg;
 
   interactiveUsers =
-    lix.attrsets.transformation.filterAttrs
+    __.attrsets.transformation.filterAttrs
     (_: user: (user.role or "") != "service")
     (host.users.data.enabled or {});
 in

@@ -1,7 +1,7 @@
 {
   config,
   host,
-  lix,
+  __,
   pkgs,
   ...
 }: let
@@ -11,19 +11,19 @@
   context = mkContext {inherit config dom sub mod;};
   inherit (context) cfg;
 
-  inherit (lix.attrsets.access) attrNames;
-  inherit (lix.attrsets.construction) genAttrs listToAttrs nameValuePair;
-  inherit (lix.lists.access) head tail;
-  inherit (lix.lists.aggregation) concatMap;
-  inherit (lix.lists.construction) optional asList;
-  inherit (lix.lists.predicates) isIn;
-  inherit (lix.lists.transformation) filter unique;
-  inherit (lix.modules.construction) mkConfig mkContext;
-  inherit (lix.options.construction) mkEnable mkOption;
-  inherit (lix.schema.packages) selectedPackages;
-  inherit (lix.strings.transformation) replaceStrings;
-  inherit (lix.types.combinators) attrsOf enum listOf nullOr;
-  inherit (lix.types.primitives) anything package port str;
+  inherit (__.attrsets.access) attrNames;
+  inherit (__.attrsets.construction) genAttrs listToAttrs nameValuePair;
+  inherit (__.lists.access) head tail;
+  inherit (__.lists.aggregation) concatMap;
+  inherit (__.lists.construction) optional asList;
+  inherit (__.lists.predicates) isIn;
+  inherit (__.lists.transformation) filter unique;
+  inherit (__.modules.construction) mkConfig mkContext;
+  inherit (__.options.construction) mkEnable mkOption;
+  inherit (__.schema.packages) selectedPackages;
+  inherit (__.strings.transformation) replaceStrings;
+  inherit (__.types.combinators) attrsOf enum listOf nullOr;
+  inherit (__.types.primitives) anything package port str;
 
   defaults = {
     cfg = host.ai.${mod} or {};

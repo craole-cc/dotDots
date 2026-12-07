@@ -1,6 +1,6 @@
-{lix, ...} @ args: let
-  inherit (lix.lists.aggregation) concatMap foldl';
-  inherit (lix.lists.transformation) unique;
+{__, ...} @ args: let
+  inherit (__.lists.aggregation) concatMap foldl';
+  inherit (__.lists.transformation) unique;
 
   categories = import ./types args;
   plugins =

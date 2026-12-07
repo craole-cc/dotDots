@@ -1,9 +1,9 @@
 {
-  lix,
+  __,
   homePath,
   ...
 }: let
-  inherit (lix.filesystem.access) readFile;
+  inherit (__.filesystem.access) readFile;
 in {
   terse.level = "lite";
   bot.title = "Coordinator";
@@ -15,7 +15,7 @@ in {
     "AGENTS.md" = (readFile ../POLICY.md) + "\n" + (readFile ./AGENTS.md);
   };
   settings =
-    (import ../../routing/routine.nix {inherit lix;})
+    (import ../../routing/routine.nix {inherit __;})
     // {
       agent = {
         max_turns = 90;

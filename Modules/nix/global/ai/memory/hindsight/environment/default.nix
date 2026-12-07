@@ -1,12 +1,12 @@
 # environment/default.nix
 {
-  lix,
+  __,
   env,
   cfg,
   ...
 }: let
-  inherit (lix.attrsets.aggregation) recursiveUpdate;
-  inherit (lix.strings.transformation) toUpper;
+  inherit (__.attrsets.aggregation) recursiveUpdate;
+  inherit (__.strings.transformation) toUpper;
   inherit (cfg.hindsight) image llm ports;
 
   target = env.name or "hindsight";

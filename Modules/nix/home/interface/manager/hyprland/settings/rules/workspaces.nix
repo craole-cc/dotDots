@@ -1,15 +1,15 @@
 {
-  lix,
+  __,
   keyboard,
   ...
 }: let
-  inherit (lix.lists.construction) range;
-  inherit (lix.lists.predicates) isIn;
-  inherit (lix.lists.transformation) flatten;
-  inherit (lix.strings.construction) optionalString;
+  inherit (__.lists.construction) range;
+  inherit (__.lists.predicates) isIn;
+  inherit (__.lists.transformation) flatten;
+  inherit (__.strings.construction) optionalString;
   inherit (keyboard) mod;
-  inherit (lix.lists.aggregation) concatMap;
-  inherit (lix.attrsets.transformation) mapAttrsToList;
+  inherit (__.lists.aggregation) concatMap;
+  inherit (__.attrsets.transformation) mapAttrsToList;
 
   numWorkspaces = map toString (range 0 9);
   fnWorkspaces = map (num: "F${toString num}") (range 1 12);

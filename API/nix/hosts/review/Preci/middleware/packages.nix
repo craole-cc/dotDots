@@ -1,11 +1,11 @@
 {
-  lix,
+  __,
   host,
   ...
 }: let
-  inherit (lix.attrsets) optionalAttrs;
-  inherit (lix.types.host.kernel) resolve isBetterThan;
-  inherit (lix.packages) mkNixPkgs mkSets;
+  inherit (__.attrsets) optionalAttrs;
+  inherit (__.types.host.kernel) resolve isBetterThan;
+  inherit (__.packages) mkNixPkgs mkSets;
   inherit (host) system;
 
   # The one nixpkgs instance for this host, built from the host's own

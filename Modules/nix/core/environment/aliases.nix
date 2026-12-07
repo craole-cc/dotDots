@@ -1,18 +1,18 @@
 {
   config,
-  lix,
+  __,
   ...
 }: let
-  inherit (lix.modules.construction) mkContext mkConfig mkForce mkOverride;
-  inherit (lix.options.construction) mkEnable mkOption;
-  inherit (lix.attrsets.access) attrNames attrValues;
-  inherit (lix.attrsets.construction) optionalAttrs;
-  inherit (lix.attrsets.transformation) filterAttrs mapAttrs;
-  inherit (lix.lists.aggregation) concatMap;
-  inherit (lix.lists.predicates) elem;
-  inherit (lix.types.combinators) attrsOf;
-  inherit (lix.types.primitives) str;
-  inherit (lix.toolkit) commandsFor;
+  inherit (__.modules.construction) mkContext mkConfig mkForce mkOverride;
+  inherit (__.options.construction) mkEnable mkOption;
+  inherit (__.attrsets.access) attrNames attrValues;
+  inherit (__.attrsets.construction) optionalAttrs;
+  inherit (__.attrsets.transformation) filterAttrs mapAttrs;
+  inherit (__.lists.aggregation) concatMap;
+  inherit (__.lists.predicates) elem;
+  inherit (__.types.combinators) attrsOf;
+  inherit (__.types.primitives) str;
+  inherit (__.toolkit) commandsFor;
 
   context = mkContext {
     inherit config;

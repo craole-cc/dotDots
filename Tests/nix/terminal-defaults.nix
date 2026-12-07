@@ -1,5 +1,5 @@
-{lix ? (import ../.. {}).libraries.default}: let
-  inherit (lix) lib;
+{__ ? (import ../.. {}).libraries.default}: let
+  inherit (__) lib;
   fixturePackage = name: {
     type = "derivation";
     inherit name;
@@ -10,24 +10,24 @@
   atom = lib.types.nullOr (lib.types.oneOf [lib.types.bool lib.types.int lib.types.float lib.types.str]);
   settingsType = lib.types.attrsOf (lib.types.either atom (lib.types.listOf atom));
   moduleLix =
-    lix
+    __
     // {
-      toolkit = (lix.toolkit or {}) // {inherit packages;};
+      toolkit = (__.toolkit or {}) // {inherit packages;};
       filesystem =
-        lix.filesystem
+        __.filesystem
         // {
-          traversal = lix.filesystem.traversal // {importAllPaths = _: {value = [];};};
+          traversal = __.filesystem.traversal // {importAllPaths = _: {value = [];};};
         };
       applications =
-        lix.applications
+        __.applications
         // {
           construction =
-            lix.applications.construction
+            __.applications.construction
             // {
               mkScriptWrappers = _: map fixturePackage ["feet" "feet-quake" "feet-monitor"];
             };
           generators =
-            lix.applications.generators
+            __.applications.generators
             // {
               userApplicationConfig = {
                 context,
@@ -48,10 +48,10 @@
             };
         };
       sources =
-        lix.sources
+        __.sources
         // {
           packages =
-            lix.sources.packages
+            __.sources.packages
             // {
               pkgOf = {
                 inputs,
@@ -79,7 +79,7 @@
   evaluate = selected:
     lib.evalModules {
       specialArgs = {
-        lix = moduleLix;
+        __ = moduleLix;
         top = "_";
         user = {
           inherit selected;

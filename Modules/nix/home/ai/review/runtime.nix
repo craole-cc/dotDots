@@ -3,15 +3,15 @@
   host,
   inputs,
   lib,
-  lix,
+  __,
+  entryAfter,
   pkgs,
   user,
   ...
 } @ args: let
-  inherit (lib.hm.dag) entryAfter;
-  inherit (lix.attrsets.aggregation) recursiveUpdate;
-  inherit (pkgs.lib) unique;
-  inherit (pkgs.lib.strings) toLower;
+  inherit (__.attrsets.aggregation) recursiveUpdate;
+  inherit (__.lists.predicates) unique;
+  inherit (__.strings.transformation) toLower;
 
   cfg = host.shells.ai;
   h = cfg.hindsight;
@@ -51,7 +51,7 @@
     };
     home.private.local = privateRoot;
   };
-  # shared = import ../../global/shared (args // {paths = aiPaths;});
+  shared = import ../../global/shared (args // {paths = aiPaths;});
   aiArgs =
     (recursiveUpdate args shared)
     // {

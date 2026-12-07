@@ -1,6 +1,6 @@
 {
   config,
-  lix,
+  __,
   user,
   ...
 }: let
@@ -10,17 +10,17 @@
   context = mkContext {inherit config dom sub mod;};
 
   inherit (context) cfg;
-  inherit (lix.attrsets.access) attrNames;
-  inherit (lix.attrsets.transformation) filterAttrs mapAttrsToList;
-  inherit (lix.lists.construction) concatLists;
-  inherit (lix.lists.predicates) isIn;
-  inherit (lix.modules.construction) mkConfig mkContext mkIf;
-  inherit (lix.options.construction) mkEnable mkOption mkStrOption mkTrue;
-  inherit (lix.strings.construction) concat;
-  inherit (lix.schema.packages) selectedPackages;
-  inherit (lix.toolkit) write;
-  inherit (lix.types.combinators) attrsOf enum listOf submodule;
-  inherit (lix.types.primitives) anything;
+  inherit (__.attrsets.access) attrNames;
+  inherit (__.attrsets.transformation) filterAttrs mapAttrsToList;
+  inherit (__.lists.construction) concatLists;
+  inherit (__.lists.predicates) isIn;
+  inherit (__.modules.construction) mkConfig mkContext mkIf;
+  inherit (__.options.construction) mkEnable mkOption mkStrOption mkTrue;
+  inherit (__.strings.construction) concat;
+  inherit (__.schema.packages) selectedPackages;
+  inherit (__.toolkit) write;
+  inherit (__.types.combinators) attrsOf enum listOf submodule;
+  inherit (__.types.primitives) anything;
 
   #? Valid values for a Continue model's `roles` (config.yaml schema v1)
   roleType = listOf (enum [

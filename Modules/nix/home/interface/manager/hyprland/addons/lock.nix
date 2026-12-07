@@ -1,9 +1,9 @@
 {
   config,
-  lix,
+  __,
   ...
 }: let
-  inherit (lix.modules.construction) mkDefault;
+  inherit (__.modules.construction) mkDefault;
 in {
   hyprlock = {
     enable = true;

@@ -1,10 +1,10 @@
-{lix, ...}: let
-  inherit (lix.enums.hardware) gpuBrands;
-  inherit (lix.std.attrsets) attrValues;
-  inherit (lix.std.lists) any optional;
-  inherit (lix.std.options) mkOption mkEnableOption mkDefault;
+{__, ...}: let
+  inherit (__.enums.hardware) gpuBrands;
+  inherit (__.std.attrsets) attrValues;
+  inherit (__.std.lists) any optional;
+  inherit (__.std.options) mkOption mkEnableOption mkDefault;
   inherit
-    (lix.std.types)
+    (__.std.types)
     attrsOf
     enum
     nullOr

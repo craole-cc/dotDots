@@ -1,9 +1,9 @@
 {
-  lix,
+  __,
   pkgs,
   ...
 }: {
-  imports = (lix.filesystem.traversal.importAllPaths ./.).value;
+  imports = (__.filesystem.traversal.importAllPaths ./.).value;
   home.packages = with pkgs; [
     # karere
     gImageReader

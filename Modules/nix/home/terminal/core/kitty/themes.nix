@@ -1,9 +1,9 @@
 {
   context,
-  lix,
+  __,
   ...
 }: let
-  inherit (lix.modules.construction) mkDefault mkIf;
+  inherit (__.modules.construction) mkDefault mkIf;
 in {
   # DMS owns these files and regenerates them when the desktop theme changes.
   extraConfig = mkIf context.wantsDmsShell.condition (mkDefault ''

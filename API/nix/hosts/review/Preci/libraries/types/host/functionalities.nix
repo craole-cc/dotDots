@@ -1,10 +1,10 @@
-{lix, ...}: let
-  inherit (lix.attrsets) attrNames genAttrs isAttrs;
-  inherit (lix.lists) filter isList unique;
-  inherit (lix.debug) requireThat;
-  inherit (lix.inputs) dotDots;
-  inherit (lix.strings) mkPath;
-  inherit (lix.trivial) pathExists typeOf;
+{__, ...}: let
+  inherit (__.attrsets) attrNames genAttrs isAttrs;
+  inherit (__.lists) filter isList unique;
+  inherit (__.debug) requireThat;
+  inherit (__.inputs) dotDots;
+  inherit (__.strings) mkPath;
+  inherit (__.trivial) pathExists typeOf;
 
   registry = let
     canonical = mkPath dotDots.path [

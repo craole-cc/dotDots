@@ -1,22 +1,22 @@
 {
   config,
   options,
-  lix,
+  __,
   user,
   paths,
   pkgs,
   style,
   ...
 }: let
-  inherit (lix.attrsets.aggregation) mergeSafe;
-  inherit (lix.modules.construction) mkContext mkConfig mkLayer mkForce;
-  inherit (lix.options.construction) mkEnable mkOption;
-  inherit (lix.applications.generators) userApplicationConfig;
-  inherit (lix.applications.construction) mkScriptWrappers;
-  inherit (lix.types.combinators) attrsOf either listOf nullOr oneOf;
-  inherit (lix.types.primitives) bool float int package path str;
-  inherit (lix.lists.transformation) filter;
-  inherit (lix.toolkit) packages;
+  inherit (__.attrsets.aggregation) mergeSafe;
+  inherit (__.modules.construction) mkContext mkConfig mkLayer mkForce;
+  inherit (__.options.construction) mkEnable mkOption;
+  inherit (__.applications.generators) userApplicationConfig;
+  inherit (__.applications.construction) mkScriptWrappers;
+  inherit (__.types.combinators) attrsOf either listOf nullOr oneOf;
+  inherit (__.types.primitives) bool float int package path str;
+  inherit (__.lists.transformation) filter;
+  inherit (__.toolkit) packages;
 
   settingValue = nullOr (oneOf [bool float int path str]);
   inherit (pkgs) makeDesktopItem;

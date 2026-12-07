@@ -1,10 +1,10 @@
 {
-  lix,
+  __,
   paths,
   style,
   ...
 }: let
-  inherit (lix.options.construction) mkIntOption mkOption mkStrOption mkTrue;
+  inherit (__.options.construction) mkIntOption mkOption mkStrOption mkTrue;
 in {
   quotes = {
     enable = mkTrue "Variety quotes";

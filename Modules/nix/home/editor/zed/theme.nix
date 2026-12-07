@@ -1,5 +1,5 @@
-{lix}: let
-  inherit (lix.modules.construction) mkForce;
+{__}: let
+  inherit (__.modules.construction) mkForce;
 in {
   userSettings = {
     theme = mkForce {

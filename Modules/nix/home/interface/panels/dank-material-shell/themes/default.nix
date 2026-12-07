@@ -1,14 +1,14 @@
 {
   config,
-  lix,
+  __,
   ...
 } @ args: let
-  inherit (lix.attrsets.access) getAttr;
-  inherit (lix.attrsets.transformation) mapAttrs;
-  inherit (lix.attrsets.aggregation) mergeSafe;
-  inherit (lix.lists.aggregation) concatMap;
-  inherit (lix.filesystem.primitives) concat;
-  inherit (lix.strings.transformation) escapeShellArg;
+  inherit (__.attrsets.access) getAttr;
+  inherit (__.attrsets.transformation) mapAttrs;
+  inherit (__.attrsets.aggregation) mergeSafe;
+  inherit (__.lists.aggregation) concatMap;
+  inherit (__.filesystem.primitives) concat;
+  inherit (__.strings.transformation) escapeShellArg;
 
   icons = let
     themes = config.themes.icons;

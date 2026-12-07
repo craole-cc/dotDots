@@ -285,7 +285,7 @@
   `transform`
   : optional function applied to the resolved package before deriving records,
     executable paths and metadata; defaults to the identity function. A named
-    argument function receives `package`, `source`, `builders` and `lix` for builds
+    argument function receives `package`, `source`, `builders` and `__` for builds
     that need source patches or builders.
 
   `alias`

@@ -1,16 +1,16 @@
 {
-  lix,
+  __,
   pkgs,
   inputs,
   ...
 }: let
-  inherit (lix.attrsets.access) attrNames;
-  inherit (lix.attrsets.construction) listToAttrs;
-  inherit (lix.filesystem.access) readDir readFile;
-  inherit (lix.filesystem.primitives) concat;
-  inherit (lix.lists.transformation) filter;
-  inherit (lix.strings.access) stringLength substring;
-  inherit (lix.strings.predicates) hasSuffix;
+  inherit (__.attrsets.access) attrNames;
+  inherit (__.attrsets.construction) listToAttrs;
+  inherit (__.filesystem.access) readDir readFile;
+  inherit (__.filesystem.primitives) concat;
+  inherit (__.lists.transformation) filter;
+  inherit (__.strings.access) stringLength substring;
+  inherit (__.strings.predicates) hasSuffix;
 
   openai = let
     source =
@@ -49,7 +49,7 @@
     )
   );
   hermesSource = (inputs.hermes or inputs.hermes-agent).outPath;
-  provenance = pkgs.writeText "hermes-documentation-source.json" (lix.strings.construction.toJSON {
+  provenance = pkgs.writeText "hermes-documentation-source.json" (__.strings.construction.toJSON {
     repository = "https://github.com/NousResearch/hermes-agent";
     revision = (inputs.hermes or inputs.hermes-agent).rev or null;
     source = toString hermesSource;

@@ -1,12 +1,12 @@
 {
-  lix,
+  __,
   config,
   lib,
   pkgs,
   top,
   ...
 }: let
-  inherit (lix.modules.core.staging) mkStaged;
+  inherit (__.modules.core.staging) mkStaged;
   cfgEnabled = config.dots.interface.desktop.environment == "gnome";
   payload = {
     services.xserver = {

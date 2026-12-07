@@ -1,11 +1,11 @@
 {
-  lix,
+  __,
   user,
   cfg,
   ...
 }: let
-  inherit (lix.attrsets.construction) optionalAttrs;
-  inherit (lix.lists.access) head;
+  inherit (__.attrsets.construction) optionalAttrs;
+  inherit (__.lists.access) head;
   ids = user.git.identities or [];
   licence = optionalAttrs (ids != []) ((head ids).license or {});
 in {

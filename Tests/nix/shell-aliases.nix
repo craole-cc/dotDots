@@ -1,5 +1,5 @@
-{lix ? (import ../.. {}).libraries.default}: let
-  inherit (lix) lib;
+{__ ? (import ../.. {}).libraries.default}: let
+  inherit (__) lib;
   generated = {
     dots-fetch = "/generated/bin/dots-fetch";
     discovered = "/generated/bin/discovered";
@@ -15,8 +15,8 @@
     config.environment.systemPackages = [];
     host = {};
     top = "_";
-    lix =
-      lix
+    __ =
+      __
       // {
         toolkit = {
           binaries = {};
@@ -29,10 +29,10 @@
           };
         };
         modules =
-          lix.modules
+          __.modules
           // {
             construction =
-              lix.modules.construction
+              __.modules.construction
               // {
                 mkContext = _arguments: {
                   cfg = {

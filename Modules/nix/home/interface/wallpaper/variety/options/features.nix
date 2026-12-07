@@ -1,7 +1,7 @@
-{lix, ...}: let
-  inherit (lix.options.construction) mkFalse mkOption mkTrue;
-  inherit (lix.types.primitives) float ints str;
-  inherit (lix.types.combinators) enum listOf nullOr;
+{__, ...}: let
+  inherit (__.options.construction) mkFalse mkOption mkTrue;
+  inherit (__.types.primitives) float ints str;
+  inherit (__.types.combinators) enum listOf nullOr;
 in {
   change = {
     onStart = mkFalse "Change when the application starts";

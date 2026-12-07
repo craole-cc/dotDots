@@ -1,10 +1,10 @@
 {
   config,
   context,
-  lix,
+  __,
   ...
 }: let
-  inherit (lix.modules.construction) mkIf mkLayer;
+  inherit (__.modules.construction) mkIf mkLayer;
   inherit (context) wantsDmsShell;
 in {
   # Keep behavioral configuration in Home Manager, but delegate terminal

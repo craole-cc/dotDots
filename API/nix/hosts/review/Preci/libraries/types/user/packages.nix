@@ -1,8 +1,8 @@
-{lix, ...}: let
-  inherit (lix.attrsets) attrValues recursiveUpdate;
-  inherit (lix.lists) concatLists unique;
-  inherit (lix.packages) expandNames resolvePackageGroups;
-  inherit (lix.strings) aliasOf;
+{__, ...}: let
+  inherit (__.attrsets) attrValues recursiveUpdate;
+  inherit (__.lists) concatLists unique;
+  inherit (__.packages) expandNames resolvePackageGroups;
+  inherit (__.strings) aliasOf;
 
   default = {
     agent = [];

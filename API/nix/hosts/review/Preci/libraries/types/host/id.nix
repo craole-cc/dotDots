@@ -1,7 +1,7 @@
-{lix, ...}: let
-  inherit (lix.strings) hashString isString match substring toJSON;
-  inherit (lix.trivial) isNotEmpty;
-  inherit (lix.debug) requireThat;
+{__, ...}: let
+  inherit (__.strings) hashString isString match substring toJSON;
+  inherit (__.trivial) isNotEmpty;
+  inherit (__.debug) requireThat;
 
   default = null;
 

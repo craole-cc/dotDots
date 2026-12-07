@@ -1,5 +1,5 @@
 {
-  lix,
+  __,
   inputs,
   pkgs,
   cfg,
@@ -7,26 +7,26 @@
   paths,
   ...
 } @ args: let
-  inherit (lix.applications.editors) mkVSCodeFeature mkVSCodeSubFeature normalizeSettings;
-  inherit (lix.attrsets.access) attrNames;
-  inherit (lix.attrsets.construction) genAttrs genAttrs' listToAttrs nameValuePair;
-  inherit (lix.attrsets.transformation) mapAttrs mapAttrsToList;
-  inherit (lix.attrsets.resolution) parseVscodeExt vscodePackage;
-  inherit (lix.filesystem.access) readFileType;
-  inherit (lix.filesystem.traversal) importAllNamed readJSON;
-  inherit (lix.lists.aggregation) concatMap foldl';
-  inherit (lix.content.fallback) orDefault;
-  inherit (lix.lists.construction) optional optionals;
-  inherit (lix.lists.predicates) any elem;
-  inherit (lix.lists.transformation) filter flatten uniqueStrings;
-  inherit (lix.modules.construction) mkDefault mkMerge mkOverride;
-  inherit (lix.modules.evaluation) evalModules;
-  inherit (lix.options.construction) mkEnable mkOption;
-  inherit (lix.strings.predicates) hasInfix hasPrefix;
-  inherit (lix.types.combinators) listOf submodule;
-  inherit (lix.types.predicates) isAttrs isDerivation isList isPath isString;
-  inherit (lix.types.primitives) package;
-  inherit (lix.lists.transformation) unique;
+  inherit (__.applications.editors) mkVSCodeFeature mkVSCodeSubFeature normalizeSettings;
+  inherit (__.attrsets.access) attrNames;
+  inherit (__.attrsets.construction) genAttrs genAttrs' listToAttrs nameValuePair;
+  inherit (__.attrsets.transformation) mapAttrs mapAttrsToList;
+  inherit (__.attrsets.resolution) parseVscodeExt vscodePackage;
+  inherit (__.filesystem.access) readFileType;
+  inherit (__.filesystem.traversal) importAllNamed readJSON;
+  inherit (__.lists.aggregation) concatMap foldl';
+  inherit (__.content.fallback) orDefault;
+  inherit (__.lists.construction) optional optionals;
+  inherit (__.lists.predicates) any elem;
+  inherit (__.lists.transformation) filter flatten uniqueStrings;
+  inherit (__.modules.construction) mkDefault mkMerge mkOverride;
+  inherit (__.modules.evaluation) evalModules;
+  inherit (__.options.construction) mkEnable mkOption;
+  inherit (__.strings.predicates) hasInfix hasPrefix;
+  inherit (__.types.combinators) listOf submodule;
+  inherit (__.types.predicates) isAttrs isDerivation isList isPath isString;
+  inherit (__.types.primitives) package;
+  inherit (__.lists.transformation) unique;
 
   # Merge entries in order, keeping every list contribution. Overrides retain
   # their priority for scalar conflicts, including the saved JSON fallback.
@@ -400,12 +400,12 @@
 
     options = {
       userSettings = mkOption {
-        type = lix.toolkit.types.formats.json;
+        type = __.toolkit.types.formats.json;
         default = {};
       };
       keybindings = mkOption {
         default = [];
-        type = listOf lix.toolkit.types.formats.json;
+        type = listOf __.toolkit.types.formats.json;
       };
       extensions = mkOption {
         default = [];

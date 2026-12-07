@@ -1,11 +1,11 @@
-{lix}: let
-  inherit (lix.attrsets.access) attrNames getAttrFromPath;
-  inherit (lix.attrsets.aggregation) intersectAttrs mergeSafe;
-  inherit (lix.attrsets.construction) optionalAttrs;
-  inherit (lix.attrsets.transformation) filterAttrs mapAttrs mapAttrsToList setAttrByPath;
-  inherit (lix.strings.transformation) replaceStrings;
-  inherit (lix.types.combinators) attrsOf;
-  inherit (lix.types.primitives) anything;
+{__}: let
+  inherit (__.attrsets.access) attrNames getAttrFromPath;
+  inherit (__.attrsets.aggregation) intersectAttrs mergeSafe;
+  inherit (__.attrsets.construction) optionalAttrs;
+  inherit (__.attrsets.transformation) filterAttrs mapAttrs mapAttrsToList setAttrByPath;
+  inherit (__.strings.transformation) replaceStrings;
+  inherit (__.types.combinators) attrsOf;
+  inherit (__.types.primitives) anything;
 
   names = {
     environment = ["environment" "variables"];

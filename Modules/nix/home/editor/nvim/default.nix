@@ -1,15 +1,15 @@
 {
   config,
   lib,
-  lix,
+  __,
   user,
   pkgs,
   ...
 }: let
-  inherit (lix.modules.construction) mkConfig mkContext;
-  inherit (lix.options.construction) mkEnable;
+  inherit (__.modules.construction) mkConfig mkContext;
+  inherit (__.options.construction) mkEnable;
   inherit (lib.modules) mkMerge;
-  inherit (lix.applications.generators) userApplicationConfig;
+  inherit (__.applications.generators) userApplicationConfig;
 
   context = mkContext {
     inherit config;
@@ -19,10 +19,10 @@
   };
 
   session = import ../helix/session {
-    inherit config lix pkgs;
+    inherit config __ pkgs;
     editor = "neovim";
     command = "nvim";
-    name = (lix.applications.registry.resolve {value = "neovim";}).launch.scratchpad;
+    name = (__.applications.registry.resolve {value = "neovim";}).launch.scratchpad;
   };
 
   resolved = userApplicationConfig {

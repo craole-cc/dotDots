@@ -1,6 +1,6 @@
 {
   config,
-  lix,
+  __,
   pkgs,
   paths,
   system ? pkgs.stdenv.hostPlatform.system,
@@ -10,20 +10,20 @@
   mod = "pi";
   cfg = config.${dom}.${mod};
 
-  inherit (lix.attrsets.aggregation) recursiveUpdate;
-  inherit (lix.attrsets.construction) optionalAttrs;
-  inherit (lix.filesystem.construction) makeBinPath mkPath;
-  inherit (lix.generators.construction) toJSON;
-  inherit (lix.lists.construction) optional;
-  inherit (lix.lists.transformation) filter;
-  inherit (lix.options.construction) mkEnableOption mkOption;
-  inherit (lix.types.combinators) attrsOf enum listOf nullOr oneOf;
-  inherit (lix.types.primitives) package path str;
+  inherit (__.attrsets.aggregation) recursiveUpdate;
+  inherit (__.attrsets.construction) optionalAttrs;
+  inherit (__.filesystem.construction) makeBinPath mkPath;
+  inherit (__.generators.construction) toJSON;
+  inherit (__.lists.construction) optional;
+  inherit (__.lists.transformation) filter;
+  inherit (__.options.construction) mkEnableOption mkOption;
+  inherit (__.types.combinators) attrsOf enum listOf nullOr oneOf;
+  inherit (__.types.primitives) package path str;
 
   credential = let
-    files = lix.strings.aggregation.escapeShellArgs cfg.environment.credentialFiles;
-    prefixes = lix.strings.aggregation.concatStringsSep "|" (
-      map lix.strings.aggregation.escapeShellArg cfg.environment.credentialPrefixes
+    files = __.strings.aggregation.escapeShellArgs cfg.environment.credentialFiles;
+    prefixes = __.strings.aggregation.concatStringsSep "|" (
+      map __.strings.aggregation.escapeShellArg cfg.environment.credentialPrefixes
     );
   in {
     inherit files prefixes;
@@ -60,25 +60,25 @@
     then name
     else "${name}@${version}";
 
-  built = (import (paths.packages + "/piia/plugins") {inherit lix pkgs;}).plugins;
+  built = (import (paths.packages + "/piia/plugins") {inherit __ pkgs;}).plugins;
 
   pluginPackages =
     optional cfg.plugins.remote.enable cfg.plugins.remote.package
     ++ optional cfg.plugins.durable.enable cfg.plugins.durable.package;
 
   resolveSpec = spec:
-    if lix.types.isString spec && cfg.plugins.extra ? ${spec}
+    if __.types.isString spec && cfg.plugins.extra ? ${spec}
     then pin spec cfg.plugins.extra.${spec}
     else spec;
 
-  runtime = filter (s: lix.types.isString s && (lix.strings.hasPrefix "npm:" s || lix.strings.hasPrefix "git:" s)) cfg.packages;
+  runtime = filter (s: __.types.isString s && (__.strings.hasPrefix "npm:" s || __.strings.hasPrefix "git:" s)) cfg.packages;
   guard = value:
     if cfg.plugins.runtime.allow || runtime == []
     then value
     else
       throw ''
         programs.pi.packages contains specs that Pi would install at runtime:
-          ${lix.strings.concatStringsSep ", " (map (s: s) runtime)}
+          ${__.strings.concatStringsSep ", " (map (s: s) runtime)}
         Package them under packages/plugins/, pass a derivation, or set
         programs.pi.plugins.runtime.allow = true.
       '';
@@ -116,21 +116,21 @@
     }
   ));
 
-  cliFlags = lix.strings.aggregation.concatStringsSep " " (
-    lix.lists.optional (cfg.defaults.provider != null)
-    "--provider ${lix.strings.aggregation.escapeShellArg cfg.defaults.provider}"
-    ++ lix.lists.optional (cfg.defaults.model != null)
-    "--model ${lix.strings.aggregation.escapeShellArg cfg.defaults.model}"
+  cliFlags = __.strings.aggregation.concatStringsSep " " (
+    __.lists.optional (cfg.defaults.provider != null)
+    "--provider ${__.strings.aggregation.escapeShellArg cfg.defaults.provider}"
+    ++ __.lists.optional (cfg.defaults.model != null)
+    "--model ${__.strings.aggregation.escapeShellArg cfg.defaults.model}"
   );
 
-  relayExport = lix.lists.optionalString (cfg.plugins.remote.relayUrl != null) ''
-    export REMOTE_PI_RELAY=${lix.strings.aggregation.escapeShellArg cfg.plugins.remote.relayUrl}
+  relayExport = __.lists.optionalString (cfg.plugins.remote.relayUrl != null) ''
+    export REMOTE_PI_RELAY=${__.strings.aggregation.escapeShellArg cfg.plugins.remote.relayUrl}
   '';
 in {
   options.${dom}.${mod} = {
-    enable = lix.options.construction.mkEnableOption "Pi distribution for this host";
+    enable = __.options.construction.mkEnableOption "Pi distribution for this host";
 
-    package = lix.options.construction.mkOption {
+    package = __.options.construction.mkOption {
       type = package;
       default = let
         input = moduleArgs.${mod}.input or null;
@@ -149,26 +149,26 @@ in {
       description = "Upstream Pi package to wrap.";
     };
 
-    settings = lix.options.construction.mkOption {
+    settings = __.options.construction.mkOption {
       type = attrsOf (pkgs.formats.json {}).type;
       default = {};
       description = "Additional Pi settings, merged into settings.json.";
     };
 
     defaults = {
-      provider = lix.options.construction.mkOption {
+      provider = __.options.construction.mkOption {
         type = nullOr str;
         default = null;
         description = "Startup provider, rendered as defaultProvider.";
       };
 
-      model = lix.options.construction.mkOption {
+      model = __.options.construction.mkOption {
         type = nullOr str;
         default = null;
         description = "Startup model ID, rendered as defaultModel.";
       };
 
-      thinkingLevel = lix.options.construction.mkOption {
+      thinkingLevel = __.options.construction.mkOption {
         type = nullOr (enum [
           "off"
           "minimal"
@@ -183,7 +183,7 @@ in {
       };
     };
 
-    packages = lix.options.construction.mkOption {
+    packages = __.options.construction.mkOption {
       type = listOf (oneOf [package str]);
       default = [];
       description = ''
@@ -195,16 +195,16 @@ in {
 
     plugins = {
       remote = {
-        enable = lix.options.construction.mkEnableOption "remote-pi mobile access through the community relay";
+        enable = __.options.construction.mkEnableOption "remote-pi mobile access through the community relay";
 
-        package = lix.options.construction.mkOption {
+        package = __.options.construction.mkOption {
           type = package;
           default = built.remote;
           defaultText = "packages/plugins/remote.nix";
           description = "Nix-built remote-pi package, referenced by store path in settings.json.";
         };
 
-        relayUrl = lix.options.construction.mkOption {
+        relayUrl = __.options.construction.mkOption {
           type = nullOr str;
           default = null;
           description = ''
@@ -216,22 +216,22 @@ in {
       };
 
       durable = {
-        enable = lix.options.construction.mkEnableOption "pi-durable-harness crash recovery";
+        enable = __.options.construction.mkEnableOption "pi-durable-harness crash recovery";
 
-        package = lix.options.construction.mkOption {
+        package = __.options.construction.mkOption {
           type = package;
           default = built.remote;
           defaultText = "packages/plugins/durable.nix";
           description = "Nix-built pi-durable package, referenced by store path in settings.json.";
         };
 
-        runtime.allow = lix.options.construction.mkEnableOption ''
+        runtime.allow = __.options.construction.mkEnableOption ''
           Permit package specs that Pi installs at runtime (`npm:`, `git:`,
           URLs). These bypass the flake lockfile and are not reproducible.
         '';
       };
 
-      extra = lix.options.construction.mkOption {
+      extra = __.options.construction.mkOption {
         type = attrsOf str;
         default = {};
         example = {"some-plugin" = "1.2.3";};
@@ -243,45 +243,45 @@ in {
       };
     };
 
-    extensions = lix.options.construction.mkOption {
+    extensions = __.options.construction.mkOption {
       type = attrsOf path;
       default = {};
       description = "Pi extensions, keyed by file name, linked into extensions/ of the agent directory.";
     };
 
-    skills = lix.options.construction.mkOption {
+    skills = __.options.construction.mkOption {
       type = attrsOf path;
       default = {};
       description = "Pi skills, keyed by name, each a directory containing SKILL.md.";
     };
 
-    instructions = lix.options.construction.mkOption {
+    instructions = __.options.construction.mkOption {
       type = nullOr str;
       default = null;
       description = "Text for AGENTS.md in the agent directory. Null writes nothing.";
     };
 
-    models = lix.options.construction.mkOption {
+    models = __.options.construction.mkOption {
       type = attrsOf (pkgs.formats.json {}).type;
       default = {};
       description = "Custom provider definitions rendered as models.json.";
     };
 
     environment = {
-      packages = lix.options.construction.mkOption {
+      packages = __.options.construction.mkOption {
         type = listOf package;
         default = pkgs.pi-base or [];
         defaultText = "pi-base packages";
         description = "CLI packages available on PATH for Pi and its extensions.";
       };
 
-      extraPackages = lix.options.construction.mkOption {
+      extraPackages = __.options.construction.mkOption {
         type = listOf package;
         default = [];
         description = "Packages appended to `environment.packages` without replacing the default set.";
       };
 
-      credentialFiles = lix.options.construction.mkOption {
+      credentialFiles = __.options.construction.mkOption {
         type = listOf str;
         default = ["$HOME/.pi/agent/.env"];
         defaultText = ''[ "$HOME/.pi/agent/.env" ]'';
@@ -292,7 +292,7 @@ in {
         '';
       };
 
-      credentialPrefixes = lix.options.construction.mkOption {
+      credentialPrefixes = __.options.construction.mkOption {
         type = listOf str;
         default = [];
         example = ["ANTHROPIC" "OPENAI" "PI"];
@@ -304,19 +304,19 @@ in {
       };
     };
 
-    finalPackage = lix.options.construction.mkOption {
+    finalPackage = __.options.construction.mkOption {
       type = package;
       readOnly = true;
       description = "Wrapped Pi package with credentials, environment, and startup flags applied.";
     };
 
-    settingsJson = lix.options.construction.mkOption {
+    settingsJson = __.options.construction.mkOption {
       type = nullOr str;
       readOnly = true;
       description = "Rendered settings.json content, or null when there is nothing to write.";
     };
 
-    modelsJson = lix.options.construction.mkOption {
+    modelsJson = __.options.construction.mkOption {
       type = nullOr str;
       readOnly = true;
       description = "Rendered models.json content, or null when there is nothing to write.";
@@ -327,18 +327,18 @@ in {
     finalPackage = pkgs.writeShellScriptBin "pi" ''
       ${credential.prologue}
       ${relayExport}
-      export PATH=${lix.filesystem.construction.makeBinPath (with cfg.environment; (packages ++ extraPackages))}:$PATH
-      exec ${lix.filesystem.construction.mkPath cfg.package ["bin" "pi"]} ${cliFlags} "$@"
+      export PATH=${__.filesystem.construction.makeBinPath (with cfg.environment; (packages ++ extraPackages))}:$PATH
+      exec ${__.filesystem.construction.mkPath cfg.package ["bin" "pi"]} ${cliFlags} "$@"
     '';
 
     settingsJson =
       if settings == {}
       then null
-      else lix.generators.construction.toJSON settings;
+      else __.generators.construction.toJSON settings;
 
     modelsJson =
       if cfg.models == {}
       then null
-      else lix.generators.construction.toJSON cfg.models;
+      else __.generators.construction.toJSON cfg.models;
   };
 }

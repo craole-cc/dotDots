@@ -3,17 +3,17 @@
   dms,
   stateHome,
   entryAfter,
-  lix,
+  __,
   style,
   themes,
   user,
   ...
 }: let
-  inherit (lix.attrsets.aggregation) recursiveUpdate;
-  inherit (lix.filesystem.construction) concatPath;
-  inherit (lix.strings.transformation) escapeShellArg;
-  inherit (lix.toolkit.binaries) chmod0600 cmps dirname gumLogError gumLogInfo install0644 jaq jaqn mkdirp mktemp mvf readlinkf rmf;
-  inherit (lix.toolkit.write) json;
+  inherit (__.attrsets.aggregation) recursiveUpdate;
+  inherit (__.filesystem.construction) concatPath;
+  inherit (__.strings.transformation) escapeShellArg;
+  inherit (__.toolkit.binaries) chmod0600 cmps dirname gumLogError gumLogInfo install0644 jaq jaqn mkdirp mktemp mvf readlinkf rmf;
+  inherit (__.toolkit.write) json;
   inherit (themes) catppuccin foot ghostty hermes kitty;
   inherit (themes) icons;
 
@@ -24,8 +24,8 @@
       stem = ["dms" "${stem}.json"];
     });
 
-  raw = import ./defaults {inherit lix;};
-  toOutput = import ./settings-output.nix {inherit lix;};
+  raw = import ./defaults {inherit __;};
+  toOutput = import ./settings-output.nix {inherit __;};
 
   output = {
     declared = toOutput (dms.settings or {});

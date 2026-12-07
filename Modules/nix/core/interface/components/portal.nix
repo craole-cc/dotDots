@@ -1,6 +1,6 @@
 {
   config,
-  lix,
+  __,
   pkgs,
   ...
 }: let
@@ -11,11 +11,11 @@
     mod = "portal";
   };
   inherit (context) cfg hasHyprland hasNiri;
-  inherit (lix.lists.transformation) unique;
-  inherit (lix.modules.construction) mkConfig mkContext mkIf;
-  inherit (lix.options.construction) mkEnable mkOption;
-  inherit (lix.types.combinators) listOf nullOr;
-  inherit (lix.types.primitives) package;
+  inherit (__.lists.transformation) unique;
+  inherit (__.modules.construction) mkConfig mkContext mkIf;
+  inherit (__.options.construction) mkEnable mkOption;
+  inherit (__.types.combinators) listOf nullOr;
+  inherit (__.types.primitives) package;
 
   registry = {
     packages = with pkgs; {

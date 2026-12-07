@@ -1,19 +1,19 @@
 {flake}: let
-  inherit (flake.lib) lix;
+  inherit (flake.lib) __;
   inherit (flake) inputs;
-  inherit (lix.attrsets.access) attrNames;
-  inherit (lix.lists.predicates) elem all;
-  inherit (lix.strings.predicates) hasInfix;
+  inherit (__.attrsets.access) attrNames;
+  inherit (__.lists.predicates) elem all;
+  inherit (__.strings.predicates) hasInfix;
   pkgs = import inputs.nixPackages {system = "x86_64-linux";};
-  catalog = (lix.schema.construction.mkSchema {}).ai;
+  catalog = (__.schema.construction.mkSchema {}).ai;
   shared = {
-    skills = catalog.skills {inherit lix pkgs inputs;};
+    skills = catalog.skills {inherit __ pkgs inputs;};
     inherit (catalog) rules;
   };
-  policy = catalog.policy {inherit lix;};
+  policy = catalog.policy {inherit __;};
   agentFiles = piEnabled: deepseekEnabled:
     (pkgs.lib.evalModules {
-      specialArgs = {inherit lix pkgs inputs;};
+      specialArgs = {inherit __ pkgs inputs;};
       modules = [
         ../../../Modules/nix/home/ai/agents/shared
         ({lib, ...}: {
@@ -44,21 +44,21 @@
   deepseekFiles = agentFiles false true;
   bothFiles = agentFiles true true;
   codexSkills = import ../../../Modules/nix/home/ai/agents/codex/skills {
-    inherit lix pkgs inputs;
+    inherit __ pkgs inputs;
     cfg = {
       curated.skills = shared.skills.curated.default;
       skills.nix-style = "User override";
     };
   };
   codexRules = import ../../../Modules/nix/home/ai/agents/codex/rules {
-    inherit lix;
+    inherit __;
     cfg.rules.custom = "User rules";
   };
-  inherit (import ../../../Modules/nix/home/ai {inherit lix;}) imports;
+  inherit (import ../../../Modules/nix/home/ai {inherit __;}) imports;
 in {
   apiCatalog =
-    lix.types.predicates.isFunction catalog.bots
-    && lix.types.predicates.isFunction catalog.skills
+    __.types.predicates.isFunction catalog.bots
+    && __.types.predicates.isFunction catalog.skills
     && catalog.rules == import ../../../API/nix/ai/rules;
   customSkills = attrNames shared.skills.custom == ["commit-messages" "hermes-agent-docs" "knowledge" "nix-inspect" "nix-style" "plan-first" "sh-utils" "writing-style"];
   codexCustomSkills = all (name: codexSkills.program.skills ? ${name}) (attrNames shared.skills.custom);

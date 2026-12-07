@@ -1,5 +1,5 @@
-{lix, ...}: let
-  inherit (lix.filesystem.access) readFile;
+{__, ...}: let
+  inherit (__.filesystem.access) readFile;
 in {
   shared = {
     skills.enable = true;
@@ -10,7 +10,7 @@ in {
   };
   home.file."SOUL.md" = readFile ./SOUL.md;
   settings =
-    (import ../../routing/routine.nix {inherit lix;})
+    (import ../../routing/routine.nix {inherit __;})
     // {
       agent = {
         reasoning_effort = "medium";

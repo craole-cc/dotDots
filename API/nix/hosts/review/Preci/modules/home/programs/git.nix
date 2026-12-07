@@ -13,14 +13,14 @@
 #? The first profile also seeds the global identity as a fallback.
 {
   config,
-  lix,
+  __,
   paths,
   user,
   ...
 }: let
-  inherit (lix.attrsets) optionalAttrs;
-  inherit (lix.lists) filter head;
-  inherit (lix.strings) mkPath;
+  inherit (__.attrsets) optionalAttrs;
+  inherit (__.lists) filter head;
+  inherit (__.strings) mkPath;
 
   #? ── Shared ──────────────────────────────────────────────────────────────
   #? What both tools read: the principal's profiles, who they are, and where

@@ -4,14 +4,14 @@
 #   icons,
 #   inputs,
 #   lib,
-#   lix,
+#   __,
 #   pkgs,
 #   policies,
 #   user,
 #   ...
 # }: let
-#   inherit (lix.trivial) isNotEmpty;
-#   inherit (lix.generators.firefox) mkModule;
+#   inherit (__.trivial) isNotEmpty;
+#   inherit (__.generators.firefox) mkModule;
 #   variant = user.applications.browser.firefox or null;
 #   firefox = mkModule {inherit inputs pkgs policies variant;};
 # in {
@@ -24,7 +24,7 @@
 #         inherit
 #           firefox
 #           lib
-#           lix
+#           __
 #           icons
 #           host
 #           user

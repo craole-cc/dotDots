@@ -1,7 +1,7 @@
 {
   config,
   host,
-  lix,
+  __,
   ...
 }: let
   context = mkContext {
@@ -11,11 +11,11 @@
   };
   inherit (context) cfg mod;
 
-  inherit (lix.modules.construction) mkConfig mkContext mkIf;
-  inherit (lix.lists.predicates) elem;
-  inherit (lix.options.construction) literalExpression mkEnable mkOption;
-  inherit (lix.types.combinators) listOf;
-  inherit (lix.types.primitives) package;
+  inherit (__.modules.construction) mkConfig mkContext mkIf;
+  inherit (__.lists.predicates) elem;
+  inherit (__.options.construction) literalExpression mkEnable mkOption;
+  inherit (__.types.combinators) listOf;
+  inherit (__.types.primitives) package;
 
   hw = host.hardware;
   defaultPlugins = [];

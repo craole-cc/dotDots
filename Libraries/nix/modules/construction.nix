@@ -1,7 +1,6 @@
 {
   __,
   __defaults,
-  name ? __defaults.names.lib,
   ...
 }: let
   meta = let
@@ -60,28 +59,23 @@
       };
     };
   in {inherit doc exports functions;};
-  inherit (__.attrsets.access) attrNames attrValues getAttrFromPath;
+  inherit (__.attrsets.access) attrNames attrValues;
   inherit (__.attrsets.aggregation) mergeDisjoint mergeSafe;
   inherit (__.attrsets.construction) genAttrs listToAttrs optionalAttrs;
   inherit (__.attrsets.predicates) isDerivation;
   inherit (__.attrsets.transformation) filterAttrs mapAttrs mapAttrsRecursiveCond setAttrByPath;
   inherit (__.hardware.system) getSystems;
   inherit (__.lists.access) tail;
-  inherit (__.lists.construction) concatLists optional optionals;
-  inherit (__.lists.predicates) all elem isIn;
+  inherit (__.lists.construction) concatLists;
   inherit (__.modules.construction) mkIf mkMerge mkOverride;
-  inherit (__.modules.evaluation) evalModules extend;
-  inherit (__.modules.home.users) mkUsers;
   inherit (__.modules.core.construction) mkCoreConfigurations;
   inherit (__.modules.home.construction) mkHomeConfigurations;
-  inherit (__.options.construction) mkOption mkOptionType;
+  inherit (__.options.construction) mkOption;
   inherit (__.schema.construction) mkSchema;
   inherit (__.sources.modules) mkInputModules;
-  inherit (__.strings.construction) concat;
   inherit (__.strings.transformation) toPascal;
-  inherit (__.tools.construction) mkToolkit;
   inherit (__.types.modules) derivedValueAttrs;
-  inherit (__.modules.args) mkFlakeArgs mkSpecialArgs mkExtraSpecialArgs;
+  inherit (__.modules.args) mkArgs mkFlakeArgs;
 
   mkFlakeFrom = {opts ? {}, ...} @ raw: let
     cfg = mkFlakeArgs raw;
@@ -215,18 +209,14 @@
       system,
       pkgs,
       host ? null,
-    }: let
-      toolkit = mkToolkit {
-        inherit inputs pkgs;
-        host = optionalAttrs (host != null) host;
-      };
-    in
+    }:
       import paths.repo.mod.global.store (
         passthru
-        // {
-          inherit pkgs system toolkit;
-          ${name} = __ // {inherit toolkit;};
+        // mkArgs {
+          inherit inputs pkgs;
+          host = optionalAttrs (host != null) host;
         }
+        // {inherit pkgs system;}
         // optionalAttrs (host != null) {
           inherit host;
           inherit (host) paths;

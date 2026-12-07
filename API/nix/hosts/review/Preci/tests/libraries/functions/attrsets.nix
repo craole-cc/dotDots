@@ -3,7 +3,7 @@ Tests for `libraries/functions/attrsets.nix`, following nixpkgs conventions.
 */
 args: harness: let
   inherit (harness) makeCase;
-  inherit (args.lix.attrsets) filterAttrs isAttrs recursiveUpdate;
+  inherit (args.__.attrsets) filterAttrs isAttrs recursiveUpdate;
 in [
   (
     makeCase "isAttrs" "attrset" (isAttrs {}) true

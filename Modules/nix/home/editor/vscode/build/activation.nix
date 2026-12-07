@@ -1,18 +1,18 @@
 {
   entryAfter,
   dms,
-  lix,
+  __,
   app,
   profile,
   pkgs,
   ...
 }: let
-  inherit (lix.attrsets.access) attrNames;
-  inherit (lix.attrsets.construction) optionalAttrs;
-  inherit (lix.attrsets.transformation) filterAttrs;
-  inherit (lix.strings.transformation) escapeShellArg;
-  inherit (lix.strings.construction) concatStringsSep;
-  inherit (lix.filesystem.primitives) concat;
+  inherit (__.attrsets.access) attrNames;
+  inherit (__.attrsets.construction) optionalAttrs;
+  inherit (__.attrsets.transformation) filterAttrs;
+  inherit (__.strings.transformation) escapeShellArg;
+  inherit (__.strings.construction) concatStringsSep;
+  inherit (__.filesystem.primitives) concat;
 
   declaredExtensions = concatStringsSep " " (map escapeShellArg (attrNames app.files.extension));
   materialIconTheme = "${app.directories.extension}/PKief.material-icon-theme";
@@ -59,7 +59,7 @@
               break
             fi
           done
-          [ "$declared" = 1 ] || ${lix.toolkit.binaries.rmrf} "$installed"
+          [ "$declared" = 1 ] || ${__.toolkit.binaries.rmrf} "$installed"
         done
       '';
 
@@ -72,9 +72,9 @@
           source="$1"
           target="$2"
 
-          ${lix.toolkit.binaries.mkdirp} "$(${lix.toolkit.binaries.dirname} "$target")"
-          ${lix.toolkit.binaries.rmf} "$target"
-          ${lix.toolkit.binaries.install0644} "$source" "$target"
+          ${__.toolkit.binaries.mkdirp} "$(${__.toolkit.binaries.dirname} "$target")"
+          ${__.toolkit.binaries.rmf} "$target"
+          ${__.toolkit.binaries.install0644} "$source" "$target"
         }
 
         materialise_json ${for "settings"} "${mk "settings.json"}"
@@ -90,14 +90,14 @@
         marker="$target/.dotdots-source"
 
         if [ -L "$target" ] || [ ! -f "$marker" ] ||
-          [ "$(${lix.toolkit.binaries.cat} "$marker" 2>/dev/null)" != "$source" ]; then
-          ${lix.toolkit.binaries.mkdirp} ${escapeShellArg app.directories.extension}
-          temporary="$(${lix.toolkit.binaries.mktempd} ${escapeShellArg "${app.directories.extension}/.material-icons.XXXXXX"})"
-          ${lix.toolkit.binaries.cp} -RL "$source/." "$temporary/"
-          ${lix.toolkit.binaries.chmodRuw} "$temporary"
+          [ "$(${__.toolkit.binaries.cat} "$marker" 2>/dev/null)" != "$source" ]; then
+          ${__.toolkit.binaries.mkdirp} ${escapeShellArg app.directories.extension}
+          temporary="$(${__.toolkit.binaries.mktempd} ${escapeShellArg "${app.directories.extension}/.material-icons.XXXXXX"})"
+          ${__.toolkit.binaries.cp} -RL "$source/." "$temporary/"
+          ${__.toolkit.binaries.chmodRuw} "$temporary"
           printf '%s\n' "$source" > "$temporary/.dotdots-source"
-          ${lix.toolkit.binaries.rmrf} "$target"
-          ${lix.toolkit.binaries.mvf} "$temporary" "$target"
+          ${__.toolkit.binaries.rmrf} "$target"
+          ${__.toolkit.binaries.mvf} "$temporary" "$target"
         fi
       '';
     };

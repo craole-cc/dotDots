@@ -1,6 +1,6 @@
-{lix ? (import ../.. {}).libraries.default}: let
-  inherit (lix) lib;
-  inherit (lix.lists.access) elemAt;
+{__ ? (import ../.. {}).libraries.default}: let
+  inherit (__) lib;
+  inherit (__.lists.access) elemAt;
   evaluate = enabled:
     lib.evalModules {
       modules = [
@@ -25,13 +25,13 @@
           };
         }
         ({config, ...}: let
-          context = lix.modules.construction.mkContext {
+          context = __.modules.construction.mkContext {
             inherit config;
             dom = "test";
             mod = "merge";
           };
         in
-          lix.modules.construction.mkConfig {
+          __.modules.construction.mkConfig {
             inherit context;
             options.enable = lib.mkOption {
               type = lib.types.bool;

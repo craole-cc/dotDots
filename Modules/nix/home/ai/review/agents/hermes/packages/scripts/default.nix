@@ -1,5 +1,5 @@
 {
-  lix,
+  __,
   pkgs,
   print,
   tools,
@@ -9,7 +9,7 @@
   ...
 }: let
   inherit (pkgs) writeScriptBin;
-  inherit (lix.filesystem.access) readFile;
+  inherit (__.filesystem.access) readFile;
   inherit (tools) names commands descriptions;
 
   render = replacements: path:

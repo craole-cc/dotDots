@@ -1,14 +1,14 @@
 {
   pkgs,
-  lix,
+  __,
   terminal,
   mod,
   ...
 }: let
-  inherit (lix.filesystem.access) readFile;
-  inherit (lix.filesystem.construction) mkPath;
-  inherit (lix.strings.construction) concat;
-  inherit (lix.strings.transformation) replaceStrings;
+  inherit (__.filesystem.access) readFile;
+  inherit (__.filesystem.construction) mkPath;
+  inherit (__.strings.construction) concat;
+  inherit (__.strings.transformation) replaceStrings;
   inherit (pkgs) writeTextDir;
 
   script = {

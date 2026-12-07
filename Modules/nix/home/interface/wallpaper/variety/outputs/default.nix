@@ -1,6 +1,6 @@
 {
   cfg,
-  lix,
+  __,
   paths,
   entryAfter,
   pkgs,
@@ -8,23 +8,23 @@
   hooks,
   ...
 }: let
-  inherit (lix.attrsets.aggregation) recursiveUpdate;
-  inherit (lix.attrsets.transformation) mapAttrsToList;
-  inherit (lix.debug.assertions) withContext;
-  inherit (lix.lists.transformation) imap1;
-  inherit (lix.sources.access) getExe';
+  inherit (__.attrsets.aggregation) recursiveUpdate;
+  inherit (__.attrsets.transformation) mapAttrsToList;
+  inherit (__.debug.assertions) withContext;
+  inherit (__.lists.transformation) imap1;
+  inherit (__.sources.access) getExe';
   inherit
-    (lix.strings.construction)
+    (__.strings.construction)
     concatStringsSep
     fromBool
     optionalString
     toJSON
     ;
-  inherit (lix.strings.predicates) hasInfix;
-  inherit (lix.strings.transformation) escapeShellArg;
-  inherit (lix.types.predicates) isBool isFloat isInt;
+  inherit (__.strings.predicates) hasInfix;
+  inherit (__.strings.transformation) escapeShellArg;
+  inherit (__.types.predicates) isBool isFloat isInt;
   inherit (pkgs) writeText makeWrapper symlinkJoin;
-  inherit (lix.toolkit.binaries) install0644 rm sd tr;
+  inherit (__.toolkit.binaries) install0644 rm sd tr;
 
   api.placeholders = {
     wallhaven = "@WALLHAVEN_API_KEY@";

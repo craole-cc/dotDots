@@ -2,7 +2,7 @@
 Tests for `libraries/types/user/default.nix`.
 
 Confirms every file in `libraries/types/user/` is exposed as
-`lix.types.user.<fileName>`. See the host sibling for how to read a failure.
+`__.types.user.<fileName>`. See the host sibling for how to read a failure.
 */
 args: harness: let
   inherit (harness) makeCase;
@@ -24,6 +24,6 @@ args: harness: let
   ];
 in
   map (
-    typeName: makeCase "exposed" typeName (builtins.hasAttr typeName args.lix.types.user) true
+    typeName: makeCase "exposed" typeName (builtins.hasAttr typeName args.__.types.user) true
   )
   userTypes

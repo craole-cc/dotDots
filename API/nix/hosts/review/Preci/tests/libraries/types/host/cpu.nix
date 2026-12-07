@@ -4,7 +4,7 @@ Tests for `libraries/types/host/cpu.nix`.
 Takes the shared args and the harness positionally; returns a list of cases.
 */
 args: harness: let
-  inherit (args.lix.types.host) cpu;
+  inherit (args.__.types.host) cpu;
   inherit (harness) makeCase makeThrowCase cpus;
 in [
   # -- cpu.nix parsing ----------------------------------------------------

@@ -1,5 +1,5 @@
 {
-  lix,
+  __,
   homePath,
   role,
   ...

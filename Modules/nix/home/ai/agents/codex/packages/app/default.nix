@@ -1,16 +1,16 @@
 {
-  lix,
+  __,
   cfg,
   tools,
   host,
   user,
   ...
 }: let
-  inherit (lix.options.construction) mkEnable mkOption;
-  inherit (lix.modules.construction) mkIf;
-  inherit (lix.lists.predicates) isIn;
-  inherit (lix.schema.packages) selectedPackages;
-  inherit (lix.types.primitives) package;
+  inherit (__.options.construction) mkEnable mkOption;
+  inherit (__.modules.construction) mkIf;
+  inherit (__.lists.predicates) isIn;
+  inherit (__.schema.packages) selectedPackages;
+  inherit (__.types.primitives) package;
 
   selectedApplications = selectedPackages user;
 

@@ -1,5 +1,5 @@
-{lix, ...}: let
-  inherit (lix.attrsets.generators) locked;
+{__, ...}: let
+  inherit (__.attrsets.generators) locked;
 in {
   Preferences = locked {
     ## Browser UI and Behavior

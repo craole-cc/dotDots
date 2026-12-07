@@ -1,8 +1,8 @@
-{lix, ...}: let
-  inherit (lix.attrsets.transformation) mapAttrs;
-  inherit (lix.options.construction) mkOption;
-  inherit (lix.types.combinators) nullOr oneOf;
-  inherit (lix.types.primitives) path str;
+{__, ...}: let
+  inherit (__.attrsets.transformation) mapAttrs;
+  inherit (__.options.construction) mkOption;
+  inherit (__.types.combinators) nullOr oneOf;
+  inherit (__.types.primitives) path str;
 in {
   scripts = mapAttrs (_name: description:
     mkOption {

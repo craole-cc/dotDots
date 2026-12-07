@@ -1,15 +1,15 @@
 {
   context,
   defined,
-  lix,
+  __,
   user,
   ...
 }: let
-  inherit (lix.lists.predicates) isIn;
-  inherit (lix.options.construction) mkEnable mkTrue mkOption;
-  inherit (lix.schema.packages) resolve;
-  inherit (lix.types.combinators) attrsOf listOf nullOr submodule;
-  inherit (lix.types.primitives) anything bool str strMatching;
+  inherit (__.lists.predicates) isIn;
+  inherit (__.options.construction) mkEnable mkTrue mkOption;
+  inherit (__.schema.packages) resolve;
+  inherit (__.types.combinators) attrsOf listOf nullOr submodule;
+  inherit (__.types.primitives) anything bool str strMatching;
 in {
   enable = mkEnable {
     inherit context;

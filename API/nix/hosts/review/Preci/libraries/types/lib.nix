@@ -1,7 +1,7 @@
-{lix, ...}: let
-  inherit (lix.attrsets) attrNames mapAttrs;
-  inherit (lix.lists) filter;
-  inherit (lix.debug) requireThat;
+{__, ...}: let
+  inherit (__.attrsets) attrNames mapAttrs;
+  inherit (__.lists) filter;
+  inherit (__.debug) requireThat;
 
   deriveApplications = {
     default,

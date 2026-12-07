@@ -1,15 +1,15 @@
 {
-  lix,
+  __,
   apps,
   host,
   keyboard,
   ...
 }: let
-  inherit (lix.modules.construction) mkIf;
-  inherit (lix.hardware.display) mkHyprlandMonitors;
-  inherit (lix.schema.io) mkHyprKeybindings;
-  inherit (lix.lists.access) head;
-  inherit (lix.lists.construction) optionals;
+  inherit (__.modules.construction) mkIf;
+  inherit (__.hardware.display) mkHyprlandMonitors;
+  inherit (__.schema.io) mkHyprKeybindings;
+  inherit (__.lists.access) head;
+  inherit (__.lists.construction) optionals;
 
   mod = keyboard.modifier;
 in {

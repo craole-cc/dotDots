@@ -1,9 +1,9 @@
-{lix ? (import ../../.. {}).libraries.default}: let
-  inherit (lix) lib;
+{__ ? (import ../../.. {}).libraries.default}: let
+  inherit (__) lib;
   inherit (builtins) deepSeq tryEval;
-  inherit (lix.attrsets.access) attrNames;
-  inherit (lix.lists.access) length;
-  inherit (lix.schema.packages) merge normalize resolve toApplications;
+  inherit (__.attrsets.access) attrNames;
+  inherit (__.lists.access) length;
+  inherit (__.schema.packages) merge normalize resolve toApplications;
 
   browsers = ["chromium" "zen-twilight" "brave"];
   base.packages.browser = browsers;
@@ -16,12 +16,12 @@
     };
   rejects = record: !(tryEval (deepSeq (resolve {inherit record;}) true)).success;
   terminals = ["foot" "ghostty" "kitty" "warp-terminal" "alacritty" "wezterm"];
-  resolvedTerminals = lix.schema.applications.mkApplications {
+  resolvedTerminals = __.schema.applications.mkApplications {
     host = {};
     user.packages.terminal = terminals;
   };
   manyNames = map (index: "tool-${toString index}") (lib.range 1 30);
-  manyApps = lix.applications.resolution.mkApp {
+  manyApps = __.applications.resolution.mkApp {
     appMap = lib.genAttrs manyNames (name: {
       pkg = name;
       cmd = name;
@@ -35,7 +35,7 @@
   };
   zenModule = user:
     import ../../../Modules/nix/home/browser/zen {
-      inherit lix lib user;
+      inherit __ lib user;
       config = {};
       host = {};
       paths = {};
@@ -43,7 +43,7 @@
     };
   chatgptModule = user:
     import ../../../Modules/nix/home/ai/agents/codex/packages/app {
-      inherit lix user;
+      inherit __ user;
       cfg = {};
       tools = {};
       host.type = "laptop";
@@ -70,15 +70,15 @@
       ];
     };
   };
-  schema = lix.schema.construction.mkSchema {inherit api;};
+  schema = __.schema.construction.mkSchema {inherit api;};
   hostGroups =
-    (lix.schema.construction.mkSchema {
+    (__.schema.construction.mkSchema {
       api = lib.recursiveUpdate api {hosts.demo.packages.browser.primary = "brave";};
     }).hosts.demo;
   tests = {
     testDeepSeekHarnessAliases = {
       expr = map (value: let
-        app = lix.applications.registry.resolve {
+        app = __.applications.registry.resolve {
           inherit value;
           category = "ai";
         };
@@ -206,7 +206,7 @@
     };
     testLegacyEditorMetadataDoesNotSuppressDefaults = {
       expr =
-        (lix.schema.applications.mkApplications {
+        (__.schema.applications.mkApplications {
           host = {};
           user.applications.editor.gui.visual = "code";
         }).legacy.raw.editor.gui.primary;
@@ -304,7 +304,7 @@
     };
     testProtocolBranchesDoNotReachConsumers = {
       expr =
-        (lix.schema.applications.mkApplications {
+        (__.schema.applications.mkApplications {
           host = {};
           user = {
             applications.browser.wayland.primary = "brave";
@@ -342,7 +342,7 @@
     testRolePromotionRetainsFullResolvedList = {
       expr =
         map (entry: entry.name)
-        (lix.schema.applications.mkApplications {
+        (__.schema.applications.mkApplications {
           host.packages.terminal = terminals;
           user.packages.terminal.primary = "wezterm";
         }).terminal;
@@ -351,7 +351,7 @@
     testThirtyApplicationsRetainMetadata = {
       expr =
         map (entry: entry.command)
-        (lix.schema.applications.mkApplications {
+        (__.schema.applications.mkApplications {
           host = {};
           user.packages.research = manyNames;
         }).research;
@@ -374,7 +374,7 @@
     };
     testFifthSelectionEnablesApplicationDirectly = {
       expr =
-        (lix.applications.generators.userApplication {
+        (__.applications.generators.userApplication {
           user.packages.research = manyNames;
           pkgs = {};
           name = "tool-5";
@@ -390,14 +390,14 @@
     testSessionVariableForSixthApplication = {
       expr =
         (import ../../../Modules/nix/home {
-          inherit lix;
+          inherit __;
           apps = resolvedTerminals;
           top = "dotDots";
         }).config.home.sessionVariables.TERMINAL_6.content;
       expected = "wezterm";
     };
     testEditorResolutionRetainsEverySelection = {
-      expr = lix.applications.resolution.editors.packages {
+      expr = __.applications.resolution.editors.packages {
         pkgs = lib.genAttrs ["helix" "neovim" "vim" "nano" "emacs" "vscode-fhs" "vscodium" "zed-editor-fhs" "sublime4"] (name: name);
         config = {
           tty = ["helix" "neovim" "vim" "nano" "emacs"];
@@ -407,7 +407,7 @@
       expected = ["helix" "neovim" "vim" "nano" "emacs" "vscode-fhs" "vscodium" "zed-editor-fhs" "sublime4"];
     };
     testEmptyEditorCommands = {
-      expr = lix.applications.resolution.editors.commands {
+      expr = __.applications.resolution.editors.commands {
         pkgs = {};
         config = {
           tty = [];
@@ -420,7 +420,7 @@
       };
     };
     testGuiOnlyEditorCommands = {
-      expr = lix.applications.resolution.editors.commands {
+      expr = __.applications.resolution.editors.commands {
         pkgs = {};
         config = {
           tty = [];
@@ -435,7 +435,7 @@
     testEmptyGroupsDoNotEmitNullSystemVariables = {
       expr =
         (import ../../../Modules/nix/core/environment/variables.nix {
-          inherit lix;
+          inherit __;
           config = {};
           inputs = {};
           names.src = "dots";
@@ -465,7 +465,7 @@
     testUnknownBrowserStillHasMetadata = {
       expr =
         map (entry: entry.command)
-        (lix.schema.applications.mkApplications {
+        (__.schema.applications.mkApplications {
           host = {};
           user.packages.browser = manyNames;
         }).browser;
@@ -474,7 +474,7 @@
     testAllSelectedAgentsHaveMetadata = {
       expr =
         map (entry: entry.command)
-        (lix.schema.applications.mkApplications {
+        (__.schema.applications.mkApplications {
           host = {};
           user.packages.ai-agent = agentNames;
         }).ai-agent;
@@ -483,7 +483,7 @@
     testOllamaEnabledAtSixthPosition = {
       expr =
         (import ../../../Modules/nix/core/ai/agents/ollama {
-          inherit lix;
+          inherit __;
           config = {};
           pkgs = {};
           host.users.data.primary.packages.ai-agent = agentNames;
@@ -493,7 +493,7 @@
     testUnselectedOllamaStaysDisabled = {
       expr =
         (import ../../../Modules/nix/core/ai/agents/ollama {
-          inherit lix;
+          inherit __;
           config = {};
           pkgs = {};
           host.users.data.primary.packages.ai-agent = ["codex"];
@@ -503,7 +503,7 @@
     testHermesEnabledAtFifthPosition = {
       expr =
         (import ../../../Modules/nix/core/ai/agents/hermes {
-          inherit lix;
+          inherit __;
           config = {};
           host.users.data.primary.packages.ai-agent = ["one" "two" "three" "four" "hermes-desktop"];
         }).options.__.resolved.ai.agents.hermes-agent.defined.enable.default;
@@ -531,7 +531,7 @@
     };
     testSixthBrowserImportsZenModule = {
       expr =
-        (lix.modules.home.programs.mkApps {
+        (__.modules.home.programs.mkApps {
           user = zenUser;
           inputs = {};
           modules = {};
@@ -540,7 +540,7 @@
     };
     testFourthPanelImportsDmsModule = {
       expr =
-        (lix.modules.home.programs.mkApps {
+        (__.modules.home.programs.mkApps {
           user.packages.bar = ["custom-panel" "waybar" "caelestia" "dms-shell"];
           inputs = {};
           modules = {};
@@ -549,7 +549,7 @@
     };
     testCanonicalSelectionFeedsApplicationRoles = {
       expr =
-        (lix.schema.applications.mkApplications {
+        (__.schema.applications.mkApplications {
           host = {};
           user = base;
         }).legacy.raw.browser;
@@ -561,7 +561,7 @@
     };
     testEmptySelectionDoesNotResolveNullApp = {
       expr =
-        (lix.schema.applications.mkApplications {
+        (__.schema.applications.mkApplications {
           host = {};
           user.packages.browser = [];
         }).browser;
@@ -578,7 +578,7 @@
     testUserListOverridesPrincipalList = {
       expr = let
         resolved =
-          (lix.schema.construction.mkSchema {
+          (__.schema.construction.mkSchema {
             api = lib.recursiveUpdate api {
               users.demo.packages.ai = ["pi" "chatgpt" "claude-desktop"];
               users.demo.enable = false;
@@ -608,7 +608,7 @@
     };
     testGlobalRoleSurvivesPrincipalList = {
       expr =
-        (lix.schema.construction.mkSchema {
+        (__.schema.construction.mkSchema {
           api = lib.recursiveUpdate api {
             users.demo = priority;
             hosts.demo.principals = [
@@ -642,7 +642,7 @@
     };
     testHostRequirementsSurviveUserPreferences = {
       expr =
-        (lix.schema.applications.mkApplications {
+        (__.schema.applications.mkApplications {
           host.packages = {
             terminal = ["ghostty"];
             editor = ["nano"];
@@ -657,7 +657,7 @@
     };
     testApplicationNeededAcrossGroups = {
       expr = map (group:
-        (lix.schema.applications.mkApplications {
+        (__.schema.applications.mkApplications {
           host = {};
           user.packages = {
             explorer = [];
@@ -667,14 +667,14 @@
       expected = [true true true];
     };
     testApplicationNotSelected = {
-      expr = (lix.schema.applications.mkApplications {
+      expr = (__.schema.applications.mkApplications {
         host = {};
         user.packages.explorer = [];
       }).needs "yazi";
       expected = false;
     };
     testApplicationNeededByHost = {
-      expr = (lix.schema.applications.mkApplications {
+      expr = (__.schema.applications.mkApplications {
         host.packages.explorer = ["yazi"];
         user.packages.explorer = [];
       }).needs "yazi";

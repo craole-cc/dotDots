@@ -1,14 +1,14 @@
 {
-  lix,
+  __,
   pkgs,
   inputs,
   cfg,
   ...
 }: let
-  inherit (lix.options.construction) mkOption;
-  inherit (lix.types.combinators) attrsOf either listOf;
-  inherit (lix.filesystem.primitives) concat;
-  inherit (lix.types.primitives) package path str;
+  inherit (__.options.construction) mkOption;
+  inherit (__.types.combinators) attrsOf either listOf;
+  inherit (__.filesystem.primitives) concat;
+  inherit (__.types.primitives) package path str;
 
   openai = let
     source =

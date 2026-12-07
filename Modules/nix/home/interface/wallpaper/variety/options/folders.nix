@@ -1,11 +1,11 @@
 {
-  lix,
+  __,
   paths,
   ...
 }: let
-  inherit (lix.attrsets.transformation) mapAttrs;
-  inherit (lix.options.construction) mkOption;
-  inherit (lix.types.primitives) str;
+  inherit (__.attrsets.transformation) mapAttrs;
+  inherit (__.options.construction) mkOption;
+  inherit (__.types.primitives) str;
 in {
   folders = mapAttrs (name: default:
     mkOption {

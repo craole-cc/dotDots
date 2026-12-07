@@ -2,7 +2,7 @@
   config,
   inputs,
   system,
-  lix,
+  __,
   user,
   lib,
   pkgs,
@@ -13,15 +13,15 @@
   mod = "openclaw";
 
   inherit (lib.hm.dag) entryAfter;
-  inherit (lix.attrsets.aggregation) recursiveUpdate;
-  inherit (lix.lists.predicates) isIn;
-  inherit (lix.schema.packages) selectedPackages;
-  inherit (lix.modules.construction) mkConfig mkContext mkIf mkMerge;
-  inherit (lix.options.construction) mkEnable mkOption;
-  inherit (lix.strings.construction) toJSON;
-  inherit (lix.strings.transformation) escapeShellArg;
-  inherit (lix.types.combinators) attrsOf listOf nullOr;
-  inherit (lix.types.primitives) anything bool package path str;
+  inherit (__.attrsets.aggregation) recursiveUpdate;
+  inherit (__.lists.predicates) isIn;
+  inherit (__.schema.packages) selectedPackages;
+  inherit (__.modules.construction) mkConfig mkContext mkIf mkMerge;
+  inherit (__.options.construction) mkEnable mkOption;
+  inherit (__.strings.construction) toJSON;
+  inherit (__.strings.transformation) escapeShellArg;
+  inherit (__.types.combinators) attrsOf listOf nullOr;
+  inherit (__.types.primitives) anything bool package path str;
   inherit (pkgs) writeText;
   bin = with pkgs; {
     rm = "${coreutils}/bin/rm";

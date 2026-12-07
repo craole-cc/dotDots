@@ -1,6 +1,6 @@
 _: {
   # inherit
-  #   (lix.applications.generators.userApplicationConfig {
+  #   (__.applications.generators.userApplicationConfig {
   #     inherit config user pkgs;
   #     name = "fresh-editor";
   #     kind = "editor";

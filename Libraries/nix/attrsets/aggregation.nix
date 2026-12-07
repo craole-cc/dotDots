@@ -503,7 +503,7 @@
     before it, never after
 
   `args`
-  : base args passed to every fragment (pkgs, lix, env, etc.)
+  : base args passed to every fragment (pkgs, __, env, etc.)
 
   # Type
   ```nix

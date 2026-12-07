@@ -2,16 +2,16 @@
   env,
   helpEntries,
   lib,
-  lix,
+  __,
   pkgs,
   print,
   title,
   ...
 }: let
   inherit (pkgs) writeScriptBin;
-  inherit (lix.attrsets.access) attrNames;
-  inherit (lix.strings.predicates) hasPrefix;
-  inherit (lix.lists.transformation) filter;
+  inherit (__.attrsets.access) attrNames;
+  inherit (__.strings.predicates) hasPrefix;
+  inherit (__.lists.transformation) filter;
   inherit (lib) tag get prefix;
 
   headline = print.title title;

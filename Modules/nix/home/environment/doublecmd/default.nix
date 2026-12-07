@@ -2,21 +2,21 @@
   apps,
   config,
   fonts,
-  lix,
+  __,
   pkgs,
   style,
   user,
   ...
 }: let
-  inherit (lix.attrsets.transformation) mapAttrs;
-  inherit (lix.lists.access) elemAt head;
-  inherit (lix.modules.construction) mkConfig mkContext;
-  inherit (lix.options.construction) mkEnable;
-  inherit (lix.packages.construction) hiPrio;
-  inherit (lix.strings.construction) toJSON;
-  inherit (lix.strings.transformation) escapeShellArg;
-  inherit (lix.styles.palettes) mkTerminalPalette;
-  inherit (lix.toolkit) write;
+  inherit (__.attrsets.transformation) mapAttrs;
+  inherit (__.lists.access) elemAt head;
+  inherit (__.modules.construction) mkConfig mkContext;
+  inherit (__.options.construction) mkEnable;
+  inherit (__.packages.construction) hiPrio;
+  inherit (__.strings.construction) toJSON;
+  inherit (__.strings.transformation) escapeShellArg;
+  inherit (__.styles.palettes) mkTerminalPalette;
+  inherit (__.toolkit) write;
 
   context = mkContext {
     inherit config;

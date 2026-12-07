@@ -2,11 +2,11 @@
   config,
   pkgs,
   style,
-  lix,
+  __,
   ...
 }: let
   inherit (config.xdg) configHome;
-  inherit (lix.styles.palettes) mkGhosttyPalette;
+  inherit (__.styles.palettes) mkGhosttyPalette;
   inherit (pkgs) writeText;
 in {
   ghostty = {

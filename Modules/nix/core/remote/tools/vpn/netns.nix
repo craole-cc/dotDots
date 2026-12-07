@@ -1,10 +1,10 @@
 {
   config,
-  lix,
+  __,
   pkgs,
   ...
 }: let
-  inherit (lix.modules.construction) mkContext mkConfig;
+  inherit (__.modules.construction) mkContext mkConfig;
   inherit (pkgs) iproute2 iptables writeShellScript;
 
   context = mkContext {

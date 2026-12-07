@@ -1,7 +1,7 @@
-{lix, ...}: let
-  inherit (lix.options.construction) mkFalse mkOption mkStrOption;
-  inherit (lix.types.combinators) listOf submodule;
-  inherit (lix.types.primitives) str;
+{__, ...}: let
+  inherit (__.options.construction) mkFalse mkOption mkStrOption;
+  inherit (__.types.combinators) listOf submodule;
+  inherit (__.types.primitives) str;
   filterType = submodule {
     options = {
       enable = mkFalse "filters";

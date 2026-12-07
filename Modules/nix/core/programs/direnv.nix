@@ -1,6 +1,6 @@
 {
   config,
-  lix,
+  __,
   ...
 }: let
   context = mkContext {
@@ -10,8 +10,8 @@
   };
   inherit (context) cfg mod;
 
-  inherit (lix.modules.construction) mkConfig mkContext;
-  inherit (lix.options.construction) mkFalse mkOption mkTrue mkType;
+  inherit (__.modules.construction) mkConfig mkContext;
+  inherit (__.options.construction) mkFalse mkOption mkTrue mkType;
 in
   mkConfig {
     inherit context;

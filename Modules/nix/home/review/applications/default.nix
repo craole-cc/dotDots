@@ -1,12 +1,12 @@
 {
   apps,
-  lix,
+  __,
   ...
 }: let
-  inherit (lix.attrsets.predicates) isAttrs;
-  inherit (lix.attrsets.construction) optionalAttrs;
-  inherit (lix.attrsets.access) foldlAttrs;
-  inherit (lix.modules.construction) mkDefault;
+  inherit (__.attrsets.predicates) isAttrs;
+  inherit (__.attrsets.construction) optionalAttrs;
+  inherit (__.attrsets.access) foldlAttrs;
+  inherit (__.modules.construction) mkDefault;
 
   mkRoleVariables = prefix: set:
     foldlAttrs (

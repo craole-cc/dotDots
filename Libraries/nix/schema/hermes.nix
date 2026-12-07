@@ -39,13 +39,13 @@
     defaults ? {},
     host ? {},
     user ? {},
-    lix,
+    __,
     homeDirectory,
     homePath ? null,
   }: let
     materialise = value:
       if isFunction value
-      then value {inherit lix homeDirectory homePath;}
+      then value {inherit __ homeDirectory homePath;}
       else value;
     hostSettings = materialise (host.ai.hermes or (host.defaults.ai.hermes or {}));
     userSettings = materialise (user.ai.hermes or {});

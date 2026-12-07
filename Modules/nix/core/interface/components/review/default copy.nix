@@ -1,14 +1,14 @@
 # {
 #   config,
 #   lib,
-#   lix,
+#   __,
 #   tree,
 #   pkgs,
 #   top,
 #   ...
 # }: let
-#   inherit (lix.filesystem.importers) importAllPaths;
-#   inherit (lix.modules.core.style) mkStyle;
+#   inherit (__.filesystem.importers) importAllPaths;
+#   inherit (__.modules.core.style) mkStyle;
 #   dom = "interface";
 #   mod = "style";
 #   cfg = config.${top}.resolved.${dom}.${mod};
@@ -48,14 +48,14 @@
 #     mkMerge [
 #       (mkStyle {
 #         inherit pkgs;
-#         inherit (lix) tree;
+#         inherit (__) tree;
 #         inherit (cfg) polarity enableStylix;
-#         # fonts = cfg.fonts.resolved or (lix.modules.core.style.resolveFonts {inherit pkgs;});
-#         # wallpapers = cfg.wallpapers.resolved or (lix.modules.core.style.resolveWallpapers {inherit (lix) tree;});
-#         # theme = cfg.theme.resolved or (lix.modules.core.style.resolveThemes {inherit pkgs;});
-#         # cursors = cfg.cursors.resolved or (lix.modules.core.style.resolveCursors {inherit pkgs;});
-#         # icons = cfg.icons.resolved or (lix.modules.core.style.resolveIcons {inherit pkgs;});
-#         # opacity = cfg.opacity.resolved or (lix.modules.core.style.resolveOpacity {});
+#         # fonts = cfg.fonts.resolved or (__.modules.core.style.resolveFonts {inherit pkgs;});
+#         # wallpapers = cfg.wallpapers.resolved or (__.modules.core.style.resolveWallpapers {inherit (__) tree;});
+#         # theme = cfg.theme.resolved or (__.modules.core.style.resolveThemes {inherit pkgs;});
+#         # cursors = cfg.cursors.resolved or (__.modules.core.style.resolveCursors {inherit pkgs;});
+#         # icons = cfg.icons.resolved or (__.modules.core.style.resolveIcons {inherit pkgs;});
+#         # opacity = cfg.opacity.resolved or (__.modules.core.style.resolveOpacity {});
 #       })
 #     ]
 #   );

@@ -1,5 +1,5 @@
 {
-  lix,
+  __,
   homeDirectory,
   homePath,
   definitions ? {
@@ -18,14 +18,14 @@
   environmentFiles ? [],
   default ? "receptionist",
 }: let
-  inherit (lix.attrsets.construction) genAttrs;
-  inherit (lix.attrsets.aggregation) recursiveUpdate;
-  inherit (lix.attrsets.transformation) concatMapAttrs;
-  inherit (lix.filesystem.access) readDir;
-  inherit (lix.filesystem.predicates) pathExists;
-  inherit (lix.lists.selection) filter;
-  inherit (lix.lists.transformation) unique;
-  inherit (lix.lists.predicates) elem;
+  inherit (__.attrsets.construction) genAttrs;
+  inherit (__.attrsets.aggregation) recursiveUpdate;
+  inherit (__.attrsets.transformation) concatMapAttrs;
+  inherit (__.filesystem.access) readDir;
+  inherit (__.filesystem.predicates) pathExists;
+  inherit (__.lists.selection) filter;
+  inherit (__.lists.transformation) unique;
+  inherit (__.lists.predicates) elem;
   files = prefix: directory:
     concatMapAttrs (name: kind:
       if kind == "directory"
@@ -41,17 +41,17 @@
       if pathExists (definition + "/default.nix")
       then definition
       else dirOf definition;
-    declared = import definition {inherit lix homeDirectory homePath environmentFiles delegationProfiles;};
+    declared = import definition {inherit __ homeDirectory homePath environmentFiles delegationProfiles;};
     fallback =
       if elem name ["developer" "architect" "auditor" "librarian" "anthropologist" "assistant" "intern" "scribe"]
       then
         import ../routing/fallback.nix {
-          inherit lix homePath;
+          inherit __ homePath;
           profile = name;
         }
       else {};
     capability = import ./capabilities.nix {
-      inherit lix homePath;
+      inherit __ homePath;
       role = name;
     };
     bot = recursiveUpdate (recursiveUpdate declared fallback) capability;

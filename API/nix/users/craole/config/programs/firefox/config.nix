@@ -1,7 +1,7 @@
 {
   firefox,
   lib,
-  lix,
+  __,
   icons,
   host,
   user,
@@ -10,8 +10,8 @@
   ...
 }: let
   inherit (lib.modules) mkIf;
-  inherit (lix.debug) trace;
-  inherit (lix.trivial) isNotEmpty;
+  inherit (__.debug) trace;
+  inherit (__.trivial) isNotEmpty;
   inherit
     (firefox)
     exists
@@ -20,7 +20,7 @@
     zen
     variant
     ;
-  inherit (lix.generators.firefox) mkExtensionSettings mkExtensionEntry mkLockedAttrs;
+  inherit (__.generators.firefox) mkExtensionSettings mkExtensionEntry mkLockedAttrs;
 
   isZen = isNotEmpty zen.module;
 

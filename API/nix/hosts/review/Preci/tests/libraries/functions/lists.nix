@@ -4,7 +4,7 @@ Tests for `libraries/functions/lists.nix`, following nixpkgs conventions.
 args: harness: let
   inherit (harness) makeCase;
   inherit
-    (args.lix.lists)
+    (args.__.lists)
     all
     elem
     filter

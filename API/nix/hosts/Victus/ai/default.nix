@@ -1,6 +1,6 @@
 {
   top,
-  lix,
+  __,
   ...
 }: {
   # The selected user's Home Manager module owns the router and workers.
@@ -45,7 +45,7 @@
   };
   # "${top}".resolved.ai.agents.ollama.defined = {
   #   enable = true;
-  #   package = lix.toolkit.packages.ollama-cpu;
+  #   package = __.toolkit.packages.ollama-cpu;
   #   host = "127.0.0.1";
   #   sessionVariables = {
   #     OLLAMA_NUM_PARALLEL = "1";

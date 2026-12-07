@@ -1,16 +1,16 @@
 {
   config,
   lib,
-  lix,
+  __,
   user,
   pkgs,
   ...
 }: let
-  inherit (lix.modules.construction) mkConfig mkContext;
-  inherit (lix.lists.predicates) isIn;
-  inherit (lix.options.construction) mkEnable;
+  inherit (__.modules.construction) mkConfig mkContext;
+  inherit (__.lists.predicates) isIn;
+  inherit (__.options.construction) mkEnable;
   inherit (lib.modules) mkMerge;
-  inherit (lix.applications.generators) userApplicationConfig;
+  inherit (__.applications.generators) userApplicationConfig;
 
   context = mkContext {
     inherit config;
@@ -35,7 +35,7 @@
     ];
     requiresWayland = true;
     extraProgramConfig = mkMerge [
-      (import ./theme.nix {inherit lix;})
+      (import ./theme.nix {inherit __;})
       {userSettings.restore_on_startup = lib.mkDefault "last_workspace";}
       # (import ./editor.nix)
       # (import ./keybindings.nix)

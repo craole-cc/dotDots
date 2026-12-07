@@ -1,9 +1,9 @@
 {
-  lix,
+  __,
   pkgs,
   ...
 }: let
-  inherit (lix.filesystem.access) readFile;
+  inherit (__.filesystem.access) readFile;
   inherit (pkgs) coreutils writeShellApplication;
 in {
   packages = [

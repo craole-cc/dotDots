@@ -1,8 +1,8 @@
-{lix, ...}: let
-  inherit (lix.attrsets) attrNames;
-  inherit (lix.debug) requireThat;
-  inherit (lix.lists) elem filter head;
-  inherit (lix.strings) toLower concatStringsSep;
+{__, ...}: let
+  inherit (__.attrsets) attrNames;
+  inherit (__.debug) requireThat;
+  inherit (__.lists) elem filter head;
+  inherit (__.strings) toLower concatStringsSep;
 
   aliases = {
     administrator = ["administrator" "admin" "root" "superuser" "sudo"];

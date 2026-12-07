@@ -1,9 +1,9 @@
-{lix ? (import ../.. {}).libraries.default}: let
-  inherit (lix) lib;
+{__ ? (import ../.. {}).libraries.default}: let
+  inherit (__) lib;
   api = import ../../API/nix/paths;
   profile = import ../../API/nix/users/craole;
   tree = stems:
-    lix.filesystem.construction.mkTree {
+    __.filesystem.construction.mkTree {
       inherit stems;
       roots = api.roots // {home = "/home/fixture";};
     };
@@ -14,13 +14,13 @@
     home.projects = ["Work"];
   });
   withDefaults =
-    lix
+    __
     // {
       modules =
-        lix.modules
+        __.modules
         // {
           construction =
-            lix.modules.construction
+            __.modules.construction
             // {
               mkContext = _arguments: {};
               mkConfig = specification: specification.options.default.default;
@@ -28,7 +28,7 @@
         };
     };
   userVariables = import ../../Modules/nix/home/environment/variables.nix {
-    lix = withDefaults;
+    __ = withDefaults;
     config = {};
     user.paths = home;
   };
@@ -38,11 +38,11 @@
     primary = null;
   };
   coreVariables = import ../../Modules/nix/core/environment/variables.nix {
-    lix =
+    __ =
       withDefaults
       // {
         applications =
-          lix.applications
+          __.applications
           // {
             resolution = {
               editors = resolver;

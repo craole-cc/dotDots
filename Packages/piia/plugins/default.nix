@@ -1,16 +1,16 @@
-# TODO: I'm pretty sure lix.filesystem.* has better tooling for this
-{lix, ...} @ args: let
-  inherit (lix.attrsets.access) attrNames;
-  inherit (lix.attrsets.construction) listToAttrs nameValuePair;
-  inherit (lix.filesystem.access) readDir;
-  inherit (lix.lists.predicates) elem;
-  inherit (lix.lists.transformation) filter;
-  inherit (lix.strings.access) stringLength substring;
-  inherit (lix.strings.predicates) hasSuffix;
+# TODO: I'm pretty sure __.filesystem.* has better tooling for this
+{__, ...} @ args: let
+  inherit (__.attrsets.access) attrNames;
+  inherit (__.attrsets.construction) listToAttrs nameValuePair;
+  inherit (__.filesystem.access) readDir;
+  inherit (__.lists.predicates) elem;
+  inherit (__.lists.transformation) filter;
+  inherit (__.strings.access) stringLength substring;
+  inherit (__.strings.predicates) hasSuffix;
 
   lib = {
     mkPlugin = import ./${builder} args;
-    inherit (lix) fakeHash;
+    inherit (__) fakeHash;
   };
 
   #> Files that live beside the plugins but are not plugins.

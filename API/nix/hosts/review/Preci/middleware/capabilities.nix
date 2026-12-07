@@ -1,11 +1,11 @@
 {
-  lix,
+  __,
   inputs,
   ...
 }: let
-  inherit (lix.attrsets) attrByPath;
-  inherit (lix.lists) optional optionals;
-  inherit (lix.trivial) isNotEmpty;
+  inherit (__.attrsets) attrByPath;
+  inherit (__.lists) optional optionals;
+  inherit (__.trivial) isNotEmpty;
 
   resolveRust = user: let
     rust =

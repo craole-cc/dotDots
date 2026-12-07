@@ -1,18 +1,18 @@
 {
   config,
   inputs,
-  lix,
+  __,
   pkgs,
   ...
 }: let
-  inherit (lix.attrsets.construction) genAttrs;
-  inherit (lix.attrsets.transformation) concatMapAttrs;
-  inherit (lix.filesystem.predicates) pathExists;
-  inherit (lix.modules.construction) mkConfig mkContext mkIf mkMerge;
-  inherit (lix.options.construction) mkEnable;
-  inherit (lix.schema.construction) mkSchema;
-  inherit (lix.strings.predicates) hasPrefix;
-  inherit (lix.types.predicates) isPath isString;
+  inherit (__.attrsets.construction) genAttrs;
+  inherit (__.attrsets.transformation) concatMapAttrs;
+  inherit (__.filesystem.predicates) pathExists;
+  inherit (__.modules.construction) mkConfig mkContext mkIf mkMerge;
+  inherit (__.options.construction) mkEnable;
+  inherit (__.schema.construction) mkSchema;
+  inherit (__.strings.predicates) hasPrefix;
+  inherit (__.types.predicates) isPath isString;
 
   context = mkContext {
     inherit config;
@@ -21,8 +21,8 @@
     mod = "shared";
   };
   catalog = (mkSchema {}).ai;
-  skills = catalog.skills {inherit lix pkgs inputs;};
-  policy = catalog.policy {inherit lix;};
+  skills = catalog.skills {inherit __ pkgs inputs;};
+  policy = catalog.policy {inherit __;};
   sources = (genAttrs skills.curated.default skills.curated.target) // skills.custom;
   piEnabled = context.resolved.ai.agents.pi.defined.enable or false;
   deepseekEnabled = context.resolved.ai.agents.deepseek.defined.enable or false;

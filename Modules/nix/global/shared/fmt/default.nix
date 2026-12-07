@@ -1,5 +1,5 @@
 {
-  lix,
+  __,
   pkgs,
   inputs ? {},
   paths,
@@ -7,19 +7,19 @@
   print,
   ...
 }: let
-  inherit (lix.attrsets.access) attrNames attrValues;
-  inherit (lix.attrsets.aggregation) mergeSafe recursiveUpdate;
-  inherit (lix.attrsets.construction) genAttrs;
-  inherit (lix.attrsets.transformation) filterAttrs mapAttrs;
-  inherit (lix.filesystem.access) readFile;
-  inherit (lix.filesystem.primitives) concat;
-  inherit (lix.filesystem.traversal) importAllPaths;
-  inherit (lix.lists.construction) concatLists;
-  inherit (lix.lists.predicates) elem;
-  inherit (lix.lists.transformation) filter sort uniqueStrings;
-  inherit (lix.modules.construction) mkForce;
-  inherit (lix.sources.access) getExe;
-  inherit (lix.strings.transformation) replaceStrings;
+  inherit (__.attrsets.access) attrNames attrValues;
+  inherit (__.attrsets.aggregation) mergeSafe recursiveUpdate;
+  inherit (__.attrsets.construction) genAttrs;
+  inherit (__.attrsets.transformation) filterAttrs mapAttrs;
+  inherit (__.filesystem.access) readFile;
+  inherit (__.filesystem.primitives) concat;
+  inherit (__.filesystem.traversal) importAllPaths;
+  inherit (__.lists.construction) concatLists;
+  inherit (__.lists.predicates) elem;
+  inherit (__.lists.transformation) filter sort uniqueStrings;
+  inherit (__.modules.construction) mkForce;
+  inherit (__.sources.access) getExe;
+  inherit (__.strings.transformation) replaceStrings;
   inherit (pkgs) dprint-plugins writeShellApplication writeText;
   paths' = paths.store;
 
@@ -155,7 +155,7 @@
   init = let
     flake.path = paths.store.src;
     module = {
-      _module.args = {inherit flake lix;} // utils;
+      _module.args = {inherit flake __;} // utils;
       imports = (importAllPaths ./.).value;
       projectRootFile = "flake.nix";
       programs = {

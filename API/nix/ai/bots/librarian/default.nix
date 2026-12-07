@@ -1,9 +1,9 @@
 {
-  lix,
+  __,
   homePath,
   ...
 }: let
-  inherit (lix.filesystem.access) readFile;
+  inherit (__.filesystem.access) readFile;
   role = (import ../../model-policy.nix).executor;
 in {
   bot.title = "Librarian";

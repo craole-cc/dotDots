@@ -1,9 +1,9 @@
 {
-  lix,
+  __,
   paths,
   ...
 }: let
-  inherit (lix.options.construction) mkFalse mkFloatOrStrOption mkStrOption mkTrue;
+  inherit (__.options.construction) mkFalse mkFloatOrStrOption mkStrOption mkTrue;
 in {
   slideshow = {
     preferred.enable = mkTrue "Variety slideshow preferred wallpapers enabled";

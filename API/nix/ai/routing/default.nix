@@ -1,13 +1,13 @@
 {
-  lix,
+  __,
   homePath,
   profile,
   model,
   offPeakModel,
   environmentFiles ? [],
 }: let
-  inherit (lix.strings.construction) toJSON fromJSON;
-  inherit (lix.filesystem.access) readFile;
+  inherit (__.strings.construction) toJSON fromJSON;
+  inherit (__.filesystem.access) readFile;
   policy = {
     version = 1;
     date_convention = "UTC";

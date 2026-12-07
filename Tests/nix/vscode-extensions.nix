@@ -1,5 +1,5 @@
-{lix ? (import ../.. {}).libraries.default}: let
-  inherit (lix.applications.editors) mkVSCodeFeature;
+{__ ? (import ../.. {}).libraries.default}: let
+  inherit (__.applications.editors) mkVSCodeFeature;
   inherit (builtins) all attrValues deepSeq tryEval;
 
   pkgs = {

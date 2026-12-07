@@ -1,10 +1,10 @@
 {
-  lix,
+  __,
   inputs,
   overlays,
   ...
 }: let
-  inherit (lix.attrsets) listToAttrs;
+  inherit (__.attrsets) listToAttrs;
 in
   listToAttrs (
     map (name: {

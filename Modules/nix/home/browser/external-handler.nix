@@ -1,17 +1,17 @@
 {
   host,
   lib,
-  lix,
+  __,
   pkgs,
   ...
 }: let
-  inherit (lix.attrsets.construction) listToAttrs;
-  inherit (lix.applications.registry) resolve;
-  inherit (lix.lists.access) head;
-  inherit (lix.strings.transformation) escapeShellArg;
+  inherit (__.attrsets.construction) listToAttrs;
+  inherit (__.applications.registry) resolve;
+  inherit (__.lists.access) head;
+  inherit (__.strings.transformation) escapeShellArg;
 
   user = host.users.data.primary or {};
-  selections = user.packages.browser or ((lix.schema.packages.resolve {record = user;}).browser or []);
+  selections = user.packages.browser or ((__.schema.packages.resolve {record = user;}).browser or []);
   selectedBrowser =
     if selections == []
     then null

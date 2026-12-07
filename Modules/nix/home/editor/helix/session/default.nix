@@ -1,13 +1,13 @@
 {
   config,
-  lix,
+  __,
   name,
   pkgs,
   editor ? "helix",
-  command ? lix.sources.access.getExe config.programs.helix.package,
+  command ? __.sources.access.getExe config.programs.helix.package,
   ...
 }: let
-  inherit (lix.strings.transformation) escapeShellArg;
+  inherit (__.strings.transformation) escapeShellArg;
   socket = "dotdots-${editor}";
   tmuxConfig = pkgs.writeText "${name}-tmux.conf" ''
     # Keep the editor alive after its terminal client closes.

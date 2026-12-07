@@ -1,6 +1,6 @@
-# {lix, ...}: let
-#   inherit (lix.attrsets) filterAttrs mapAttrs;
-#   inherit (lix.filesystem) readDir;
+# {__, ...}: let
+#   inherit (__.attrsets) filterAttrs mapAttrs;
+#   inherit (__.filesystem) readDir;
 # in {
 #   importAll = dir: let
 #     files = readDir dir;

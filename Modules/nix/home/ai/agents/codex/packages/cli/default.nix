@@ -1,11 +1,11 @@
 {
-  lix,
+  __,
   cfg,
   tools,
   ...
 }: let
-  inherit (lix.options.construction) mkOption;
-  inherit (lix.types.primitives) package;
+  inherit (__.options.construction) mkOption;
+  inherit (__.types.primitives) package;
 in {
   options.cli.package = mkOption {
     type = package;

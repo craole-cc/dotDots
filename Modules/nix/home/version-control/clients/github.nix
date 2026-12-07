@@ -1,12 +1,12 @@
 {
   config,
-  lix,
+  __,
   user,
   ...
 }: let
-  inherit (lix.modules.construction) mkContext mkConfig;
-  inherit (lix.options.construction) mkEnable mkOption;
-  inherit (lix.types.primitives) bool;
+  inherit (__.modules.construction) mkContext mkConfig;
+  inherit (__.options.construction) mkEnable mkOption;
+  inherit (__.types.primitives) bool;
 
   context = mkContext {
     inherit config;

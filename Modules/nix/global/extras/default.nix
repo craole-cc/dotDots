@@ -1,22 +1,22 @@
 {
   names,
   formatters,
-  lix,
+  __,
   system,
   pkgs,
   pkgsFor,
   ...
 }: let
   description = "Exhaustive Shell";
-  inherit (lix.attrsets.access) attrValues;
-  inherit (lix.attrsets.transformation) mapAttrsToList;
-  inherit (lix.lists.aggregation) foldl';
-  inherit (lix.lists.selection) filter;
-  inherit (lix.lists.predicates) elem;
-  inherit (lix.lists.construction) genList;
-  inherit (lix.strings.access) stringLength;
-  inherit (lix.strings.construction) concatStrings concatMapStringsSep;
-  inherit (lix.applications.construction) mkShellApp;
+  inherit (__.attrsets.access) attrValues;
+  inherit (__.attrsets.transformation) mapAttrsToList;
+  inherit (__.lists.aggregation) foldl';
+  inherit (__.lists.selection) filter;
+  inherit (__.lists.predicates) elem;
+  inherit (__.lists.construction) genList;
+  inherit (__.strings.access) stringLength;
+  inherit (__.strings.construction) concatStrings concatMapStringsSep;
+  inherit (__.applications.construction) mkShellApp;
 
   #|---------------------------------------------------------|
   #| CLI Tools ----------------------------------------------|

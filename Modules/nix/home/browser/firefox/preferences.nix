@@ -1,5 +1,5 @@
-{lix, ...}: let
-  inherit (lix.applications.firefox) mkLockedAttrs;
+{__, ...}: let
+  inherit (__.applications.firefox) mkLockedAttrs;
 in {
   Preferences = mkLockedAttrs {
     ## Browser UI and Behavior

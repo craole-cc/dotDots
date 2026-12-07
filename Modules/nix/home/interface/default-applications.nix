@@ -1,7 +1,7 @@
 {
   apps,
   config,
-  lix,
+  __,
   options,
   ...
 }: let
@@ -10,18 +10,18 @@
   context = mkContext {inherit config dom mod;};
   inherit (binariesFor [config.programs.yazi.package]) yazi;
   inherit (context) cfg;
-  inherit (lix.attrsets.construction) listToAttrs optionalAttrs;
-  inherit (lix.content.emptiness) isNotEmpty;
-  inherit (lix.lists.access) head;
-  inherit (lix.lists.selection) filter;
-  inherit (lix.modules.construction) mkConfig mkContext mkLayer mkMerge;
-  inherit (lix.options.construction) mkEnable mkOption;
-  inherit (lix.strings.construction) optionalString splitString;
-  inherit (lix.strings.transformation) escapeShellArgs;
-  inherit (lix.toolkit) binaries binariesFor write;
-  inherit (lix.types.combinators) attrsOf listOf;
-  inherit (lix.types.predicates) isString;
-  inherit (lix.types.primitives) anything str;
+  inherit (__.attrsets.construction) listToAttrs optionalAttrs;
+  inherit (__.content.emptiness) isNotEmpty;
+  inherit (__.lists.access) head;
+  inherit (__.lists.selection) filter;
+  inherit (__.modules.construction) mkConfig mkContext mkLayer mkMerge;
+  inherit (__.options.construction) mkEnable mkOption;
+  inherit (__.strings.construction) optionalString splitString;
+  inherit (__.strings.transformation) escapeShellArgs;
+  inherit (__.toolkit) binaries binariesFor write;
+  inherit (__.types.combinators) attrsOf listOf;
+  inherit (__.types.predicates) isString;
+  inherit (__.types.primitives) anything str;
 
   hasApp = category: isNotEmpty apps.${category};
   appFor = category: optionalAttrs (hasApp category) (head apps.${category});

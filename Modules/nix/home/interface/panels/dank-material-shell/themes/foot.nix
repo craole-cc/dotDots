@@ -1,13 +1,13 @@
 {
-  lix,
+  __,
   pkgs,
   user,
   configHome,
   ...
 }: let
-  inherit (lix.filesystem.primitives) concat;
-  inherit (lix.strings.construction) concatStringsSep;
-  inherit (lix.styles.palettes) mkFootPalette;
+  inherit (__.filesystem.primitives) concat;
+  inherit (__.strings.construction) concatStringsSep;
+  inherit (__.styles.palettes) mkFootPalette;
   inherit (pkgs) writeText;
   inherit (user.theme) modes;
 in {

@@ -1,6 +1,6 @@
 {
   config,
-  lix,
+  __,
   inputs,
   pkgs,
   user,
@@ -10,8 +10,8 @@
   style,
   ...
 } @ moduleArgs: let
-  inherit (lix.applications.generators) userApplicationConfig;
-  inherit (lix.modules.construction) mkConfig mkContext;
+  inherit (__.applications.generators) userApplicationConfig;
+  inherit (__.modules.construction) mkConfig mkContext;
 
   context = mkContext {
     inherit config;
@@ -23,17 +23,17 @@
   args =
     moduleArgs
     // {
-      inherit (lix.attrsets.resolution) vscodePackage;
-      inherit context fonts requires paths pkgs lix style inputs;
-      inherit (lix.toolkit.write) json;
+      inherit (__.attrsets.resolution) vscodePackage;
+      inherit context fonts requires paths pkgs __ style inputs;
+      inherit (__.toolkit.write) json;
       inherit (context) cfg;
-      inherit (lix.attrsets.aggregation) mergeSafe;
-      # inherit (lix.attrsets.construction) genAttrs;
-      inherit (lix.options.construction) mkDefault mkEnable mkFalse mkOption mkTrue;
-      # inherit (lix.lists.construction) optional;
-      # inherit (lix.lists.predicates) isIn;
-      # inherit (lix.strings.construction) optionalString;
-      # # inherit bins config context entryAfter host inputs lix mkDefault mkEnable mkMerge paths pkgs style tools user;
+      inherit (__.attrsets.aggregation) mergeSafe;
+      # inherit (__.attrsets.construction) genAttrs;
+      inherit (__.options.construction) mkDefault mkEnable mkFalse mkOption mkTrue;
+      # inherit (__.lists.construction) optional;
+      # inherit (__.lists.predicates) isIn;
+      # inherit (__.strings.construction) optionalString;
+      # # inherit bins config context entryAfter host inputs __ mkDefault mkEnable mkMerge paths pkgs style tools user;
       # fonts = mkFonts {inherit host user;};
       # requires = app: isIn app (user.applications.allowed or []);
     };

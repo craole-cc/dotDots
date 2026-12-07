@@ -3,17 +3,17 @@
   nixosConfig,
   host,
   lib,
-  lix,
+  __,
   user,
   inputsForHome,
   top,
   ...
 }: let
-  inherit (lix.modules.core.staging) mkStaged;
+  inherit (__.modules.core.staging) mkStaged;
   name = "noctalia-shell";
   inherit (lib.attrsets) optionalAttrs;
   inherit (lib.modules) mkIf mkMerge;
-  inherit (lix.hardware.display) getNames getPrimaryName;
+  inherit (__.hardware.display) getNames getPrimaryName;
 
   desired = user.interface.bar or null;
   primary = desired != null;

@@ -2,7 +2,7 @@
   config,
   host,
   keyboard,
-  lix,
+  __,
   pkgs,
   style,
   apps,
@@ -20,19 +20,19 @@
   package = pkgs.niri;
 
   inherit (context) cfg ctx;
-  inherit (lix.attrsets.access) attrNames;
-  inherit (lix.attrsets.construction) optionalAttrs;
-  inherit (lix.attrsets.aggregation) recursiveUpdate;
-  inherit (lix.attrsets.transformation) mapAttrs;
-  inherit (lix.lists.access) elemAt length;
-  inherit (lix.lists.aggregation) foldl';
-  inherit (lix.lists.predicates) isIn;
-  inherit (lix.lists.transformation) imap0;
-  inherit (lix.modules.construction) mkConfig mkContext mkIf;
-  inherit (lix.options.construction) mkEnable;
-  inherit (lix.schema.io) mkNiriKeybindings;
-  inherit (lix.schema.ui) mkUI;
-  inherit (lix.types.predicates) isList;
+  inherit (__.attrsets.access) attrNames;
+  inherit (__.attrsets.construction) optionalAttrs;
+  inherit (__.attrsets.aggregation) recursiveUpdate;
+  inherit (__.attrsets.transformation) mapAttrs;
+  inherit (__.lists.access) elemAt length;
+  inherit (__.lists.aggregation) foldl';
+  inherit (__.lists.predicates) isIn;
+  inherit (__.lists.transformation) imap0;
+  inherit (__.modules.construction) mkConfig mkContext mkIf;
+  inherit (__.options.construction) mkEnable;
+  inherit (__.schema.io) mkNiriKeybindings;
+  inherit (__.schema.ui) mkUI;
+  inherit (__.types.predicates) isList;
 
   niriInterface =
     (mkUI {
@@ -111,7 +111,7 @@
   niriFloatSticky = inputs."niri-float-sticky".packages.${pkgs.stdenv.hostPlatform.system}.default;
 
   scratchpads = import ./scratchpads.nix {
-    inherit actions apps pkgs lix package;
+    inherit actions apps pkgs __ package;
     keyboard = keys;
   };
   actions = name: arguments: {${name} = arguments;};
@@ -151,7 +151,7 @@ in
         settings = {
           prefer-no-csd = true;
           binds = mapAttrs (_: bindToKdl) (foldl' (merged: bindings: merged // bindings) {} [
-            (import ./default-bindings.nix {inherit actions lix;})
+            (import ./default-bindings.nix {inherit actions __;})
             (mkNiriKeybindings {
               keyboard = keys;
               inherit actions;

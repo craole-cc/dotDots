@@ -1,10 +1,10 @@
 {
   config,
-  lix,
+  __,
   sync,
 }: let
-  inherit (lix.modules.construction) mkForce;
-  inherit (lix.filesystem.construction) concatPath;
+  inherit (__.modules.construction) mkForce;
+  inherit (__.filesystem.construction) concatPath;
 
   mkPath = root: stem:
     concatPath {

@@ -31,11 +31,11 @@
 {
   config,
   host,
-  lix,
+  __,
   ...
 }: let
   inherit (config.home) homeDirectory username;
-  inherit (lix.strings) mkPath mkPathLiteral;
+  inherit (__.strings) mkPath mkPathLiteral;
   mkSecrets = {
     __functor = self: scope: {
       mode = "0600";

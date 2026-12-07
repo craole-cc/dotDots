@@ -1,5 +1,5 @@
-{lix, ...}: let
-  inherit (lix.attrsets) recursiveUpdate;
+{__, ...}: let
+  inherit (__.attrsets) recursiveUpdate;
   types = import ./lib.nix {inherit lix;};
 
   user = import ./user {lix = lix // {inherit types;};};

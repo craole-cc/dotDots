@@ -1,9 +1,9 @@
 {
   host,
-  lix,
+  __,
   ...
 }: let
-  inherit (lix.lists) elem filter;
+  inherit (__.lists) elem filter;
 
   #? `host.functionalities` is the resolved *record* (`{names, set, values,
   #? ...}`), not a bare list. Membership is read off its `names` list;

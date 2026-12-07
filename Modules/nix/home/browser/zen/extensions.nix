@@ -1,5 +1,5 @@
-{lix, ...}: let
-  inherit (lix.applications.firefox) extensionSettings extensionEntry;
+{__, ...}: let
+  inherit (__.applications.firefox) extensionSettings extensionEntry;
 in {
   ExtensionSettings = extensionSettings {
     "{446900e4-71c2-419f-a6a7-df9c091e268b}" = extensionEntry {

@@ -4,7 +4,7 @@
   config,
   interface,
   entryBetween,
-  lix,
+  __,
   pkgs,
   runtime,
   resolve,
@@ -12,20 +12,20 @@
   isValidProfileName,
   ...
 }: let
-  inherit (lix.attrsets.access) attrNames;
-  inherit (lix.attrsets.aggregation) recursiveUpdate;
-  inherit (lix.attrsets.construction) optionalAttrs;
-  inherit (lix.attrsets.transformation) filterAttrs mapAttrsToList;
-  inherit (lix.filesystem.construction) concatPath;
-  inherit (lix.lists.aggregation) concatMap;
-  inherit (lix.lists.predicates) isIn;
-  inherit (lix.modules.construction) mkIf mkLayer;
-  inherit (lix.options.construction) mkEnum mkFalse mkOption mkTrue;
-  inherit (lix.strings.construction) concat optionalString toJSON;
-  inherit (lix.strings.transformation) escapeShellArg escapeShellArgs;
-  inherit (lix.types.combinators) attrsOf nullOr submodule;
-  inherit (lix.types.primitives) str;
-  inherit (lix.toolkit) write;
+  inherit (__.attrsets.access) attrNames;
+  inherit (__.attrsets.aggregation) recursiveUpdate;
+  inherit (__.attrsets.construction) optionalAttrs;
+  inherit (__.attrsets.transformation) filterAttrs mapAttrsToList;
+  inherit (__.filesystem.construction) concatPath;
+  inherit (__.lists.aggregation) concatMap;
+  inherit (__.lists.predicates) isIn;
+  inherit (__.modules.construction) mkIf mkLayer;
+  inherit (__.options.construction) mkEnum mkFalse mkOption mkTrue;
+  inherit (__.strings.construction) concat optionalString toJSON;
+  inherit (__.strings.transformation) escapeShellArg escapeShellArgs;
+  inherit (__.types.combinators) attrsOf nullOr submodule;
+  inherit (__.types.primitives) str;
+  inherit (__.toolkit) write;
   inherit (runtime) binaries;
 
   #~@ Providers that require an explicit auth.file or environment.files entry.

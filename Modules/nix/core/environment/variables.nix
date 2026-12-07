@@ -1,7 +1,7 @@
 {
   config,
   host,
-  lix,
+  __,
   inputs,
   pkgs,
   names,
@@ -16,25 +16,25 @@
   inherit (context) cfg;
   inherit (pkgs.stdenv.hostPlatform) system;
   inherit
-    (lix.applications.resolution)
+    (__.applications.resolution)
     editors
     browsers
     terminals
     launchers
     bars
     ;
-  inherit (lix.applications.registry) resolve;
+  inherit (__.applications.registry) resolve;
 
-  inherit (lix.modules.construction) mkConfig mkContext mkDefault;
-  inherit (lix.attrsets.construction) optionalAttrs;
-  inherit (lix.attrsets.transformation) filterAttrs;
-  inherit (lix.options.construction) mkEnable mkOption;
-  inherit (lix.strings.transformation) toUpper;
-  inherit (lix.types.combinators) attrsOf;
-  inherit (lix.types.primitives) str;
+  inherit (__.modules.construction) mkConfig mkContext mkDefault;
+  inherit (__.attrsets.construction) optionalAttrs;
+  inherit (__.attrsets.transformation) filterAttrs;
+  inherit (__.options.construction) mkEnable mkOption;
+  inherit (__.strings.transformation) toUpper;
+  inherit (__.types.combinators) attrsOf;
+  inherit (__.types.primitives) str;
 
   user = host.users.data.primary or {};
-  groups = user.packages or (lix.schema.packages.resolve {record = user;});
+  groups = user.packages or (__.schema.packages.resolve {record = user;});
   media = map (name:
     resolve {
       value = name;

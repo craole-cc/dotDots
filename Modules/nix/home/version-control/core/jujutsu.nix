@@ -1,15 +1,15 @@
 {
   config,
-  lix,
+  __,
   user,
   ...
 }: let
   inherit (config.programs) git;
 
-  inherit (lix.modules.construction) mkContext mkConfig;
-  inherit (lix.options.construction) mkEnable mkOption;
-  inherit (lix.types.combinators) nullOr;
-  inherit (lix.types.primitives) str;
+  inherit (__.modules.construction) mkContext mkConfig;
+  inherit (__.options.construction) mkEnable mkOption;
+  inherit (__.types.combinators) nullOr;
+  inherit (__.types.primitives) str;
 
   context = mkContext {
     inherit config;

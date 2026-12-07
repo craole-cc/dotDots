@@ -1,12 +1,12 @@
 {
-  lix,
+  __,
   cfg,
   ...
 }: let
-  inherit (lix.attrsets.transformation) removeNulls;
-  inherit (lix.options.construction) mkOption;
-  inherit (lix.types.combinators) attrsOf;
-  inherit (lix.types.primitives) anything;
+  inherit (__.attrsets.transformation) removeNulls;
+  inherit (__.options.construction) mkOption;
+  inherit (__.types.combinators) attrsOf;
+  inherit (__.types.primitives) anything;
   policy = import ../../../../../../../API/nix/ai/model-policy.nix;
 in {
   options.profiles = mkOption {

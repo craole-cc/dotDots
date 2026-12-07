@@ -5,11 +5,11 @@
 {
   context,
   host,
-  lix,
+  __,
   ...
 }: let
-  inherit (lix.attrsets) recursiveUpdate;
-  inherit (lix.lists) elem optional;
+  inherit (__.attrsets) recursiveUpdate;
+  inherit (__.lists) elem optional;
 
   inherit (lix) inputs overlays;
 
@@ -38,7 +38,7 @@ in {
     ];
   };
 
-  #? `lix.inputs` entries are resolved source records, so nixpkgs is read
+  #? `__.inputs` entries are resolved source records, so nixpkgs is read
   #? through its `.path` rather than being treated as the path itself.
   nixpkgs.pkgs = import inputs.nixpkgs.path {
     inherit (host) system;
@@ -47,7 +47,7 @@ in {
       recursiveUpdate {allowUnfree = false;}
       (host.config.nixpkgs or {});
 
-    #? `lix.overlays.rust-overlay` is the overlay itself (a lambda), not a
+    #? `__.overlays.rust-overlay` is the overlay itself (a lambda), not a
     #? path to import. It is pulled in when the host asks for rust support.
     overlays =
       optional

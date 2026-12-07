@@ -1,7 +1,7 @@
 {
   config,
   host,
-  lix,
+  __,
   ...
 }: let
   dom = "interface";
@@ -10,9 +10,9 @@
   context = mkContext {inherit config dom sub mod;};
   inherit (context) cfg;
 
-  inherit (lix.attrsets.transformation) mapAttrs;
-  inherit (lix.modules.construction) mkConfig mkContext;
-  inherit (lix.options.construction) mkEnable;
+  inherit (__.attrsets.transformation) mapAttrs;
+  inherit (__.modules.construction) mkConfig mkContext;
+  inherit (__.options.construction) mkEnable;
 
   activePanel = context.resolved.interface.panels.active;
   dmsUsers = mapAttrs (_: _: {extraGroups = ["input"];}) (host.users.interactive or {});

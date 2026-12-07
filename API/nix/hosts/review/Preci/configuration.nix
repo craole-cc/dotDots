@@ -2,7 +2,7 @@
 #
 # `nixos-rebuild -I nixos-config=<path>` hands the path to nix-build, which
 # imports it as a module *set*. `default.nix` is a function of
-# {lix, specs, ...}, so importing it as a set never calls it: Nix looks for
+# {__, specs, ...}, so importing it as a set never calls it: Nix looks for
 # module attributes on the function and reports "attribute 'lix' missing", or
 # probes the defaulted arguments and reports infinite recursion.
 #

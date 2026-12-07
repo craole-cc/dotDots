@@ -7,9 +7,9 @@ these. Add checks here as more of the host record gets resolved.
 args: harness: let
   inherit (harness) makeCase;
   inherit (args) lix host;
-  inherit (lix.types.host) cpu kernel;
-  inherit (lix.strings) hasInfix isString;
-  inherit (lix.lists) elem isList;
+  inherit (__.types.host) cpu kernel;
+  inherit (__.strings) hasInfix isString;
+  inherit (__.lists) elem isList;
 
   resolved = {
     kernel = kernel.resolve host;

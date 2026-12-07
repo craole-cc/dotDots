@@ -1,7 +1,7 @@
 {
   config,
   apps,
-  lix,
+  __,
   ...
 }: let
   dom = "environment";
@@ -9,17 +9,17 @@
   context = mkContext {inherit config dom mod;};
 
   inherit (context) cfg;
-  inherit (lix.attrsets.aggregation) mergeAttrsList;
-  inherit (lix.attrsets.construction) optionalAttrs;
-  inherit (lix.attrsets.transformation) concatMapAttrs mapAttrs;
-  inherit (lix.content.emptiness) isNotEmpty;
-  inherit (lix.lists.access) elemAt head length;
-  inherit (lix.lists.construction) concatLists optional;
-  inherit (lix.lists.transformation) filter imap0;
-  inherit (lix.modules.construction) mkConfig mkContext mkDefault;
-  inherit (lix.options.construction) mkOption;
-  inherit (lix.types.combinators) attrsOf listOf nullOr submodule;
-  inherit (lix.types.primitives) anything str;
+  inherit (__.attrsets.aggregation) mergeAttrsList;
+  inherit (__.attrsets.construction) optionalAttrs;
+  inherit (__.attrsets.transformation) concatMapAttrs mapAttrs;
+  inherit (__.content.emptiness) isNotEmpty;
+  inherit (__.lists.access) elemAt head length;
+  inherit (__.lists.construction) concatLists optional;
+  inherit (__.lists.transformation) filter imap0;
+  inherit (__.modules.construction) mkConfig mkContext mkDefault;
+  inherit (__.options.construction) mkOption;
+  inherit (__.types.combinators) attrsOf listOf nullOr submodule;
+  inherit (__.types.primitives) anything str;
 
   #? exported variable name -> selection key
   selectionKeys = {

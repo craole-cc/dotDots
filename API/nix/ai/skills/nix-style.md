@@ -12,7 +12,7 @@ description: Styleguide for Nix modules and expressions. Use whenever writing or
 - Use these global built-ins directly, without a `builtins.` prefix or an `inherit` binding:
   `map`, `removeAttrs`, `toString`, `import`, `abort`, `throw`, `baseNameOf`, `dirOf`, and `derivation`.
   - Write `removeAttrs set ["foo"]`; never inherit `removeAttrs` from `lix` or `builtins`.
-- For other built-ins, prefer `lix.<domain>.<function>` over `builtins.<function>` or `lib.<function>`.
+- For other built-ins, prefer `__.<domain>.<function>` over `builtins.<function>` or `lib.<function>`.
 - Most builtins are wrapped in lix and if not they should be added to the sppropriate lix category:
 
   | Domain       | Covers                                                              |
@@ -40,4 +40,4 @@ description: Styleguide for Nix modules and expressions. Use whenever writing or
   - over `approvalPolicy` and `approvalReviewer`
 - Give every option a real type, a default, and a description.
   - Do not smuggle defaults through a hidden attrset or on/off `defaults` boolean.
-- Merge settings key by key using module-system priorities (`mkOverride`, `mkForce`) or `lix.attrsets.recursiveUpdate`.
+- Merge settings key by key using module-system priorities (`mkOverride`, `mkForce`) or `__.attrsets.recursiveUpdate`.
