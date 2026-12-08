@@ -1,15 +1,20 @@
 # Migrate one library module to the current style
 
-Send the block as the prompt. It asks for the target module before doing
-anything else.
+Send the block as the prompt. Include a target if you have one, for example
+`Execute this prompt: <path> for Libraries/nix/attrsets/transformation.nix`;
+otherwise it asks for one.
 
 ````text
 Migrate one Libraries/nix module to the current module style.
 
-Start by asking me for the target module path (TARGET). Do not assume a path;
-wait for my answer. Then work in /home/craole/.dots and derive DOMAIN and
-MODULE from TARGET (for `Libraries/nix/attrsets/aggregation.nix` that is
-`attrsets.aggregation`); every other instruction is fixed.
+The target module path (TARGET) is either the one I included in my message
+(for example `... for Libraries/nix/attrsets/transformation.nix`, or a short
+form like `for attrsets/transformation`) or, when I gave none, whichever path
+I answer with after you ask. If I gave none, ask for it and wait; do not assume
+a path. Resolve a short form under Libraries/nix, then work in
+/home/craole/.dots and derive DOMAIN and MODULE from TARGET (for
+`Libraries/nix/attrsets/aggregation.nix` that is `attrsets.aggregation`);
+every other instruction is fixed.
 
 Read first:
 
