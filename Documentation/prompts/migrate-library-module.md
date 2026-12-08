@@ -1,15 +1,15 @@
 # Migrate one library module to the current style
 
-Replace only the path on the `TARGET:` line inside the block, then send the
-block as the prompt.
+Send the block as the prompt. It asks for the target module before doing
+anything else.
 
 ````text
 Migrate one Libraries/nix module to the current module style.
 
-TARGET: Libraries/nix/attrsets/aggregation.nix
-
-Work in /home/craole/.dots. Derive DOMAIN and MODULE from TARGET (here
-attrsets.aggregation); every other instruction is fixed.
+Start by asking me for the target module path (TARGET). Do not assume a path;
+wait for my answer. Then work in /home/craole/.dots and derive DOMAIN and
+MODULE from TARGET (for `Libraries/nix/attrsets/aggregation.nix` that is
+`attrsets.aggregation`); every other instruction is fixed.
 
 Read first:
 
