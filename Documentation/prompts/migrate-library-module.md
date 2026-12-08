@@ -9,6 +9,11 @@ Execute this [prompt](Documentation/prompts/migrate-library-module.md): for [mod
 otherwise it asks for one. Paths in that example are relative to the repository top level.
 
 ````text
+**MIGRATION PROMPT - STRICT SCOPE ENFORCED**
+
+You MAY ONLY read the files explicitly listed below. Do not read any other
+source files, examples, or documentation outside this list.
+
 Migrate one Libraries/nix module to the current module style.
 
 The target module path (TARGET) is either the one I included in my message
@@ -27,15 +32,17 @@ and derive DOMAIN and MODULE from TARGET (for
 `Libraries/nix/attrsets/aggregation.nix` that is `attrsets.aggregation`);
 every other instruction is fixed.
 
-Read first:
+Read first (AND ONLY THESE FILES):
 
 - TARGET
 - Documentation/nix/style/libraries.md
 - Documentation/nix/layers.md
 - Documentation/nix_module.md
-- reference shapes: Libraries/nix/content/emptiness.nix,
-  Libraries/nix/content/fallback.nix, Libraries/nix/attrsets/access.nix,
-  Libraries/nix/attrsets/aggregation.nix
+- Reference shapes:
+  - Libraries/nix/content/emptiness.nix
+  - Libraries/nix/content/fallback.nix
+  - Libraries/nix/attrsets/access.nix
+  - Libraries/nix/attrsets/aggregation.nix
 - git status --short --branch
 
 Then follow the repo plan-first skill: report repo state, restate scope, plan,
@@ -107,13 +114,13 @@ Verify:
 
   ```nix
   let
-    self = builtins.getFlake (toString ./.);
-    lib = import ./. {inherit (self) inputs;};
-    m = lib.libraries.default.DOMAIN.MODULE;
+    flake = builtins.getFlake (toString ./.);
+    lib = import ./. {inherit (flake) inputs;};
+    module = lib.libraries.default.DOMAIN.MODULE;
   in {
-    tests = m.__meta.tests;
-    docs = m.__meta.docs.available;
-    aliases = m.__meta.aliases;
+    tests = module.__meta.tests;
+    docs = module.__meta.docs.available;
+    aliases = module.__meta.aliases;
   }
   ```
 
