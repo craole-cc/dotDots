@@ -50,6 +50,7 @@
 
   trivial = {
     inherit isBool isFloat isFunction isInt typeOf;
+    inherit (__.content.emptiness) isEmpty isNotEmpty;
   };
 
   /**
