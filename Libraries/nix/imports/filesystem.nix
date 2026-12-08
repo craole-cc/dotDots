@@ -24,6 +24,7 @@
       ;
     inherit (path) splitRoot;
     inherit (strings) fileContents;
+    inherit (builtins) storeDir storePath;
   };
 
   construction = {

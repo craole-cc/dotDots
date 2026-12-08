@@ -39,7 +39,7 @@
       # Dependencies
 
       - `content.emptiness`     - isEmpty, isNotEmpty
-      - `filesystem.predicates` - pathExists, isPair, isRootLike
+      - `filesystem.predicates` - hasStorePrefix, isPair, isRootLike, pathExists
       - `strings.construction`  - concatString, tokenize
       - `lists.*`               - head, tail, concatMap, optional, filter
     '';
@@ -71,12 +71,12 @@
   inherit (__.content.emptiness) isEmpty isNotEmpty;
   inherit (__.debug.format) mkExample;
   inherit (__.debug.module.mkModule __moduleRef) withDoc;
-  inherit (__.filesystem.predicates) pathExists isPair isRootLike;
+  inherit (__.filesystem.predicates) hasStorePrefix isPair isRootLike pathExists;
   inherit (__.lists.access) head tail;
   inherit (__.lists.aggregation) concatMap;
   inherit (__.lists.construction) optional;
   inherit (__.lists.transformation) filter;
-  inherit (__.strings.construction) concatString tokenize;
+  inherit (__.strings.construction) concatString optionalString tokenize;
   inherit (__.strings.predicates) hasPrefix;
   inherit (__.types.predicates) isAttrs isList isPath isString typeOf;
 
@@ -114,9 +114,10 @@
 
   # Dependencies
 
-  - `strings.predicates` - hasPrefix
-  - `lists.access`       - head
-  - `lists.transformation` - filter
+  - `filesystem.predicates` - hasStorePrefix, isPair, isRootLike, pathExists
+  - `strings.predicates`    - hasPrefix
+  - `lists.access`          - head
+  - `lists.transformation`  - filter
 
   # Type
   ```nix
@@ -148,32 +149,31 @@
   defaultRoot = {host ? {}}: let
     src = __defaults.paths.repo.src.store;
 
-    isStore = string:
-      (string != null)
-      && hasPrefix "${builtins.storeDir}/" (toString string);
-
     candidates = [
       (host.paths.roots.repo or null)
       (__defaults.paths.repo.src.local or null)
       (
+        #? impure only
         let
           env = builtins.getEnv "DOTS";
         in
           if env == ""
           then null
           else env
-      ) #? impure only
+      )
     ];
     derived =
       filter
-      (candidate: candidate != null && !(isStore candidate))
+      (candidate: candidate != null && !(hasStorePrefix candidate))
       candidates;
   in {
     store = src;
     local =
       if derived != []
       then toString (head derived)
-      else toString src; #? last resort: store path, no checkout known
+      else
+        #? last resort: store path, no checkout known
+        toString src;
   };
 
   /**
@@ -686,27 +686,24 @@
       then tail items
       else items
     );
-    noStem = isEmpty stem;
+    hasStem = isNotEmpty stem;
 
-    store = root.store + "/${concatPath stem}";
+    #? Lazy: only forced when root.store is non-null
+    stored =
+      root.store
+      + (optionalString hasStem "/${concatPath stem}");
   in {
     inherit root stem;
 
     store =
-      if root.store == null
-      then null
-      else if noStem
-      then root.store
-      else if pathExists store
-      then store
+      if root.store != null && pathExists stored
+      then stored
       else null;
 
     local =
-      if root.local == null
-      then null
-      else if noStem
-      then root.local
-      else concatPath ([root.local] ++ stem);
+      if root.local != null
+      then concatPath ([root.local] ++ stem)
+      else null;
   };
 in
   meta.exports.local
