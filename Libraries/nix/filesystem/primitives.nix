@@ -367,10 +367,13 @@
 
   # Type
   ```nix
-  concatPath :: [string | path | [string | path]]
-              | { root :: string | path | [string | path]
-              ; stem :: string | path | [string | path]
-              } -> string
+  concatPath :: Input -> string
+
+  Piece = string | path | [string | path]
+
+  Input =
+    [Piece]
+    | { root :: Piece; stem :: Piece; }
   ```
 
   # Examples
@@ -393,10 +396,16 @@
   "/home/user/documents/file.txt"
   ```
   */
-  concatPath = args:
+  concatPath = args: let
+    join = concatString "/";
+  in
     if isList args
-    then concatString "/" (map normalizePath args)
-    else concatString "/" [(normalizePath args.root) (normalizePath args.stem)];
+    then join (map normalizePath args)
+    else
+      join [
+        (normalizePath args.root)
+        (normalizePath args.stem)
+      ];
 
   /**
   Build a resolved `{ store, local, stem, root }` record from a root and/or a
