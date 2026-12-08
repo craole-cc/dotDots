@@ -1686,13 +1686,16 @@
   >`inputs`
   : flake inputs containing `nixpkgs`
 
+  >`host`
+  : host attrset with optional `class`; default `{}` (treated as NixOS)
+
   >`...`
   : additional args ignored
 
   # Decisions
 
   - Sets `hostPlatform = system` and inherits `config` and `overlays`.
-  - Delegates to `inputSource` logic: Darwin gets `source`, NixOS gets `flake.source`.
+  - Applies the same host-class rule as `inputSource`: Darwin gets `source`, NixOS gets `flake.source`.
   - Uses `inputs.nixpkgs.outPath` as the nixpkgs root.
 
   # Output
@@ -1706,7 +1709,7 @@
 
   # Type
   ```nix
-  nixpkgs :: { system :: string, config :: AttrSet, overlays :: [AttrSet], inputs :: AttrSet } -> AttrSet
+  nixpkgs :: { system :: string, config :: AttrSet, overlays :: [AttrSet], inputs :: AttrSet, host :: AttrSet? } -> AttrSet
   ```
 
   # Examples
@@ -1717,7 +1720,7 @@
   { hostPlatform = "x86_64-linux"; config = {}; overlays = []; flake.source = "/nix/store/...-nixpkgs"; }
   ```
 
-  - `nixpkgs { system = "aarch64-darwin"; config = {}; overlays = []; inputs.nixpkgs.outPath = "/nix/store/...-nixpkgs"; }`
+  - `nixpkgs { system = "aarch64-darwin"; config = {}; overlays = []; host = { class = "darwin"; }; inputs.nixpkgs.outPath = "/nix/store/...-nixpkgs"; }`
 
   ```nix
   { hostPlatform = "aarch64-darwin"; config = {}; overlays = []; source = "/nix/store/...-nixpkgs"; }
@@ -1728,6 +1731,7 @@
     config,
     overlays,
     inputs,
+    host ? {},
     ...
   }:
     {
@@ -1899,6 +1903,39 @@ in
             paths = [["missing"]];
             default = null;
           });
+        };
+        nixpkgs = {
+          buildsDarwinSource = mkTest {
+            desired = {
+              hostPlatform = "aarch64-darwin";
+              config = {};
+              overlays = [];
+              source = "/nix/store/nixpkgs";
+            };
+            outcome = nixpkgs {
+              system = "aarch64-darwin";
+              config = {};
+              overlays = [];
+              inputs = {nixpkgs = {outPath = "/nix/store/nixpkgs";};};
+              host = {class = "darwin";};
+            };
+            command = "nixpkgs: darwin uses source";
+          };
+          buildsNixosFlakeSource = mkTest {
+            desired = {
+              hostPlatform = "x86_64-linux";
+              config = {};
+              overlays = [];
+              flake = {source = "/nix/store/nixpkgs";};
+            };
+            outcome = nixpkgs {
+              system = "x86_64-linux";
+              config = {};
+              overlays = [];
+              inputs = {nixpkgs = {outPath = "/nix/store/nixpkgs";};};
+            };
+            command = "nixpkgs: nixos uses flake.source (default host)";
+          };
         };
       };
   }
