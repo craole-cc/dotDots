@@ -20,6 +20,10 @@
 - `Modules/nix/global/*`: flake-level outputs such as `devShells`, `formatter`,
   and `checks`.
 
+Module docs also carry a `[Layer N]` marker. That number is a per-domain rung,
+not a global stack; see `layers.md` for the scale, the import-direction rule, and
+the current rungs used by each domain.
+
 ## Evaluation Flow
 
 - `flake.nix` imports the repo root and receives `lix`, `tree`, `schema`, and
