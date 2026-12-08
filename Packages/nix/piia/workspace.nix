@@ -21,7 +21,8 @@
     src = source;
     npmDeps = importNpmLock {npmRoot = source;};
     npmRebuildFlags = ["--ignore-scripts"];
-    nativeBuildInputs = [nodejs_22 importNpmLock.npmConfigHook]
+    nativeBuildInputs =
+      [nodejs_22 importNpmLock.npmConfigHook]
       ++ optional stdenv.hostPlatform.isLinux autoPatchelfHook;
     buildInputs = [nodejs_22] ++ optionals stdenv.hostPlatform.isLinux [stdenv.cc.cc.lib pkgs.libcap_ng pkgs.libxcb];
     dontStrip = true;

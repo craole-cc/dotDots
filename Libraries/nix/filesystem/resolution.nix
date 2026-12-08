@@ -12,17 +12,8 @@
     evaluated before their inputs or modules are parsed.
   '';
 
-  functions = {
-    inherit
-      getFlakePath
-      mkPath
-      getFlake
-      pathAttrs
-      ;
-  };
-  aliases = {
-    mkFilePath = mkPath;
-  };
+  functions = {inherit getFlakePath mkPath getFlake pathAttrs;};
+  aliases = {mkFilePath = mkPath;};
 
   __exports = {
     internal = functions // aliases;
@@ -112,7 +103,7 @@
   }: let
     normalizedPath = getFlakePath {inherit flake path;};
 
-    derived = optionalAttrs (normalizedPath != null && builtins ? getGlake) (
+    derived = optionalAttrs (normalizedPath != null && builtins ? getFlake) (
       let
         inherit (builtins) getFlake;
       in

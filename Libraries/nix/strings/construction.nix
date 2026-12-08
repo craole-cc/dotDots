@@ -3,22 +3,38 @@
   __,
   ...
 }: let
-  exports = {
-    inherit
-      asString
-      concat
-      fromBool
-      generateHexId
-      hashToInt
-      indentedForError
-      indentedList
-      mkAllPredicate
-      mkAnyPredicate
-      mkHexString
-      tokenize
-      toDomainName
-      ;
-    splitBy = tokenize;
+  __exports = rec {
+    internal =
+      external
+      // {
+        inherit
+          asString
+          concat
+          fromBool
+          generateHexId
+          hashToInt
+          indentedForError
+          indentedList
+          mkAllPredicate
+          mkAnyPredicate
+          mkHexString
+          toDomainName
+          tokenize
+          ;
+      };
+    external = {
+      inherit toDomainName;
+      boolToString = fromBool;
+      concatString = concat;
+      concatStrings = concat;
+      mkAllStringPredicate = mkAllPredicate;
+      mkAnyStringPredicate = mkAnyPredicate;
+      splitString' = tokenize;
+      stringFromBool = fromBool;
+      toIndentedList = indentedList;
+      toIndentedListErrors = indentedForError;
+      splitBy = tokenize;
+    };
   };
 
   __debug = mkModuleDebug __moduleRef;
@@ -598,17 +614,9 @@
   in
     min + (hexToInt digest - (hexToInt digest / (max - min + 1)) * (max - min + 1));
 in
-  exports
+  __exports.internal
   // {
-    __rootAliases = {
-      boolToString = fromBool;
-      concatStrings = concat;
-      # splitString = split;
-      # stringToList = asList;
-      mkAnyStringPredicate = mkAnyPredicate;
-      mkAllStringPredicate = mkAllPredicate;
-    };
-
+    __rootAliases = __exports.external;
     __tests = runTests {
       asList = {
         singleString = mkTest {

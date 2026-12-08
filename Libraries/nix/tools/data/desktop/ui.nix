@@ -33,16 +33,18 @@
     in
       package.overrideAttrs (previous: {
         src = "${patchedSource}/core";
-        postInstall = previous.postInstall + ''
-          for file in \
-            Services/ThemeAutoService.qml \
-            Common/Theme.qml \
-            Services/CompositorService.qml \
-            Modules/Notifications/NotificationActions.qml \
-            Modules/Notifications/Popup/NotificationPopup.qml; do
-            install -Dm644 "${patchedSource}/quickshell/$file" "$out/share/quickshell/dms/$file"
-          done
-        '';
+        postInstall =
+          previous.postInstall
+          + ''
+            for file in \
+              Services/ThemeAutoService.qml \
+              Common/Theme.qml \
+              Services/CompositorService.qml \
+              Modules/Notifications/NotificationActions.qml \
+              Modules/Notifications/Popup/NotificationPopup.qml; do
+              install -Dm644 "${patchedSource}/quickshell/$file" "$out/share/quickshell/dms/$file"
+            done
+          '';
         passthru =
           (previous.passthru or {})
           // {

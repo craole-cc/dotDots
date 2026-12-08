@@ -4,8 +4,8 @@
   __,
   ...
 }: let
-  inherit (__.attrsets.access) attrNames;
-  inherit (__.lists.access) head;
+  # inherit (__.attrsets.access) attrNames;
+  # inherit (__.lists.access) head;
   inherit (__.attrsets.predicates) hasAttr;
   inherit (__.attrsets.transformation) filterAttrs listToAttrs mapAttrsToList;
   inherit (__.debug.assertions) mkTest;

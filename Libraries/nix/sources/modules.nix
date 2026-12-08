@@ -32,7 +32,7 @@
 
   inherit (__.attrsets.construction) genAttrs optionalAttrs;
   inherit (__.content.emptiness) isEmpty;
-  inherit (__.filesystem.paths) normalizePath;
+  inherit (__.filesystem.primitives) normalizePath;
   inherit (__.lists.construction) optionals;
   inherit (__.sources.inputs) mkInputs;
   classes = ["nixos" "darwin" "home-manager"];

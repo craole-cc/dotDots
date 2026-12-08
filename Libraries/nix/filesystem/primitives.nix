@@ -1,243 +1,841 @@
 {
   __,
   __defaults,
-  # __moduleRef,
+  __moduleRef,
   ...
 }: let
-  exports = rec {
-    external = {
-      concatPath = concat;
-      constructPath = construct;
-      groundPath = ground;
-      inherit mkPath;
+  meta = let
+    doc = ''
+      # Primitives [Layer 1]
+
+      Filesystem path primitives that resolve a path into a `{ store, local }`
+      pair.
+
+      - `constructPath` (aliases `mkPath`, `mkFilePath`): main entry point.
+        Takes a root and/or stem, returns `{ store, local, stem, root }`.
+      - `concatPath`: plain string join. No filesystem access.
+      - `normalizePath`: joins a value or list of segments with `/`.
+
+      # The `{ store, local }` pair
+
+      >`store`
+      : a Nix path value or `null`. Safe for `imports` and `path + "/x"`.
+        Inside a flake it points into `/nix/store`.
+
+      >`local`
+      : a string for the live checkout (e.g. `/home/user/.dots`), for
+        interpolation, display and runtime use.
+
+      Nix cannot recover the checkout location from a store path, so `local`
+      must come from outside, in this order:
+
+      1. `host.paths.roots.repo`
+      2. `__defaults.paths.repo.src.local`
+      3. the `DOTS` environment variable (impure evaluation only)
+
+      If none qualify, `local` falls back to the store path.
+      See: _defaultRoot_
+
+      # Dependencies
+
+      - `content.emptiness`     - isEmpty, isNotEmpty
+      - `filesystem.predicates` - pathExists, isPair, isRootLike
+      - `strings.construction`  - concatString, tokenize
+      - `lists.*`               - head, tail, concatMap, optional, filter
+    '';
+    functions = {
+      inherit
+        concatPath
+        constructPath
+        defaultRoot
+        normalizePath
+        resolveRoot
+        ;
+      concat = concatPath;
+      construct = constructPath;
+      normalizeFilePath = normalizePath;
+      mkPath = constructPath;
+      mkFilePath = constructPath;
     };
-    internal = external // {inherit concat ground construct;};
-  };
+    exports = {
+      local = functions;
+      alias = {
+        inherit concatPath constructPath;
+        normalizeFilePath = normalizePath;
+        mkPath = constructPath;
+        mkFilePath = constructPath;
+      };
+    };
+  in {inherit doc exports functions;};
 
-  inherit (__.filesystem.predicates) pathExists;
-  inherit (__.types.predicates) isAttrs isList isPath isString typeOf;
-  inherit (__.strings.construction) concatStringsSep;
+  inherit (__.content.emptiness) isEmpty isNotEmpty;
+  inherit (__.debug.format) mkExample;
+  inherit (__.debug.module.mkModule __moduleRef) withDoc;
+  inherit (__.filesystem.predicates) pathExists isPair isRootLike;
+  inherit (__.lists.access) head tail;
+  inherit (__.lists.aggregation) concatMap;
+  inherit (__.lists.construction) optional;
+  inherit (__.lists.transformation) filter;
+  inherit (__.strings.construction) concatString tokenize;
   inherit (__.strings.predicates) hasPrefix;
-
-  src = __defaults.paths.repo.src.store; # TODO: This has got to be temporary
-
-  /**
-    Join a root and stem into a single path string.
-
-    Both `root` and `stem` may be a plain string or a list of path segments;
-    lists are joined with `/` before concatenation.
-
-    # Type
-  ```
-    concat :: { root :: string | [string], stem :: string | [string] } -> string
-  ```
-
-    # Examples
-  ```nix
-    concat { root = "/home/user"; stem = "documents/file.txt"; }
-    # => "/home/user/documents/file.txt"
-
-    concat { root = ["home" "user"]; stem = ["documents" "file.txt"]; }
-    # => "/home/user/documents/file.txt"
-  ```
-  */
-  concat = {
-    root,
-    stem,
-  }: let
-    normalize = part:
-      if isList part
-      then concatStringsSep "/" part
-      else part;
-  in "${normalize root}/${normalize stem}";
+  inherit (__.types.predicates) isAttrs isList isPath isString typeOf;
 
   /**
-  Convert any path-like value into a normalized `{ store, local }` pair.
+  Build the default root pair, used when a call does not supply its own root.
 
-  `store` is a proper Nix path value (importable as a module, usable in
-  `imports`). `local` is a string for interpolation and display. When the
-  resolved path does not exist on disk, `store` is `null` and `local` is
-  still returned.
+  # Input
 
-  Accepts any of:
-  - a Nix path literal  (`./foo`, `/abs/path`)
-  - an absolute string  (`"/abs/path"`)
-  - a relative string   (`"rel/path"`) - resolved against `src`
-  - a list of segments  (`["a" "b"]`) - joined and resolved against `src`
+  >`attrset` with any of:
+  : _host_ - attrset, defaults to {}.
+    - Its `paths.roots.repo` is the first candidate for `local`
+
+  # Decisions
+
+  - `store` is always `__defaults.paths.repo.src.store`.
+  - `local` is the first candidate that is set and is not itself a store path:
+    1. `host.paths.roots.repo`
+    2. `__defaults.paths.repo.src.local`
+    3. the `DOTS` environment variable
+  - If none qualify, `local` falls back to the store path.
+
+  # Output
+
+  >`store`
+  : the repo source path
+
+  >`local`
+  : the live checkout as a string, or the store path when none is known
+
+  # Caveats
+
+  - `DOTS` only works in impure evaluation; in pure evaluation it is `""` and
+    skipped.
+  - A fallback `local` is a store path, so it cannot point at the checkout.
+
+  # Dependencies
+
+  - `strings.predicates` - hasPrefix
+  - `lists.access`       - head
+  - `lists.transformation` - filter
 
   # Type
-  ```
-  mkPath :: path | string | [string]
-          -> { store :: path | null, local :: string }
+  ```nix
+  defaultRoot :: { host :: AttrSet ? } -> PathPair
+
+  PathPair = { store :: path; local :: string; }
   ```
 
   # Examples
+
+  - `defaultRoot {}`
+
   ```nix
-  mkPath ./.
-  # => { store = "/nix/store/…-path"; local = "/home/…/dotDots"; }
+  {
+    store = /nix/store/…-source;
+    local = "/home/user/.dots";
+  }
+  ```
 
-  mkPath "/home/user/docs"
-  # => { store = "/nix/store/…-path"; local = "/home/user/docs";
+  - `defaultRoot { host.paths.roots.repo = "/srv/dots"; }`
 
-  mkPath "Libraries"
-  # => { store = "/nix/store/…-path"; local = "/home/…/dotDots/Libraries"; }
-
-  mkPath ["Libraries" "nix"]
-  # => { store = "/nix/store/…-path"; local = "/home/…/dotDots/Libraries/nix"; }
-
-  mkPath { path = ./Libraries; name = "libs"; }
-  # => { store = "/nix/store/…-libs"; local = "/home/…/dotDots/Libraries"; }
-
-  mkPath { path = ./file.txt; recursive = false; sha256 = "sha256-…"; }
-  # => { store = "/nix/store/…-path"; local = "/home/…/dotDots/file.txt"; }
-
-  mkPath "/nonexistent"
-  # => { store = null; local = "/nonexistent"; }
+  ```nix
+  {
+    store = /nix/store/…-source;
+    local = "/srv/dots";
+  }
   ```
   */
-  mkPath = arg: let
-    #> Unpack into a normalized attrset
-    unpacked =
-      if isAttrs arg
-      then arg
-      else {path = arg;};
-    raw = unpacked.path or arg;
+  defaultRoot = {host ? {}}: let
+    src = __defaults.paths.repo.src.store;
 
-    #> Normalize raw → absolute local string
-    localStr =
-      if isList raw
-      then "${toString src}/${concatStringsSep "/" raw}"
-      else if isPath raw
-      then toString raw
-      else if isString raw && (hasPrefix "/" raw || hasPrefix "$" raw)
-      then raw
-      else "${toString src}/${raw}";
+    isStore = string:
+      (string != null)
+      && hasPrefix "${builtins.storeDir}/" (toString string);
 
-    #> Resolve store path, null-safe
-    storePath =
-      if ((localStr == toString src) || hasPrefix "${toString src}/" localStr) && pathExists localStr
-      then /. + localStr
-      else null;
+    candidates = [
+      (host.paths.roots.repo or null)
+      (__defaults.paths.repo.src.local or null)
+      (
+        let
+          env = builtins.getEnv "DOTS";
+        in
+          if env == ""
+          then null
+          else env
+      ) #? impure only
+    ];
+    derived =
+      filter
+      (candidate: candidate != null && !(isStore candidate))
+      candidates;
   in {
-    store = storePath;
-    local = localStr;
+    store = src;
+    local =
+      if derived != []
+      then toString (head derived)
+      else toString src; #? last resort: store path, no checkout known
   };
 
   /**
-    Resolve a root directory into a `{ store, local }` pair.
+  Resolve one root-like value into a `{ store, local }` pair.
 
-    Thin wrapper over `mkPath` that defaults `root` to `src`.
+  # Input
 
-    # Type
-  ```
-    ground :: { root :: path? } -> { store :: path | null, local :: string }
-  ```
+  >`path pair` with any of:
+  : _store_ - a Nix path value or `null`
+  : _local_ - a string, or derived from `store` when missing
+  - passed through
+  - See: _isPair_
 
-    # Examples
+  >`path or string`
+  : becomes `local = toString raw`
+
+  >`resolve` _bool_
+  : when `false`, the filesystem is never consulted
+
+  # Decisions
+
+  - For a path or string, `store` is the path itself (or `/. + local` for a
+    string) when all of these hold:
+    - `resolve` is true
+    - the location exists
+    - it is not a `$`-prefixed placeholder
+  - Otherwise `store` is `null`.
+  - `toString` on a path does not copy it into the store.
+
+  # Output
+
+  >`store`
+  : path, or `null`
+
+  >`local`
+  : string, or `null` when a pair has neither side
+
+  # Caveats
+
+  - In pure flake evaluation `pathExists` on paths outside the store is
+    restricted.
+
+  # Dependencies
+
+  - `filesystem.predicates` - pathExists, isPair
+  - `strings.predicates`    - hasPrefix
+  - `types.predicates`      - isPath
+
+  # Type
   ```nix
-    ground {}
-    # => { store = /home/…/dotDots; local = "/home/…/dotDots"; }
+  resolveRoot :: bool -> path | string | PathPair -> PathPair
 
-    ground { root = ./Libraries; }
-    # => { store = /home/…/dotDots/Libraries; local = "/home/…/dotDots/Libraries"; }
+  PathPair = { store :: path | null; local :: string | null; }
+  ```
 
-    ground { root = /nonexistent; }
-    # => { store = null; local = "/nonexistent"; }
+  # Examples
+
+  - `resolveRoot true "/etc"`
+
+  ```nix
+  { local = "/etc"; store = /etc; }
+  ```
+
+  - `resolveRoot true "/nonexistent"`
+
+  ```nix
+  { local = "/nonexistent"; store = null; }
+  ```
+
+  - `resolveRoot false "/etc"`
+
+  ```nix
+  { local = "/etc"; store = null; }
+  ```
+
+  - `resolveRoot true { local = "/tmp/x"; store = ./.; }`
+
+  ```nix
+  { local = "/tmp/x"; store = ./.; }
   ```
   */
-  ground = {
-    root ? src,
-    name ? "dotDots",
-  }:
-    mkPath {
-      path = root;
-      inherit name;
+  resolveRoot = resolve: raw:
+    if isPair raw
+    then {
+      store = raw.store or null;
+      local =
+        raw.local or (
+          if raw.store != null
+          then toString raw.store
+          else null
+        );
+    }
+    else let
+      local = toString raw;
+      live = resolve && !(hasPrefix "$" local) && pathExists local;
+    in {
+      inherit local;
+      store =
+        if !live
+        then null
+        else if isPath raw
+        then raw
+        else /. + local;
     };
+
   /**
-      Build a resolved `{ store, local, stem, root }` path from a root and a stem.
+  Turn a single value or a list of segments into one `/`-joined string.
 
-      `store` is a proper Nix path value safe to use in `imports`. `local` is a
-      string for interpolation. `stem` is the normalized stem as a list. `root`
-      is the resolved root path used to build `store`/`local`. Accepts flexible
-      calling patterns - attrset, bare string, or bare list. Root defaults to
-      `src`.
+  # Input
 
-      # Type
-  construct :: { root :: path?, stem :: string | [string]? } | string | [string]
-            -> { store :: path | null, local :: string, stem :: [string], root :: path }
+  >`string or path`
+  : converted with `toString`
 
-      # Examples
+  >`list`
+  : each element converted with `toString`, then joined with `/`
+
+  # Decisions
+
+  - `toString` does not copy paths into the store.
+  - No slash de-duplication or segment cleanup.
+  - See: _constructPath_ for cleanup
+
+  # Output
+
+  >`string`
+  : the joined string
+
+  # Dependencies
+
+  - `strings.construction` - concatString
+  - `types.predicates`     - isList
+
+  # Type
   ```nix
-      construct {}
-      # => { store = /home/…/dotDots; local = "/home/…/dotDots"; stem = []; root = /home/…/dotDots; }
+  normalizePath :: string | path | [string | path] -> string
+  ```
 
-      construct ["Libraries" "nix"]
-      # => { store = /home/…/dotDots/Libraries/nix; local = "/home/…/dotDots/Libraries/nix"; stem = ["Libraries" "nix"]; root = /home/…/dotDots; }
+  # Examples
 
-      construct { stem = ["API" "nix" "hosts"]; }
-      # => { store = /home/…/dotDots/API/nix/hosts; local = "/home/…/dotDots/API/nix/hosts"; stem = ["API" "nix" "hosts"]; root = /home/…/dotDots; }
+  - `normalizePath "a/b"`
 
-      construct { root = ./Libraries; stem = ["nix"]; }
-      # => { store = /home/…/dotDots/Libraries/nix; local = "/home/…/dotDots/Libraries/nix"; stem = ["nix"]; root = ./Libraries; }
+  ```nix
+  "a/b"
+  ```
+
+  - `normalizePath ["a" "b" "c"]`
+
+  ```nix
+  "a/b/c"
+  ```
+
+  - `normalizePath ./.`
+
+  ```nix
+  "/home/user/.dots"  # not copied
   ```
   */
-  construct = arg: let
+  normalizePath = part:
+    if isList part
+    then concatString "/" (map toString part)
+    else toString part;
+
+  /**
+  Join path pieces into a single string with `/`. Pure string work.
+
+  # Input
+
+  >`list`
+  : pieces, each a string, path, or list of those
+
+  >`attrset` with:
+  : _root_ - string, path, or list
+  : _stem_ - string, path, or list
+
+  # Decisions
+
+  - No filesystem access.
+  - No `store`/`local` resolution.
+  - No cleanup of empty segments.
+  - See: _normalizePath_, _constructPath_
+
+  # Output
+
+  >`string`
+  : the joined path
+
+  # Dependencies
+
+  - `strings.construction` - concatString
+  - `types.predicates`     - isList
+
+  # Type
+  ```nix
+  concatPath :: [string | path | [string | path]]
+              | { root :: string | path | [string | path]
+              ; stem :: string | path | [string | path]
+              } -> string
+  ```
+
+  # Examples
+
+  - `concatPath ["/home/user" "documents" "file.txt"]`
+
+  ```nix
+  "/home/user/documents/file.txt"
+  ```
+
+  - `concatPath { root = "/home/user"; stem = "documents/file.txt"; }`
+
+  ```nix
+  "/home/user/documents/file.txt"
+  ```
+
+  - `concatPath { root = ["/home" "user"]; stem = ["documents" "file.txt"]; }`
+
+  ```nix
+  "/home/user/documents/file.txt"
+  ```
+  */
+  concatPath = args:
+    if isList args
+    then concatString "/" (map normalizePath args)
+    else concatString "/" [(normalizePath args.root) (normalizePath args.stem)];
+
+  /**
+  Build a resolved `{ store, local, stem, root }` record from a root and/or a
+  stem. Also exported as `mkPath` and `mkFilePath`.
+
+  # Input
+
+  >`string, path, or list`
+  : treated as the stem
+
+  >`path pair` with any of:
+  : _store_ - a Nix path value or `null`; safe for `imports` and `path + "/x"`
+  : _local_ - a string for the live checkout, for interpolation and display
+  - treated as the root, with an empty stem
+  - See: _isPair_
+
+  >`attrset` with any of:
+  : _root_ - path, string, pair, or list
+  : _stem_ - string, path, or list of those
+  : _resolve_ - bool, defaults to true otherwise,
+    - the filesystem is never consulted and
+    - `store` is `null` everywhere, including `root.store`.
+  : _host_ - attrset, defaults to {}.
+    - Its `paths.roots.repo` supplies the default `local` root
+    - See: _defaultRoot_
+
+  # Decisions
+
+  - `root` and `stem` are joined into one _list_.
+  - If its first item is root-like
+    - it becomes the root and the rest is the stem.
+    - Otherwise, the whole list is the stem under `defaultRoot`.
+  - A relative string such as `root = "Libraries"` is therefore a stem, and the reported `root` is the default one.
+  - See: _isRootLike_
+
+  # Output
+
+  >`root` _{ store, local }_
+  : the resolved root used for both sides
+
+  >`stem`
+  : list of string segments split on `/` with empty segments dropped
+
+  >`local`
+  : _root.local_ joined with the stem
+
+  >`store`
+  : _root.store_ joined with the stem, or `null` when the root has
+    no store side, `resolve = false`, or the joined path does not exist
+
+  - _store_ and _local_ are computed independently, so they may point at
+    different trees (a live checkout and a flake snapshot).
+
+  # Caveats
+
+  - In pure flake evaluation `pathExists` on paths outside the store is restricted, so `store` may be `null` for live paths.
+  - `local` equals the store path when no checkout location is known.
+
+  # Dependencies
+
+  - `filesystem.predicates` - pathExists, isPair, isRootLike
+  - `filesystem.primitives` - defaultRoot, resolveRoot, concatPath
+  - `content.emptiness`     - isEmpty, isNotEmpty
+  - `strings.construction`  - concatString, tokenize
+  - `lists.access`          - head, tail
+  - `lists.aggregation`     - concatMap
+  - `lists.construction`    - optional
+  - `lists.transformation`  - filter
+  - `types.predicates`      - isAttrs, isList, isPath, isString, typeOf
+
+  # Type
+  ```nix
+  constructPath :: Input -> Result
+
+  Input =
+    string | path | [string | path]    # a stem
+    | PathPair                         # a root, with an empty stem
+    | {
+        root    :: PathPair | path | string | [string | path] ?;
+        stem    :: string | path | [string | path] ?;
+        resolve :: bool ?;             # default true
+        host    :: AttrSet ?;          # default {}
+      }
+
+  PathPair = { store :: path | null; local :: string | null; }
+
+  Result = {
+    store :: path | null;
+    local :: string | null;
+    stem  :: [string];
+    root  :: PathPair;
+  }
+  ```
+
+  # Examples
+
+  - `constructPath {}`
+
+  ```nix
+  {
+    local = "/home/user/.dots";
+    root = {
+      store = /nix/store/…-source;
+      local = "/home/user/.dots";
+    };
+    stem = [];
+    store = /nix/store/…-source;
+  }
+  ```
+
+  - `constructPath ["Packages" "nix" "piia"]`
+  - `constructPath "Packages/nix/piia"`
+
+  ```nix
+  {
+    local = "/home/user/.dots/Packages/nix/piia";
+    root = {…default…};
+    stem = [
+      "Packages"
+      "nix"
+      "piia"
+    ];
+    store = /nix/store/…-source/Packages/nix/piia;
+  }
+  ```
+
+  - `constructPath "/etc/nginx"`
+
+  ```nix
+  {
+    local = "/etc/nginx";
+    root = {
+      store = /etc/nginx;
+      local = "/etc/nginx";
+    };
+    stem = [];
+    store = /etc/nginx;
+  }
+  ```
+
+  - `constructPath [./. "Packages" "nix"]`
+  - A leading path becomes the root.
+
+  ```nix
+  {
+    local = "/home/user/.dots/Packages/nix";
+    root = {
+      store = /home/user/.dots;
+      local = "/home/user/.dots";
+    };
+    stem = [
+      "Packages"
+      "nix"
+    ];
+    store = /home/user/.dots/Packages/nix;
+  }
+  ```
+
+  - `constructPath { root = { local = "/tmp/elsewhere"; store = ./.; }; stem = ["Packages" "nix"]; }`
+  - _local_ and _store_ are computed independently.
+
+  ```nix
+  {
+    local = "/tmp/elsewhere/Packages/nix";
+    root = {
+      store = /home/user/.dots;
+      local = "/tmp/elsewhere";
+    };
+    stem = [
+      "Packages"
+      "nix"
+    ];
+    store = /home/user/.dots/Packages/nix;
+  }
+  ```
+
+  - `constructPath { stem = "a/b"; resolve = false; }`
+  - No filesystem access, so _store_ is `null` everywhere.
+
+  ```nix
+  {
+    local = "/home/user/.dots/a/b";
+    root = {
+      store = null;
+      local = "/home/user/.dots";
+    };
+    stem = [
+      "a"
+      "b"
+    ];
+    store = null;
+  }
+  ```
+
+  - `constructPath { stem = ["does" "not" "exist"]; }`
+  - The stem is missing on the store side, _local_ is built but _store_ is `null`.
+
+  ```nix
+  {
+    local = "/home/user/.dots/does/not/exist";
+    root = {
+      store = /nix/store/…-source;
+      local = "/home/user/.dots";
+    };
+    stem = [
+      "does"
+      "not"
+      "exist"
+    ];
+    store = null;
+  }
+  ```
+
+  - `constructPath { host.paths.roots.repo = "/srv/dots"; stem = "x"; }`
+  - `host` supplies the default `local` root.
+
+  ```nix
+  {
+    local = "/srv/dots/x";
+    root = {
+      store = /nix/store/…-source;
+      local = "/srv/dots";
+    };
+    stem = ["x"];
+    store = null;
+  }
+  ```
+  */
+  constructPath = arg: let
+    toItems = x:
+      if isList x
+      then x
+      else optional (isNotEmpty x) x;
+
     normalized =
-      if isAttrs arg
+      if isPair arg
+      then {root = arg;}
+      else if isAttrs arg
       then arg
-      else if isString arg || isList arg
+      else if isString arg || isList arg || isPath arg
       then {stem = arg;}
-      else throw "construct: expected attrset, string, or list - got: ${typeOf arg}";
-
-    root = normalized.root or src;
-    stem = normalized.stem or [];
-    stemList =
-      if isList stem
-      then stem
-      else if stem == ""
-      then []
-      else [stem];
-    stemString =
-      if isList stem
-      then concatStringsSep "/" stem
-      else toString stem;
-    absolute = hasPrefix "/" stemString;
-
-    base = ground {inherit root;};
-
-    joinStr = basePath:
-      if basePath == null
-      then null
-      else if absolute
-      then stemString
-      else if stem == [] || stem == ""
-      then toString basePath
       else
-        concat {
-          root = toString basePath;
-          inherit stem;
-        };
+        throw (withDoc {
+          function = "constructPath";
+          message = "expected an attrset, string, path, or list - got: ${typeOf arg}";
+          signature = "string | path | [string | path] | { root?, stem?, resolve?, host? } -> { store, local, stem, root }";
+          input = arg;
+          example = mkExample {
+            cmd = ''constructPath ["Packages" "nix"]'';
+            res = ''{ store = /…/Packages/nix; local = "/…/Packages/nix"; stem = ["Packages" "nix"]; root = {…}; }'';
+          };
+        });
 
-    joinPath = basePath:
-      if basePath == null
-      then null
-      else if absolute
-      then (mkPath stemString).store
-      else if stem == [] || stem == ""
-      then basePath
-      else
-        basePath
-        + ("/"
-          + (
-            if isList stem
-            then concatStringsSep "/" stem
-            else stem
-          ));
+    resolve = normalized.resolve or true;
+
+    items =
+      filter (item: item != null)
+      (toItems (normalized.root or []) ++ toItems (normalized.stem or []));
+
+    #? A leading root-like item (path, pair, absolute or $-string) is the root
+    rooted = isNotEmpty items && isRootLike (head items);
+
+    #? resolve = false means no store anywhere, including the root
+    root = let
+      resolved = resolveRoot resolve (
+        if rooted
+        then head items
+        else defaultRoot {host = normalized.host or {};}
+      );
+    in
+      if resolve
+      then resolved
+      else resolved // {store = null;};
+
+    #? Everything after the root becomes clean string segments
+    stem = concatMap (item: tokenize "/" (toString item)) (
+      if rooted
+      then tail items
+      else items
+    );
+    noStem = isEmpty stem;
+
+    store = root.store + "/${concatPath stem}";
   in {
-    store = joinPath base.store;
-    local = joinStr base.local;
-    stem = stemList;
-    inherit root;
+    inherit root stem;
+
+    store =
+      if root.store == null
+      then null
+      else if noStem
+      then root.store
+      else if pathExists store
+      then store
+      else null;
+
+    local =
+      if root.local == null
+      then null
+      else if noStem
+      then root.local
+      else concatPath ([root.local] ++ stem);
   };
 in
-  exports.internal
+  meta.exports.local
+  // {
+    __docs = meta.doc;
+    __rootAliases = meta.exports.alias;
+    __tests = let
+      inherit (__.debug.assertions) mkTest;
+      inherit (__.debug.runners) runTests;
+
+      #? Deterministic root: no dependence on host, env, or the live filesystem
+      root = {
+        local = "/tmp/x";
+        store = null;
+      };
+    in
+      runTests {
+        normalizePath = {
+          string = mkTest {
+            desired = "a/b";
+            command = ''normalizePath "a/b"'';
+            outcome = normalizePath "a/b";
+          };
+          list = mkTest {
+            desired = "a/b/c";
+            command = ''normalizePath ["a" "b" "c"]'';
+            outcome = normalizePath ["a" "b" "c"];
+          };
+        };
+
+        concatPath = {
+          list = mkTest {
+            desired = "/home/user/documents/file.txt";
+            command = ''concatPath ["/home/user" "documents" "file.txt"]'';
+            outcome = concatPath ["/home/user" "documents" "file.txt"];
+          };
+          attrs = mkTest {
+            desired = "/home/user/documents/file.txt";
+            command = ''concatPath { root = "/home/user"; stem = "documents/file.txt"; }'';
+            outcome = concatPath {
+              root = "/home/user";
+              stem = "documents/file.txt";
+            };
+          };
+          attrsWithLists = mkTest {
+            desired = "/home/user/documents/file.txt";
+            command = ''concatPath { root = ["/home" "user"]; stem = ["documents" "file.txt"]; }'';
+            outcome = concatPath {
+              root = ["/home" "user"];
+              stem = ["documents" "file.txt"];
+            };
+          };
+        };
+
+        constructPath = {
+          pairRootLocal = mkTest {
+            desired = "/tmp/x/a/b";
+            command = ''(constructPath { inherit root; stem = ["a" "b"]; }).local'';
+            outcome =
+              (constructPath {
+                inherit root;
+                stem = ["a" "b"];
+              }).local;
+          };
+          pairRootNullStore = mkTest {
+            desired = null;
+            command = ''(constructPath { inherit root; stem = ["a" "b"]; }).store'';
+            outcome =
+              (constructPath {
+                inherit root;
+                stem = ["a" "b"];
+              }).store;
+          };
+          stringSplitsOnSlash = mkTest {
+            desired = ["a" "b"];
+            command = ''(constructPath { inherit root; stem = "a/b"; }).stem'';
+            outcome =
+              (constructPath {
+                inherit root;
+                stem = "a/b";
+              }).stem;
+          };
+          listFormsAreEquivalent = mkTest {
+            desired = ["a" "b" "c"];
+            command = ''(constructPath { inherit root; stem = ["a/b" "c"]; }).stem'';
+            outcome =
+              (constructPath {
+                inherit root;
+                stem = ["a/b" "c"];
+              }).stem;
+          };
+          emptySegmentsDropped = mkTest {
+            desired = ["a" "b"];
+            command = ''(constructPath { inherit root; stem = ["a//b" ""]; }).stem'';
+            outcome =
+              (constructPath {
+                inherit root;
+                stem = ["a//b" ""];
+              }).stem;
+          };
+          emptyStemIsRoot = mkTest {
+            desired = "/tmp/x";
+            command = "(constructPath { inherit root; }).local";
+            outcome = (constructPath {inherit root;}).local;
+          };
+          barePairIsRoot = mkTest {
+            desired = "/tmp/x";
+            command = "(constructPath root).local";
+            outcome = (constructPath root).local;
+          };
+          absoluteStringIsRoot = mkTest {
+            desired = "/etc/nginx";
+            command = ''(constructPath { stem = "/etc/nginx"; resolve = false; }).local'';
+            outcome =
+              (constructPath {
+                stem = "/etc/nginx";
+                resolve = false;
+              }).local;
+          };
+          resolveFalseNullsStore = mkTest {
+            desired = null;
+            command = ''(constructPath { stem = "a/b"; resolve = false; }).root.store'';
+            outcome =
+              (constructPath {
+                stem = "a/b";
+                resolve = false;
+              }).root.store;
+          };
+          hostSuppliesLocalRoot = mkTest {
+            desired = "/srv/dots/x";
+            command = ''(constructPath { host.paths.roots.repo = "/srv/dots"; stem = "x"; resolve = false; }).local'';
+            outcome =
+              (constructPath {
+                host.paths.roots.repo = "/srv/dots";
+                stem = "x";
+                resolve = false;
+              }).local;
+          };
+        };
+      };
+  }

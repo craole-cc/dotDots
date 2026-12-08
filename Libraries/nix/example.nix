@@ -5,7 +5,6 @@
 }: let
   meta = let
     doc = ''
-
       # Builders [Layer 3]
 
       Composable partition builders for application attribute sets.
@@ -16,7 +15,22 @@
       capability, config, independence, engine).  `mkQuery` composes them
       into a single partitioned view.
 
-      ## Dependencies
+      # Doc conventions
+
+      Function docs use these sections, in this order, skipping any that do
+      not apply:
+
+      - `# Input`        - what is accepted, using `>` for each shape and `: ` for its fields
+      - `# Decisions`    - how inputs are interpreted
+      - `# Output`       - what comes back
+      - `# Caveats`      - limits and surprises
+      - `# Dependencies` - `module` - functions used
+      - `# Type`         - a signature, with named types for anything reused
+      - `# Examples`     - a command line, then its result
+
+      Cross-references are written `See: _functionName_`, without the path.
+
+      # Dependencies
 
       - `applications.selection`  - withFlag, withoutFlag, withValue
       - `applications.predicates` - field accessors and membership tests
@@ -43,26 +57,73 @@
   Partition an attribute set into two subsets based on the presence or absence
   of a boolean flag field, exposing them under caller-supplied keys.
 
+  # Input
+
+  >`attrset` with:
+  : _field_ - string, the boolean attribute to partition on
+  : _trueKey_ - string, output key for items where the flag is set
+  : _falseKey_ - string, output key for items where it is not
+  : _set_ - attrset of items to partition
+
+  # Decisions
+
+  - Arguments are validated in order: `field`, `trueKey`, `falseKey`, then
+    `set`.
+  - `trueKey` and `falseKey` must differ, as both write to the output.
+  - Each side is built by a selector, not by this function.
+  - See: _withFlag_, _withoutFlag_
+
+  # Output
+
+  >`${trueKey}`
+  : the items selected by _withFlag_
+
+  >`${falseKey}`
+  : the items selected by _withoutFlag_
+
+  - Items keep their original structure.
+
+  # Caveats
+
+  - Output key names come only from the caller, so there is no default to
+    fall back on.
+  - An empty `set` gives both sides as `{}`.
+
+  # Dependencies
+
+  - `applications.selection` - withFlag, withoutFlag
+  - `debug.format`           - mkExample
+  - `debug.module`           - withDoc
+  - `types.predicates`       - isAttrs, isString
+
   # Type
   ```nix
-  mkBool :: {
-    field    :: string,
-    trueKey  :: string,
-    falseKey :: string,
-    set      :: AttrSet,
-  } -> { ${trueKey} :: AttrSet, ${falseKey} :: AttrSet }
+  mkBool :: Input -> Result
+
+  Input = {
+    field    :: string;
+    trueKey  :: string;
+    falseKey :: string;       # must differ from trueKey
+    set      :: AttrSet;
+  }
+
+  Result = { ${trueKey} :: AttrSet; ${falseKey} :: AttrSet; }
   ```
 
   # Examples
+
+  - `mkBool { field = "active"; trueKey = "running"; falseKey = "stopped"; set = …; }`
+  - with `set = { a = { active = true; }; b = { active = false; }; }`
+
   ```nix
-  mkBool {
-    field    = "active";
-    trueKey  = "running";
-    falseKey = "stopped";
-    set      = { a = { active = true; }; b = { active = false; }; };
+  {
+    running = {
+      a = {active = true;};
+    };
+    stopped = {
+      b = {active = false;};
+    };
   }
-  # => { running = { a = { active = true;  }; };
-  #      stopped = { b = { active = false; }; }; }
   ```
   */
   mkBool = {
