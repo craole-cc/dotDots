@@ -1,7 +1,11 @@
 # Migrate one library module to the current style
 
 Send the block as the prompt. Include a target if you have one, for example
-`Execute this prompt: <path> for Libraries/nix/attrsets/transformation.nix`;
+
+```md
+Execute this [prompt](Documentation/prompts/migrate-library-module.md): for [module](Libraries/nix/attrsets/transformation.nix)
+```
+
 otherwise it asks for one.
 
 ````text
