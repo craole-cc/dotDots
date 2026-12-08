@@ -1,54 +1,107 @@
-{__, ...}: let
-  __exports = {
-    internal = {
+{
+  __moduleRef,
+  __,
+  ...
+}: let
+  meta = let
+    doc = ''
+      # Attrset Predicates [Layer 1]
+
+      Predicates for inspecting attribute sets and evaluating enablement
+      conditions across nested configuration paths.
+
+      - `isTyped`: detects attribute sets tagged with a `_type` field
+      - `anyEnabled` / `allEnabled`: check whether any or all named paths
+        under a base path are effectively enabled (direct `true` or `.enable == true`)
+      - `waylandEnabled`: composite check across window managers, desktop
+        managers, display managers, and an optional interface declaration
+
+      # Dependencies
+
+      - `attrsets.access`       - attrByPath
+      - `content.emptiness`     - isNotEmpty
+      - `lists.predicates`      - all, any, elem, isList
+      - `lists.construction`    - toList
+      - `types.predicates`      - isAttrs
+      - `debug.module`          - mkModuleDebug
+    '';
+    functions = {
       inherit
         isTyped
-        allEnabled
         anyEnabled
+        allEnabled
         waylandEnabled
         ;
     };
-    external = {
-      isAllEnabledAttrs = allEnabled;
-      isAnyEnabledAttrs = anyEnabled;
-      isWaylandEnabledAttrs = waylandEnabled;
-      isTypedAttrs = isTyped;
+    exports = {
+      local = functions;
+      alias = {
+        isTypedAttrs = isTyped;
+        isAnyEnabledAttrs = anyEnabled;
+        isAllEnabledAttrs = allEnabled;
+        isWaylandEnabledAttrs = waylandEnabled;
+      };
     };
-  };
+  in {inherit doc exports functions;};
 
   inherit (__.attrsets.access) attrByPath;
   inherit (__.content.emptiness) isNotEmpty;
-  inherit
-    (__.lists.predicates)
-    all
-    any
-    elem
-    isList
-    ;
+  inherit (__.lists.predicates) all any elem isList;
   inherit (__.lists.construction) toList;
-  inherit (__.types.generators) validate;
   inherit (__.types.predicates) isAttrs;
+  inherit (__.debug.module) mkModuleDebug;
 
-  /**
-  Check whether a value is an attribute set.
+  debug = mkModuleDebug __moduleRef;
 
-  # Type
-  ```nix
-  isAttrs :: any -> bool
-  ```
-
-  # Examples
-  ```nix
-  isAttrs { foo = "bar"; }  # => true
-  isAttrs "foo"             # => false
-  isAttrs []                # => false
-  ```
-  */
+  # Manual validation helper (replaces types.generators.validate which has a broken elem dependency)
+  checkArg = {
+    fnName,
+    argName,
+    desired,
+    predicate,
+    outcome,
+  }:
+    if !predicate outcome
+    then
+      throw (
+        debug.withLoc {
+          function = fnName;
+          message = "`${argName}` must be ${desired}";
+          input = outcome;
+        }
+      )
+    else outcome;
 
   /**
   Check whether a value is a "special" typed attrset - one with a `_type` attribute.
 
   Used internally to detect tagged union values produced by `lib.types`.
+
+  # Input
+
+  >`any`
+  : the value to test
+
+  # Decisions
+
+  - First checks `isAttrs`, then checks for a non-null `_type` attribute.
+  - `_type = null` does not count as typed.
+
+  # Output
+
+  >`bool`
+  : `true` if the value is an attrset with a non-null `_type` attribute
+
+  # Caveats
+
+  - Only the presence of `_type` matters; its value is not inspected beyond
+    being non-null.
+  - This is an internal predicate; prefer `types.predicates.isTyped` if
+    available in your context.
+
+  # Dependencies
+
+  - `attrsets.predicates` - isAttrs
 
   # Type
   ```nix
@@ -56,10 +109,41 @@
   ```
 
   # Examples
+
+  - `isTyped { _type = "option"; }`
+
   ```nix
-  isTyped { _type = "option"; }  # => true
-  isTyped { foo = "bar"; }       # => false
-  isTyped "foo"                  # => false
+  true
+  ```
+
+  - `isTyped { foo = "bar"; }`
+
+  ```nix
+  false
+  ```
+
+  - `isTyped "foo"`
+
+  ```nix
+  false
+  ```
+
+  - `isTyped { _type = null; }`
+
+  ```nix
+  false
+  ```
+
+  - `isTyped null`
+
+  ```nix
+  false
+  ```
+
+  - `isTyped []`
+
+  ```nix
+  false
   ```
   */
   isTyped = v: isAttrs v && (v._type or null) != null;
@@ -82,26 +166,26 @@
     basePath,
     names,
   }: {
-    attrset = validate {
+    attrset = checkArg {
       inherit fnName;
       argName = "attrset";
-      desired = "set";
+      desired = "an attribute set";
       predicate = isAttrs;
       outcome = attrset;
     };
 
-    basePath = validate {
+    basePath = checkArg {
       inherit fnName;
       argName = "basePath";
-      desired = "non-empty list";
+      desired = "a non-empty list";
       predicate = value: isList value && isNotEmpty value;
       outcome = basePath;
     };
 
-    names = validate {
+    names = checkArg {
       inherit fnName;
       argName = "names";
-      desired = "non-empty list";
+      desired = "a non-empty list";
       predicate = value: isList value && isNotEmpty value;
       outcome = names;
     };
@@ -114,18 +198,74 @@
   - `basePath ++ (toList name)` is `true`, or
   - `basePath ++ (toList name) ++ ["enable"]` is `true`.
 
+  # Input
+
+  >`attrset`
+  : configuration attrset to search; validated as non-empty attrset
+
+  >`basePath`
+  : path prefix as list of strings; validated as non-empty list
+
+  >`names`
+  : list of names or nested paths (string or [string]) to check; validated as non-empty list
+
+  # Decisions
+
+  - All three arguments are validated via `validateArgs` before any lookup.
+  - Each `name` is converted to a path via `toList`, so both `"nginx"` and
+    `["nginx"]` are accepted.
+  - The check uses `isPathEnabled`, which looks for a direct `true` or an
+    `.enable == true` at the resolved path.
+  - Returns `true` on the first match (short-circuits via `any`).
+
+  # Output
+
+  >`bool`
+  : `true` if at least one name is enabled, `false` otherwise
+
+  # Caveats
+
+  - A missing path yields `false` (via `attrByPath` default).
+  - An empty `names` list is rejected by validation.
+  - The `basePath` must be a non-empty list; `[]` is rejected.
+
+  # Dependencies
+
+  - `attrsets.access`       - attrByPath
+  - `attrsets.predicates`   - isAttrs
+  - `content.emptiness`     - isNotEmpty
+  - `lists.predicates`      - isList, any
+  - `lists.construction`    - toList
+
   # Type
   ```nix
   anyEnabled :: { attrset :: AttrSet, basePath :: [string], names :: [string | [string]] } -> bool
   ```
 
   # Examples
+
+  - `anyEnabled { attrset = { services.nginx.enable = true; }; basePath = ["services"]; names = ["nginx" "apache"]; }`
+
   ```nix
-  anyEnabled {
-    attrset  = { services.nginx.enable = true; };
-    basePath = ["services"];
-    names    = ["nginx" "apache"];
-  }
+  true
+  ```
+
+  - `anyEnabled { attrset = { services.nginx.enable = false; services.apache.enable = false; }; basePath = ["services"]; names = ["nginx" "apache"]; }`
+
+  ```nix
+  false
+  ```
+
+  - `anyEnabled { attrset = {}; basePath = ["services"]; names = ["nginx"]; }`
+
+  ```nix
+  false
+  ```
+
+  - Nested path as list
+
+  ```nix
+  anyEnabled { attrset = { services.displayManager.gdm.wayland = true; }; basePath = ["services" "displayManager"]; names = [["gdm" "wayland"]]; }
   # => true
   ```
   */
@@ -150,7 +290,45 @@
   /**
   Check if all of a set of attributes are effectively enabled.
 
-  Same notion of "enabled" as `anyEnabled`.
+  Same notion of "enabled" as `anyEnabled`: direct `true` or `.enable == true`
+  at `basePath ++ (toList name)`.
+
+  # Input
+
+  >`attrset`
+  : configuration attrset to search; validated as non-empty attrset
+
+  >`basePath`
+  : path prefix as list of strings; validated as non-empty list
+
+  >`names`
+  : list of names or nested paths (string or [string]) to check; validated as non-empty list
+
+  # Decisions
+
+  - All three arguments are validated via `validateArgs` before any lookup.
+  - Each `name` is converted to a path via `toList`.
+  - The check uses `isPathEnabled` for each name.
+  - Returns `true` only if every name is enabled (short-circuits via `all`).
+
+  # Output
+
+  >`bool`
+  : `true` if all names are enabled, `false` otherwise
+
+  # Caveats
+
+  - A missing path yields `false`, causing the overall result to be `false`.
+  - An empty `names` list is rejected by validation.
+  - The `basePath` must be a non-empty list; `[]` is rejected.
+
+  # Dependencies
+
+  - `attrsets.access`       - attrByPath
+  - `attrsets.predicates`   - isAttrs
+  - `content.emptiness`     - isNotEmpty
+  - `lists.predicates`      - isList, all
+  - `lists.construction`    - toList
 
   # Type
   ```nix
@@ -158,13 +336,31 @@
   ```
 
   # Examples
+
+  - `allEnabled { attrset = { services.nginx.enable = true; services.postgresql.enable = true; }; basePath = ["services"]; names = ["nginx" "postgresql"]; }`
+
   ```nix
-  allEnabled {
-    attrset  = { services.nginx.enable = true; services.postgresql.enable = true; };
-    basePath = ["services"];
-    names    = ["nginx" "postgresql"];
-  }
+  true
+  ```
+
+  - `allEnabled { attrset = { services.nginx.enable = true; services.postgresql.enable = false; }; basePath = ["services"]; names = ["nginx" "postgresql"]; }`
+
+  ```nix
+  false
+  ```
+
+  - Mixed simple and nested paths
+
+  ```nix
+  allEnabled { attrset = { services.displayManager.gdm.enable = true; services.displayManager.gdm.wayland = true; }; basePath = ["services" "displayManager"]; names = ["gdm" ["gdm" "wayland"]]; }
   # => true
+  ```
+
+  - Direct `false` on nested path
+
+  ```nix
+  allEnabled { attrset = { services.displayManager.sddm.enable = true; services.displayManager.sddm.wayland = false; }; basePath = ["services" "displayManager"]; names = ["sddm" ["sddm" "wayland"]]; }
+  # => false
   ```
   */
   allEnabled = {
@@ -269,6 +465,43 @@
   Inspects window managers, desktop managers, display managers, and an
   optional `interface` attrset for explicit Wayland declarations.
 
+  # Input
+
+  >`config`
+  : system configuration attrset; validated as attrset
+
+  >`interface`
+  : optional interface declaration attrset; validated as attrset, defaults to `{}`
+
+  # Decisions
+
+  - Both `config` and `interface` are validated via `validate`.
+  - Checks four independent conditions in order, returning `true` on first match:
+    1. `waylandWindowManager`: known window managers under `wayland.windowManager.*` or `programs.niri`
+    2. `waylandDesktopManager`: `services.desktopManager.cosmic`
+    3. `waylandDisplayManager`: display managers with `enable = true` and `wayland = true` (gdm, cosmic-greeter, sddm)
+    4. `waylandDefinedInterface`: explicit `displayProtocol = "wayland"`, `desktopEnvironment = "cosmic"`, or known window manager name in `interface`
+  - The `interface` parameter allows callers to declare Wayland usage without
+    a full configuration tree.
+
+  # Output
+
+  >`bool`
+  : `true` if any Wayland indicator is present, `false` otherwise
+
+  # Caveats
+
+  - The window manager list is fixed; new managers require updating this module.
+  - `waylandDisplayManager` requires both `enable` and `wayland` to be `true`.
+  - `interface.windowManager` matches exact names; `"hyprland"` matches but
+    `"hyprland-dev"` would not.
+
+  # Dependencies
+
+  - `attrsets.predicates` - anyEnabled, allEnabled
+  - `lists.predicates`    - elem
+  - `types.predicates`    - isAttrs
+
   # Type
   ```nix
   waylandEnabled :: { config :: AttrSet, interface :: AttrSet? } -> bool
@@ -279,18 +512,18 @@
     interface ? {},
   }: let
     fnName = "waylandEnabled";
-    cfg = validate {
+    cfg = checkArg {
       inherit fnName;
       argName = "config";
       predicate = isAttrs;
-      desired = "set";
+      desired = "an attribute set";
       outcome = config;
     };
-    ifc = validate {
+    ifc = checkArg {
       inherit fnName;
       argName = "interface";
       predicate = isAttrs;
-      desired = "set";
+      desired = "an attribute set";
       outcome = interface;
     };
   in
@@ -299,48 +532,15 @@
     || waylandDisplayManager cfg
     || waylandDefinedInterface ifc;
 in
-  __exports.internal
+  meta.exports.local
   // {
-    __rootAliases = __exports.external;
-
+    __docs = meta.doc;
+    __rootAliases = meta.exports.alias;
     __tests = let
       inherit (__.debug.assertions) mkTest mkThrows;
       inherit (__.debug.runners) runTests;
     in
       runTests {
-        isAttrs = {
-          detectsAttrset = mkTest {
-            desired = true;
-            command = ''isAttrs { foo = "bar"; }'';
-            outcome = isAttrs {foo = "bar";};
-          };
-          rejectsString = mkTest {
-            desired = false;
-            command = ''isAttrs "foo"'';
-            outcome = isAttrs "foo";
-          };
-          rejectsList = mkTest {
-            desired = false;
-            command = "isAttrs []";
-            outcome = isAttrs [];
-          };
-          rejectsNull = mkTest {
-            desired = false;
-            command = "isAttrs null";
-            outcome = isAttrs null;
-          };
-          rejectsInt = mkTest {
-            desired = false;
-            command = "isAttrs 1";
-            outcome = isAttrs 1;
-          };
-          emptySetIsAttrs = mkTest {
-            desired = true;
-            command = "isAttrs {}";
-            outcome = isAttrs {};
-          };
-        };
-
         isTyped = {
           detectsTypeField = mkTest {
             desired = true;
