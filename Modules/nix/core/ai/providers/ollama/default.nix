@@ -26,7 +26,7 @@
   inherit (__.types.combinators) attrsOf listOf nullOr;
   inherit (__.types.primitives) port package str;
   inherit (__.types.predicates) isString;
-  inherit (__.content.emptiness) isNotEmpty;
+  inherit (__.types.predicates) isNotEmpty;
 
   defaults = {
     cfg = host.ai.${mod};

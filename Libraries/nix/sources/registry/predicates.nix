@@ -31,7 +31,7 @@
   };
 
   inherit (__.attrsets.access) attrValues;
-  inherit (__.content.emptiness) isNotEmpty;
+  inherit (__.types.predicates) isNotEmpty;
   inherit (__.lists.access) head;
   inherit (__.types.predicates) isAttrs;
 

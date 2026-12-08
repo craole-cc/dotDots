@@ -1,5 +1,5 @@
 {__, ...}: let
-  inherit (__.content.emptiness) isNotEmpty;
+  inherit (__.types.predicates) isNotEmpty;
   inherit (__.filesystem.traversal) listFilesRecursive packagesFromDirectoryRecursive;
   inherit (__.strings.transformation) hasSuffix;
   inherit (__.lists.transformation) filter;

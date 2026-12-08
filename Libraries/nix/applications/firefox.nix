@@ -5,7 +5,7 @@
   inherit (__.lists.predicates) elem;
   inherit (__.strings.access) substring stringLength;
   inherit (__.strings.predicates) hasInfix;
-  inherit (__.content.emptiness) isEmpty isNotEmpty;
+  inherit (__.types.predicates) isEmpty isNotEmpty;
   inherit (__.attrsets.resolution) getNestedAttrByPaths getPackage getAttr;
 
   /**

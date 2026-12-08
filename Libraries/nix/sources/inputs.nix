@@ -34,7 +34,7 @@
   inherit (__.attrsets.predicates) hasAttr;
   inherit (__.attrsets.resolution) byPaths;
   inherit (__.attrsets.transformation) filterAttrs mapAttrs;
-  inherit (__.content.emptiness) isNotEmpty;
+  inherit (__.types.predicates) isNotEmpty;
   inherit (__.debug.assertions) withContext;
   inherit (__.lists.construction) optional;
   inherit (__.sources.predicates) lockFileHas;

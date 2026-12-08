@@ -17,7 +17,7 @@
   inherit (__.attrsets.aggregation) recursiveUpdate;
   inherit (__.attrsets.access) attrNames;
   inherit (__.attrsets.construction) genAttrs;
-  inherit (__.content.emptiness) isNotEmpty;
+  inherit (__.types.predicates) isNotEmpty;
   inherit (__.lists.access) head tail;
   inherit (__.lists.construction) optional asList;
   inherit (__.lists.predicates) isIn;

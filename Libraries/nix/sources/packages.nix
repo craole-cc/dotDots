@@ -42,7 +42,7 @@
   inherit (__.attrsets.construction) genAttrs nameValuePair listToAttrs optionalAttrs;
   inherit (__.attrsets.predicates) hasAttr;
   inherit (__.attrsets.transformation) filterAttrs functionArgs mapAttrs mapAttrs';
-  inherit (__.content.emptiness) isNotEmpty;
+  inherit (__.types.predicates) isNotEmpty;
   inherit (__.debug.assertions) withContext;
   inherit (__.filesystem.access) readDir;
   inherit (__.hardware.system) getSystemOrDefault;

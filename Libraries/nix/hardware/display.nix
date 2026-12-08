@@ -1,5 +1,5 @@
 {__, ...}: let
-  inherit (__.content.emptiness) isNotEmpty;
+  inherit (__.types.predicates) isNotEmpty;
   inherit (__.content.fallback) orDefault;
   inherit (__.debug.assertions) mkTest mkTest';
   inherit (__.debug.runners) runTests;

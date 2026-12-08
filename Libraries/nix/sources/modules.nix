@@ -31,7 +31,7 @@
   };
 
   inherit (__.attrsets.construction) genAttrs optionalAttrs;
-  inherit (__.content.emptiness) isEmpty;
+  inherit (__.types.predicates) isEmpty;
   inherit (__.filesystem.primitives) normalizePath;
   inherit (__.lists.construction) optionals;
   inherit (__.sources.inputs) mkInputs;

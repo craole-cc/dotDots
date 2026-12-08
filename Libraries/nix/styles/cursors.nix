@@ -35,7 +35,7 @@
   inherit (__.attrsets.access) attrNames;
   inherit (__.attrsets.predicates) hasAttr;
   inherit (__.attrsets.resolution) getPackage;
-  inherit (__.content.emptiness) isNotEmpty;
+  inherit (__.types.predicates) isNotEmpty;
   inherit (__.debug.assertions) withContext;
   inherit (__.lists.access) elemAt;
   inherit (__.lists.selection) filter;

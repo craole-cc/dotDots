@@ -68,7 +68,7 @@
     };
   in {inherit doc exports functions;};
 
-  inherit (__.content.emptiness) isNotEmpty;
+  inherit (__.types.predicates) isNotEmpty;
   inherit (__.debug.format) mkExample;
   inherit (__.debug.module.mkModule __moduleRef) withDoc;
   inherit (__.filesystem.predicates) hasStorePrefix isPair isRootLike pathExists;

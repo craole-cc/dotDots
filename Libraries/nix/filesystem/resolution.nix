@@ -27,7 +27,7 @@
 
   inherit (__.attrsets.construction) optionalAttrs;
   inherit (__.attrsets.resolution) normalizePath;
-  inherit (__.content.emptiness) isEmpty;
+  inherit (__.types.predicates) isEmpty;
   inherit (__.debug.tracing) traceIf;
   inherit (__.filesystem.predicates) isPathLike pathExists;
   inherit (__.filesystem.traversal) importAttrs;
