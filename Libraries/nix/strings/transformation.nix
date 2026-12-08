@@ -69,9 +69,8 @@
   inherit (__.debug.module) mkModuleDebug;
   inherit (__.lists.access) head tail;
   inherit (__.lists.construction) toList;
-  inherit (__.debug.testing) mkTest;
-  inherit (__.debug.assertions) withContext;
-  inherit (__.debug.testing.runners) runTests;
+  inherit (__.debug.assertions) mkTest withContext;
+  inherit (__.debug.runners) runTests;
   inherit (__.lists.construction) genList;
   inherit (__.lists.predicates) any;
   inherit (__.types.predicates) isAttrs isList isString;
@@ -802,8 +801,8 @@ in
             "foo"
             "bar"
           ];
-          command = ''toLower ["FOO" "BAR"]'';
-          outcome = toLower [
+          command = ''toLower' ["FOO" "BAR"]'';
+          outcome = toLower' [
             "FOO"
             "BAR"
           ];
@@ -820,8 +819,8 @@ in
             "FOO"
             "BAR"
           ];
-          command = ''toUpper ["foo" "bar"]'';
-          outcome = toUpper [
+          command = ''toUpper' ["foo" "bar"]'';
+          outcome = toUpper' [
             "foo"
             "bar"
           ];
