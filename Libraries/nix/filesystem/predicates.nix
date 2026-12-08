@@ -10,6 +10,8 @@
         isStorePath'
         pathExists
         isPathLike
+        isPair
+        isRootLike
         ;
       isLike = isPathLike;
     };
@@ -18,10 +20,24 @@
 
   inherit (__.debug.assertions) mkTest mkTest';
   inherit (__.debug.runners) runTests;
-  inherit (__.filesystem.paths) flakeOrNull;
   inherit (__.lists.predicates) elem;
-  inherit (__.types.predicates) isPath isStorePath;
-  inherit (__.strings.predicates) isString hasSuffix;
+  inherit (__.types.predicates) isAttrs isPath isStorePath;
+  inherit (__.strings.predicates) isString hasPrefix hasSuffix;
+
+  isPair = x: isAttrs x && (x ? store || x ? local);
+  isRootLike = x:
+    isPath x
+    || isPair x
+    || (isString x && (hasPrefix "/" x || hasPrefix "$" x));
+
+  flakeOrNull = {path}: let
+    s = toString path;
+  in
+    if hasSuffix "/flake.nix" s && pathExists s
+    then dirOf s
+    else if pathExists (s + "/flake.nix")
+    then s
+    else null;
 
   /**
   Check whether a path exists on disk at evaluation time.

@@ -18,10 +18,6 @@
     allowUnfree = true;
     allowBroken = false;
     allowUnsupportedSystem = true;
-    # inputs.home.exclude = {
-    #   packages = []; # never collected
-    #   flatten = ["helix" "niri"]; # in fromInputs, but don't replace pkgs.<name>
-    # };
   };
 
   environment = {

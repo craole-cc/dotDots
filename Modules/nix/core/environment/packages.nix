@@ -314,7 +314,7 @@ in
 
         # Keep the Pi workspace separate from the installed CLI package.
         (final: _previous: {
-          pi-workspace = import (paths.repo.pkg.default.store + "/piia/workspace.nix") {
+          pi-workspace = import (paths.store.pkg.default + "/piia/workspace.nix") {
             pkgs = final;
             source = inputs.pi.outPath;
           };
