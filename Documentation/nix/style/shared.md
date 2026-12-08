@@ -42,6 +42,10 @@ Good doc sections usually include:
 - when to use it
 - what not to use it for
 
+Module docs declare their rung and dependencies using the header in
+`../layers.md`; function docstrings follow the section order listed in
+`libraries.md`.
+
 ## Testing style
 
 Tests are usually close to the implementation and read like behavior statements.

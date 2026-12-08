@@ -26,7 +26,9 @@ in
   }
 ```
 
-This pattern keeps module surfaces structured and discoverable.
+This pattern keeps module surfaces structured and discoverable. Module docs
+start with `# <Title> [Layer N]`; the number is a per-domain rung defined in
+`../layers.md`.
 
 ## Module behavior to prefer
 

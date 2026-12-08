@@ -278,6 +278,8 @@ These conventions are visible across the Nix codebase:
 - `__docs` is used for module-level documentation
 - `__tests` carries module tests
 - `__rootAliases` exposes the public alias surface
+- `[Layer N]` in module docs marks a per-domain rung in the ladder defined by
+  `layers.md`
 - `default.nix` is often an aggregator, not necessarily behavior
 - long files use explicit docstrings and section headers to stay navigable
 
