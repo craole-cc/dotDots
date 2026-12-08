@@ -371,7 +371,7 @@
     in
       if isBool include
       then raw
-      else postFilter raw;
+      else filter (x: x != "") (postFilter raw);
 
     #> Shared inner logic once predicates are resolved
     process = delimiters: include: input:
