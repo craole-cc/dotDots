@@ -12,7 +12,7 @@
   inherit (__.attrsets.aggregation) mergeAttrsList;
   inherit (__.attrsets.construction) optionalAttrs;
   inherit (__.attrsets.transformation) concatMapAttrs mapAttrs;
-  inherit (__.content.emptiness) isNotEmpty;
+  inherit (__.types.predicates) isNotEmpty;
   inherit (__.lists.access) elemAt head length;
   inherit (__.lists.construction) concatLists optional;
   inherit (__.lists.transformation) filter imap0;

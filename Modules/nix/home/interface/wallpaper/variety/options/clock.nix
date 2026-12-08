@@ -7,7 +7,7 @@
   inherit (__.attrsets.transformation) filterAttrs;
   inherit (__.options.construction) mkOption mkStrOption mkTrue;
   inherit (__.strings.construction) concat;
-  inherit (__.content.emptiness) isNotEmpty;
+  inherit (__.types.predicates) isNotEmpty;
   inherit (__.types.primitives) str;
 
   mkFont = {

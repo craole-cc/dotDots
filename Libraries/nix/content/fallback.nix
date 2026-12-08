@@ -43,7 +43,7 @@
     };
   in {inherit doc exports functions;};
 
-  inherit (__.content.emptiness) isEmpty;
+  inherit (__.types.predicates) isEmpty;
   inherit (__.debug.module) mkModuleDebug;
   inherit (__.lists.access) findFirst;
 

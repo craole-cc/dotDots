@@ -23,7 +23,7 @@
   inherit (__.attrsets.access) attrValues;
   inherit (__.strings.predicates) hasInfix;
   inherit (__.strings.construction) fromJSON;
-  inherit (__.content.emptiness) isNotEmpty;
+  inherit (__.types.predicates) isNotEmpty;
 
   /**
   Checks whether any input in a flake lock file matches a given field/value.

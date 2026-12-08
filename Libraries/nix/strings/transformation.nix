@@ -65,7 +65,7 @@
   _debug = mkModuleDebug __moduleRef;
   inherit (_debug) mkFn mkExample;
 
-  inherit (__.content.emptiness) isNotEmpty;
+  inherit (__.types.predicates) isNotEmpty;
   inherit (__.debug.module) mkModuleDebug;
   inherit (__.lists.access) head tail;
   inherit (__.lists.construction) toList;
@@ -79,7 +79,7 @@
   inherit (__.strings.construction) concat splitString optionalString;
   inherit (__.strings.access) stringLength substring;
   inherit (__.strings.predicates) hasPrefix hasSuffix;
-  inherit (__.content.emptiness) isEmpty;
+  inherit (__.types.predicates) isEmpty;
 
   #? Internal: apply a string transform to a string or each item in a list.
   _applyStr = fn: input:

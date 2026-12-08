@@ -5,7 +5,7 @@
 }: let
   inherit (__.attrsets.access) attrNames;
   inherit (__.attrsets.aggregation) intersectAttrs recursiveUpdate;
-  inherit (__.content.emptiness) isNotEmpty;
+  inherit (__.types.predicates) isNotEmpty;
   inherit (__.filesystem.traversal) importAllPaths;
   inherit (__.attrsets.construction) optionalAttrs nameValuePair;
   inherit (__.attrsets.transformation) mapAttrs';

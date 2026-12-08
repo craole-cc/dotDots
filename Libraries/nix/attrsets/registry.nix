@@ -41,7 +41,7 @@
   inherit (__.attrsets.predicates) hasAttr;
   inherit (__.attrsets.construction) genAttrs listToAttrs;
   inherit (__.attrsets.transformation) filterAttrs mapAttrs;
-  inherit (__.content.emptiness) isEmpty isNotEmpty;
+  inherit (__.types.predicates) isEmpty isNotEmpty;
   inherit (__.debug.assertions) withContext;
   inherit (__.filesystem.traversal) importRegistry;
   inherit (__.lists.access) elemAt head length;

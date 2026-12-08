@@ -11,7 +11,7 @@
   inherit (binariesFor [config.programs.yazi.package]) yazi;
   inherit (context) cfg;
   inherit (__.attrsets.construction) listToAttrs optionalAttrs;
-  inherit (__.content.emptiness) isNotEmpty;
+  inherit (__.types.predicates) isNotEmpty;
   inherit (__.lists.access) head;
   inherit (__.lists.selection) filter;
   inherit (__.modules.construction) mkConfig mkContext mkLayer mkMerge;
