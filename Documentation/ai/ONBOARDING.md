@@ -144,6 +144,10 @@ The layer number and `Depends on:` line are mandatory for non-leaf modules. Read
 them before editing to understand the module's position in the dependency graph.
 Leaf modules (no intra-domain dependencies) omit `Depends on:`.
 
+The `N` in `Layer N` is a per-domain rung, not a global stack. `../nix/layers.md`
+defines the scale and the import-direction rule. Newer modules write
+`# <Title> [Layer N]` with a `# Dependencies` list; the form above is legacy.
+
 #### Namespaced aliases in practice
 
 From a `nix-repl` inspection of `applications.groups` (module filename

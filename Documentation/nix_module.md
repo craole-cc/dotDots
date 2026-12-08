@@ -209,3 +209,8 @@ Depends on: <comma-separated list>
 
 Surfaces as a readable string in `nix repl` and is exported via
 `inherit __docs;`.
+
+The `N` in `Layer N` is a per-domain rung, not a global stack. `nix/layers.md`
+defines the scale, the import-direction rule, and the rungs each domain uses.
+Newer modules write `# <Title> [Layer N]` and a `# Dependencies` list; the form
+above is legacy from `mkModuleExports`.

@@ -1,12 +1,12 @@
 {__, ...}: let
   meta = let
     doc = ''
-      Style registry data (Layer 0).
+      # Attribute registry data [Layer 0]
 
-      Provides normalized style records from `./data`, with consistent
+      Provides normalized registry records from `./data`, with consistent
       `categories` fields. Supplies primitive tree inspection for recursive
       processing, validated registry lookup, registry-derived identification
-      metadata, and shared resolution helpers used by higher style layers.
+      metadata, and shared resolution helpers used by higher layers.
 
       Depends on: filesystem.traversal.
     '';
