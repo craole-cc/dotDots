@@ -15,7 +15,7 @@
       capability, config, independence, engine).  `mkQuery` composes them
       into a single partitioned view.
 
-      # Doc conventions
+      # Doc Conventions
 
       Function docs use these sections, in this order, skipping any that do
       not apply:
@@ -44,9 +44,7 @@
         mkBoolExample = mkBool;
       };
     };
-  in {
-    inherit doc exports functions;
-  };
+  in {inherit doc exports functions;};
 
   inherit (__.applications.selection) withFlag withoutFlag;
   inherit (__.debug.format) mkExample;
