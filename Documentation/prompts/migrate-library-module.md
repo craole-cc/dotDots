@@ -99,8 +99,11 @@ After approval, migrate without changing behaviour:
 3. Function docstrings: ordered sections Input, Decisions, Output, Caveats,
    Dependencies, Type, Examples; skip ones that do not apply. Use a `>` shape
    then `: fields` for Input; named `Input` records under `# Type` when a shape
-   repeats; a bullet call plus result block for Examples. Evaluate every
-   example and make the text match what the code really does.
+   repeats. For Examples, put the full call in the bullet and only the result in
+   the nix block. Evaluate every example and make the text match what the code
+   really does; never claim you evaluated one without running it. Type
+   signatures match how the function is called; use an Input record only when
+   the function takes one.
 4. End with
 
    ```nix
@@ -156,7 +159,8 @@ Then commit `Update <domain>/<file>.nix to match library style` with a body
 explaining what changed and any test or doc corrections, push to `origin/main`,
 and report the commit, checks, and anything still legacy.
 
-Stage only TARGET and, if you edited it, Documentation/nix/layers.md. If the
+Stage only TARGET and, if you edited it, Documentation/nix/layers.md. Never
+commit any other file, even in a separate commit. If the
 branch is not main, those files had changes before you started, there are
 unpushed commits that are not yours, or the push is rejected, stop and tell me.
 Do not rebase, stash, or force-push.
