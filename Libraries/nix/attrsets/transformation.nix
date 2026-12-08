@@ -22,20 +22,13 @@
       - `debug.tracing`           - id
       - `strings.access`          - getEnv
       - `strings.construction`    - asString
-      - `strings.transformation` - toUpper
+      - `strings.transformation`  - toUpper
       - `types.predicates`        - isList
     '';
-    functions = {
-      inherit
-        asEnvVars
-        removeNulls
-        ;
-    };
+    functions = {inherit asEnvVars removeNulls;};
     exports = {
       local = functions;
-      alias = {
-        inherit asEnvVars;
-      };
+      alias = {inherit asEnvVars;};
     };
   in {inherit doc exports functions;};
 
