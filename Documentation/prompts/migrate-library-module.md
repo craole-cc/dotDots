@@ -6,7 +6,8 @@ Send the block as the prompt. Include a target if you have one, for example
 Execute this [prompt](Documentation/prompts/migrate-library-module.md): for [module](Libraries/nix/attrsets/transformation.nix)
 ```
 
-otherwise it asks for one.
+otherwise it asks for one. Paths in that example are relative to the repo root,
+`/home/craole/.dots`.
 
 ````text
 Migrate one Libraries/nix module to the current module style.
@@ -15,7 +16,12 @@ The target module path (TARGET) is either the one I included in my message
 (for example `... for Libraries/nix/attrsets/transformation.nix`, or a short
 form like `for attrsets/transformation`) or, when I gave none, whichever path
 I answer with after you ask. If I gave none, ask for it and wait; do not assume
-a path. Resolve a short form under Libraries/nix, then work in
+a path.
+
+Resolve paths against the project root, /home/craole/.dots. A path without a
+leading `/` or `~` is relative to the repo root, and a short domain/file form
+like `attrsets/transformation` means
+`Libraries/nix/attrsets/transformation.nix`. Then work in
 /home/craole/.dots and derive DOMAIN and MODULE from TARGET (for
 `Libraries/nix/attrsets/aggregation.nix` that is `attrsets.aggregation`);
 every other instruction is fixed.
