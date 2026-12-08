@@ -1,0 +1,106 @@
+# Migrate one library module to the current style
+
+Replace only the path on the `TARGET:` line inside the block, then send the
+block as the prompt.
+
+````text
+Migrate one Libraries/nix module to the current module style.
+
+TARGET: Libraries/nix/attrsets/aggregation.nix
+
+Work in /home/craole/.dots. Derive DOMAIN and MODULE from TARGET (here
+attrsets.aggregation); every other instruction is fixed.
+
+Read first:
+
+- TARGET
+- Documentation/nix/style/libraries.md
+- Documentation/nix/layers.md
+- Documentation/nix_module.md
+- reference shapes: Libraries/nix/content/emptiness.nix,
+  Libraries/nix/content/fallback.nix, Libraries/nix/attrsets/access.nix,
+  Libraries/nix/attrsets/aggregation.nix
+- git status --short --branch
+
+Then follow the repo plan-first skill: report repo state, restate scope, plan,
+and proposed commit message, and wait for my approval before editing.
+
+The plan must cover:
+
+- the layer rung you choose for this module and why (layers.md), plus the
+  module's `# Dependencies` table;
+- the exported function list and the aliases you keep (never invent aliases);
+- any stale tests, broken doc blocks, or latent bugs you find, and how you
+  will handle them.
+
+After approval, migrate without changing behaviour:
+
+1. Wrap the module in:
+
+   ```nix
+   meta = let
+     doc = ''…'';
+     functions = {inherit …;};
+     exports = { local = functions; alias = { … }; };
+   in {inherit doc exports functions;};
+   ```
+
+   Keep any existing root alias values under `meta.exports.alias`.
+2. Module doc: `# <Title> [Layer N]`, a short description, the function list,
+   and `# Dependencies` as `module - functions` lines.
+3. Function docstrings: ordered sections Input, Decisions, Output, Caveats,
+   Dependencies, Type, Examples; skip ones that do not apply. Use a `>` shape
+   then `: fields` for Input; named `Input` records under `# Type` when a shape
+   repeats; a bullet call plus result block for Examples. Evaluate every
+   example and make the text match what the code really does.
+4. End with
+
+   ```nix
+   meta.exports.local
+   // {
+     __docs = meta.doc;
+     __rootAliases = meta.exports.alias;
+     __tests = let
+       inherit (__.debug.assertions) mkTest;
+       inherit (__.debug.runners) runTests;
+     in
+       runTests { … };
+   }
+   ```
+
+   Move test-only inherits into that let; keep `__moduleRef` and any
+   `debug = mkModuleDebug __moduleRef;` binding.
+5. Keep every function body, exported name, alias, and existing test case. Only
+   the header and formatting change. Repair malformed doc blocks (bad fences,
+   `# Inputs`, `>` in Type) while you are there.
+6. If a test fails, diagnose before editing code. Stale expectations (wrong
+   input shape, superseded behaviour) may be corrected with a note in the
+   report; a real bug needs my approval before you change behaviour.
+7. If you give a layer to a module that is missing from "Where each rung
+   appears today" in `Documentation/nix/layers.md`, add it there and run
+   `rumdl check` on that file.
+
+Verify:
+
+- `nix-instantiate --parse TARGET`
+- `alejandra --check TARGET` (format with `alejandra -q TARGET` if needed)
+- `nix eval --impure --json --expr` with
+
+  ```nix
+  let
+    self = builtins.getFlake (toString ./.);
+    lib = import ./. {inherit (self) inputs;};
+    m = lib.libraries.default.DOMAIN.MODULE;
+  in {
+    tests = m.__meta.tests;
+    docs = m.__meta.docs.available;
+    aliases = m.__meta.aliases;
+  }
+  ```
+
+  Expect docs true, failed 0, and the expected aliases.
+
+Then commit `Update <domain>/<file>.nix to match library style` with a body
+explaining what changed and any test or doc corrections, push to `origin/main`,
+and report the commit, checks, and anything still legacy.
+````
