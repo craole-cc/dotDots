@@ -1,4 +1,4 @@
-{__, __moduleRef, ...}: let
+{__, ...}: let
   meta = let
     doc = ''
       # Emptiness [Layer 1]
@@ -19,17 +19,13 @@
       - `strings.transformation` - trim
       - `strings.access`        - stringLength
     '';
-    functions = {
-      inherit isEmpty isNotEmpty;
-    };
+    functions = {inherit isEmpty isNotEmpty;};
     exports = {
       local = functions;
       alias = {};
     };
   in {inherit doc exports functions;};
 
-  inherit (__.debug.assertions) mkTest;
-  inherit (__.debug.runners) runTests;
   inherit (__.lists.predicates) isList;
   inherit (__.attrsets.predicates) isAttrs;
   inherit (__.strings.predicates) isString;
