@@ -41,7 +41,7 @@ own rung or lower inside the domain. The legacy `<Title> (Layer N).` plus
 
 Exported functions use ordered sections, skipping any that do not apply:
 
-1. `# Input` - accepted shapes, `>` for each shape and `: ` for its fields
+1. `# Input` - accepted shapes, `>` for each shape and a `:` for its fields
 2. `# Decisions` - how inputs are interpreted and validated
 3. `# Output` - what comes back
 4. `# Caveats` - limits and surprises
