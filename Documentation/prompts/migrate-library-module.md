@@ -101,7 +101,7 @@ After approval, migrate without changing behaviour:
    report; a real bug needs my approval before you change behaviour.
 7. If you give a layer to a module that is missing from "Where each rung
    appears today" in `Documentation/nix/layers.md`, add it there and run
-   `rumdl check` on that file.
+   `nix fmt -- --fail-on-change` on that file (the repo formatter).
 
 Verify:
 
