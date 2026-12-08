@@ -737,14 +737,16 @@ in
           };
         };
 
-        concatPath = {
+        concatPath = let
+          desired = "/home/user/documents/file.txt";
+        in {
           list = mkTest {
-            desired = "/home/user/documents/file.txt";
+            inherit desired;
             command = ''concatPath ["/home/user" "documents" "file.txt"]'';
             outcome = concatPath ["/home/user" "documents" "file.txt"];
           };
           attrs = mkTest {
-            desired = "/home/user/documents/file.txt";
+            inherit desired;
             command = ''concatPath { root = "/home/user"; stem = "documents/file.txt"; }'';
             outcome = concatPath {
               root = "/home/user";
@@ -752,7 +754,7 @@ in
             };
           };
           attrsWithLists = mkTest {
-            desired = "/home/user/documents/file.txt";
+            inherit desired;
             command = ''concatPath { root = ["/home" "user"]; stem = ["documents" "file.txt"]; }'';
             outcome = concatPath {
               root = ["/home" "user"];
