@@ -6,8 +6,7 @@ Send the block as the prompt. Include a target if you have one, for example
 Execute this [prompt](Documentation/prompts/migrate-library-module.md): for [module](Libraries/nix/attrsets/transformation.nix)
 ```
 
-otherwise it asks for one. Paths in that example are relative to the repository
-top level.
+otherwise it asks for one. Paths in that example are relative to the repository top level.
 
 ````text
 Migrate one Libraries/nix module to the current module style.
