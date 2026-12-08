@@ -6,8 +6,8 @@ Send the block as the prompt. Include a target if you have one, for example
 Execute this [prompt](Documentation/prompts/migrate-library-module.md): for [module](Libraries/nix/attrsets/transformation.nix)
 ```
 
-otherwise it asks for one. Paths in that example are relative to the repo root,
-`/home/craole/.dots`.
+otherwise it asks for one. Paths in that example are relative to the repository
+top level.
 
 ````text
 Migrate one Libraries/nix module to the current module style.
@@ -18,11 +18,13 @@ form like `for attrsets/transformation`) or, when I gave none, whichever path
 I answer with after you ask. If I gave none, ask for it and wait; do not assume
 a path.
 
-Resolve paths against the project root, /home/craole/.dots. A path without a
-leading `/` or `~` is relative to the repo root, and a short domain/file form
-like `attrsets/transformation` means
-`Libraries/nix/attrsets/transformation.nix`. Then work in
-/home/craole/.dots and derive DOMAIN and MODULE from TARGET (for
+Resolve paths against the repository top level, which you find with
+`git rev-parse --show-toplevel`; use `$DOTS` only when it is set and points at
+the same work tree. Never assume a fixed absolute checkout path. A path without
+a leading `/` or `~` is relative to that top level, and a short domain/file
+form like `attrsets/transformation` means
+`Libraries/nix/attrsets/transformation.nix`. Run commands from the top level
+and derive DOMAIN and MODULE from TARGET (for
 `Libraries/nix/attrsets/aggregation.nix` that is `attrsets.aggregation`);
 every other instruction is fixed.
 
