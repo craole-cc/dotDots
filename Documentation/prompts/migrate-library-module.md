@@ -8,11 +8,36 @@ Execute this [prompt](Documentation/prompts/migrate-library-module.md) for [modu
 
 otherwise it asks for one. Paths in that example are relative to the repository top level.
 
-````text
-**MIGRATION PROMPT - STRICT SCOPE ENFORCED**
+`````text
+# Migration Prompt **STRICT SCOPE ENFORCED**
 
-You MAY ONLY read the files explicitly listed below. Do not read any other
-source files, examples, or documentation outside this list.
+You MAY ONLY read the files explicitly listed below, plus the plan-first skill
+file. Do not search or browse the repository for more context, examples, or
+documentation. If you cannot continue without another file (for example to
+diagnose a failing test), name it, say why, and wait for my approval.
+
+## Code fences (applies to every reply)
+
+When the content you are showing contains a ``` fence (a whole file, a prompt,
+Markdown, or a Nix doc string with examples), the outer fence MUST use four
+backticks. If the content already contains a four-backtick fence, use five.
+The outer fence must always be longer than any fence inside it.
+
+Correct:
+
+````markdown
+# Example
+
+```nix
+{a = 1;}
+```
+````
+
+Never open the outer block with three backticks in this case: the first inner
+fence closes it and the rest renders broken. This is for display only; do not
+add an outer fence to files you write, or change the fences already in them.
+
+## Task
 
 Migrate one Libraries/nix module to the current module style.
 
@@ -93,8 +118,9 @@ After approval, migrate without changing behaviour:
 
    Move test-only inherits into that let; keep `__moduleRef` and any
    `debug = mkModuleDebug __moduleRef;` binding.
-5. Keep every function body, exported name, alias, and existing test case. Only
-   the header and formatting change. Repair malformed doc blocks (bad fences,
+5. Keep every function body, exported name, alias, and existing test case.
+   Changes are limited to module structure, docs, formatting, and the test
+   corrections allowed in step 6. Repair malformed doc blocks (bad fences,
    `# Inputs`, `>` in Type) while you are there.
 6. If a test fails, diagnose before editing code. Stale expectations (wrong
    input shape, superseded behaviour) may be corrected with a note in the
@@ -129,4 +155,9 @@ Verify:
 Then commit `Update <domain>/<file>.nix to match library style` with a body
 explaining what changed and any test or doc corrections, push to `origin/main`,
 and report the commit, checks, and anything still legacy.
-````
+
+Stage only TARGET and, if you edited it, Documentation/nix/layers.md. If the
+branch is not main, those files had changes before you started, there are
+unpushed commits that are not yours, or the push is rejected, stop and tell me.
+Do not rebase, stash, or force-push.
+`````
