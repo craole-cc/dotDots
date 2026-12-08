@@ -84,8 +84,8 @@
 
   # Output
 
-  >`{ name :: string, value :: a }`
-  : the pair
+  >`{ name :: string, value :: string }`
+  : the pair; value is always a string due to `asString` coercion
 
   # Caveats
 
@@ -104,7 +104,7 @@
 
   # Type
   ```nix
-  asEnvVar :: Input -> { name :: string, value :: a }
+  asEnvVar :: Input -> { name :: string, value :: string }
 
   Input = {
     name :: string;
@@ -120,19 +120,19 @@
   - `asEnvVar { name = "foo"; uppercase = false; default = "bar"; }`
 
   ```nix
-  {
-    name = "foo";
-    value = "bar";
-  }
+  { name = "foo"; value = "bar"; }
   ```
 
-  - An explicit value wins over a live env override
+  - `asEnvVar { name = "foo"; value = "x"; }` (explicit value wins)
 
   ```nix
-  {
-    name = "foo";
-    value = "x";
-  }
+  { name = "FOO"; value = "x"; }
+  ```
+
+  - `asEnvVar { name = "foo"; default = "bar"; }` with `FOO=live_override` in the environment
+
+  ```nix
+  { name = "FOO"; value = "live_override"; }
   ```
   */
   asEnvVar = {
@@ -193,8 +193,9 @@
 
   # Output
 
-  >`[ { name :: string, value :: a } ] | AttrSet`
-  : the pairs, or the attrset when `type` is `"set"`
+  >`[ { name :: string, value :: string } ] | AttrSet`
+  : the pairs, or the attrset when `type` is `"set"`; values are always
+    strings due to `asString` coercion
 
   # Caveats
 
@@ -210,7 +211,7 @@
 
   # Type
   ```nix
-  asEnvVars :: Input -> [ { name :: string, value :: a } ] | AttrSet
+  asEnvVars :: Input -> [ { name :: string, value :: string } ] | AttrSet
 
   Input = {
     vars      :: [AttrSet];
@@ -225,20 +226,13 @@
   - `asEnvVars { vars = [ { name = "NON_EXISTENT_VAR"; default = "/fallback/path"; } ]; }`
 
   ```nix
-  [
-    {
-      name = "NON_EXISTENT_VAR";
-      value = "/fallback/path";
-    }
-  ]
+  [ { name = "NON_EXISTENT_VAR"; value = "/fallback/path"; } ]
   ```
 
-  - With `type = "set"` the pairs are combined into an attrset
+  - `asEnvVars { type = "set"; vars = [ { name = "user_home"; default = "/fallback/home"; uppercase = true; } { name = "dots_top"; default = "_"; uppercase = true; } ]; }`
 
   ```nix
-  {
-    USER_HOME = "/fallback/home";
-  }
+  { DOTS_TOP = "_"; USER_HOME = "/fallback/home"; }
   ```
   */
   asEnvVars = {
@@ -296,11 +290,7 @@
 
   # Type
   ```nix
-  removeNulls :: Input -> AttrSet
-
-  Input = {
-    attrs :: AttrSet;
-  }
+  removeNulls :: AttrSet -> AttrSet
   ```
 
   # Examples
@@ -308,10 +298,7 @@
   - `removeNulls { a = 1; b = null; c = "foo"; }`
 
   ```nix
-  {
-    a = 1;
-    c = "foo";
-  }
+  { a = 1; c = "foo"; }
   ```
   */
   removeNulls = filterAttrs (_: value: value != null);
