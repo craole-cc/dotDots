@@ -92,7 +92,10 @@ After approval, migrate without changing behaviour:
 Verify:
 
 - `nix-instantiate --parse TARGET`
-- `alejandra --check TARGET` (format with `alejandra -q TARGET` if needed)
+- `nix fmt -- --fail-on-change TARGET` (the repo formatter: statix, alejandra,
+  typos and friends). Always pass TARGET so unrelated files stay untouched. If
+  it reports changes, review the diff, keep them, and re-run until nothing
+  changes.
 - `nix eval --impure --json --expr` with
 
   ```nix
