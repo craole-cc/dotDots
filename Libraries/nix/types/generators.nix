@@ -172,7 +172,7 @@ in {
           });
 
         stringExpectedStringGotListPreview =
-          mkTest' "fn: `val` must be a string, but a list was given (value: [1, 2, 3, …])."
+          mkTest' "fn: `val` must be a string, but a list was given (value: [1, 2, 3, 4, 5, …])."
           (mkError {
             fnName = "fn";
             argName = "val";
@@ -251,7 +251,7 @@ in {
 
         # Demonstrate null outcome
         stringExpectedSetGotNull =
-          mkTest' "fn: `cfg` must be an attribute set, but null was given (value: <null>)."
+          mkTest' "fn: `cfg` must be an attribute set, but a null was given (value: <null>)."
           (mkError {
             fnName = "fn";
             argName = "cfg";
@@ -279,7 +279,7 @@ in {
       };
 
       validate = {
-        acceptsCorrectType = mkTest' {x = 1;} (validate {
+        acceptsCorrectType = mkTest' 1 (validate {
           fnName = "testFn";
           argName = "x";
           desired = "int";
@@ -330,38 +330,38 @@ in {
           predicate = isString; # pretend "binary" stored as string for demo
           outcome = 10;
         });
+
+        acceptsBinaryString0 = mkTest' "0" (validate {
+          fnName = "testFn";
+          argName = "flag";
+          desired = "binary";
+          predicate = isBinaryString;
+          outcome = "0";
+        });
+
+        acceptsBinaryString1 = mkTest' "1" (validate {
+          fnName = "testFn";
+          argName = "flag";
+          desired = "binary";
+          predicate = isBinaryString;
+          outcome = "1";
+        });
+
+        rejectsNonBinaryString = mkThrows (validate {
+          fnName = "testFn";
+          argName = "flag";
+          desired = "binary";
+          predicate = isBinaryString;
+          outcome = "yes";
+        });
+
+        rejectsBinaryInt = mkThrows (validate {
+          fnName = "testFn";
+          argName = "flag";
+          desired = "binary";
+          predicate = isBinaryString;
+          outcome = 1;
+        });
       };
-
-      acceptsBinaryString0 = mkTest' "0" (validate {
-        fnName = "testFn";
-        argName = "flag";
-        desired = "binary";
-        predicate = isBinaryString;
-        outcome = "0";
-      });
-
-      acceptsBinaryString1 = mkTest' "1" (validate {
-        fnName = "testFn";
-        argName = "flag";
-        desired = "binary";
-        predicate = isBinaryString;
-        outcome = "1";
-      });
-
-      rejectsNonBinaryString = mkThrows (validate {
-        fnName = "testFn";
-        argName = "flag";
-        desired = "binary";
-        predicate = isBinaryString;
-        outcome = "yes";
-      });
-
-      rejectsBinaryInt = mkThrows (validate {
-        fnName = "testFn";
-        argName = "flag";
-        desired = "binary";
-        predicate = isBinaryString;
-        outcome = 1;
-      });
     };
 }
