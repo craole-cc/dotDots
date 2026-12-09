@@ -3,7 +3,6 @@
   dms,
   stateHome,
   entryAfter,
-  pkgs,
   __,
   style,
   themes,
@@ -20,21 +19,6 @@
 
   forSh = escapeShellArg;
 
-  #? DankHooks runs this on every light/dark switch (hook name in $1, the
-  #? value "light" or "dark" in $2), so the GTK icon theme follows the mode
-  #? instead of staying at the build-time choice.
-  iconModeHook = pkgs.writeShellScript "dms-icon-theme-hook" ''
-    #!/bin/sh
-    case "$2" in
-      light) icon=${forSh icons.light.theme} ;;
-      *) icon=${forSh icons.dark.theme} ;;
-    esac
-    if command -v gsettings > /dev/null 2>&1; then
-      gsettings set org.gnome.desktop.interface icon-theme "$icon"
-    elif command -v dconf > /dev/null 2>&1; then
-      dconf write /org/gnome/desktop/interface/icon-theme "\"$icon\""
-    fi
-  '';
   asJSON = root: stem:
     forSh (concatPath {
       inherit root;
@@ -50,7 +34,11 @@
   };
 
   settings = {
-    overrides = output.declared.settings;
+    overrides = recursiveUpdate output.declared.settings {
+      iconThemeDark = icons.dark.theme;
+      iconThemeLight = icons.light.theme;
+      iconThemePerMode = true;
+    };
     defaults = recursiveUpdate output.stock.settings {
       currentThemeName = "dynamic";
       currentThemeCategory = "dynamic";
@@ -73,11 +61,7 @@
 
   plugins = {
     overrides = dms.plugins or {};
-    defaults = recursiveUpdate (raw.plugins or {}) {
-      dankHooks = recursiveUpdate (raw.plugins.dankHooks or {}) {
-        lightMode = "${iconModeHook}";
-      };
-    };
+    defaults = raw.plugins or {};
   };
 
   clipboard = {
