@@ -225,8 +225,6 @@
   - Intended for strings: with `exact = false` a non-string tested value reaches
     `toLower` and throws. Use `exact = true` for non-string values.
   - `null` cannot match, because `asList` drops it from `check`.
-  - The guard for a non-list `check` is unreachable, since `asList` always
-    returns a list.
 
   # Dependencies
 
@@ -275,21 +273,7 @@
       then checkList
       else map toLower checkList;
   in
-    if !isList checkList
-    then
-      throw (
-        debug.withDoc {
-          function = "mkCheckList";
-          message = "check must be a value or list of values";
-          signature = "{ check :: a | [a], exact :: Bool } -> (a -> Bool)";
-          input = check;
-          example = debug.mkExample {
-            cmd = ''mkCheckList { check = ["foo" "bar"]; }'';
-            res = "(a -> Bool)";
-          };
-        }
-      )
-    else if exact
+    if exact
     then (e: elem e normalizedList)
     else
       (e:
