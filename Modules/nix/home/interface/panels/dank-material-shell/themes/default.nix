@@ -26,7 +26,13 @@
       name = escapeShellArg theme;
       source = "${themes.light.package}/share/icons/${theme}";
     };
-    resolved = themes.dark;
+    #? Build-time default: match the configured mode so a fresh login is
+    #? consistent. Runtime switches update the icon theme through
+    #? `sync-themes` (gsettings/dconf), which GTK apps follow.
+    resolved =
+      if ((args.style or {}).mode or "dark") == "light"
+      then themes.light
+      else themes.dark;
   };
   cursors =
     mapAttrs (_mode: resolved: rec {
