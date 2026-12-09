@@ -76,26 +76,29 @@
         nixpkgs
         ;
     };
+    #? Aliases are promoted to the library root, and also stay part of this
+    #? module's namespace, which consumers inherit from.
+    alias = {
+      getAttrWithPath = withPath;
+      normalizeAttrPath = normalizePath;
+      getAttrByPaths = byPaths;
+      getAttrOrDefault = orDefault;
+      getAttrOrNull = orNull;
+      getFlake = flakeAttrs;
+      getHost = hostAttrs;
+      getNestedAttrByPaths = nestedByPaths;
+      getPackage = package;
+      getPackages = packages;
+      getPkgs = packages;
+      mkPkgs = packages;
+      getShellPackage = shellPackage;
+      mkInputPackages = inputPackages;
+      mkInputSource = inputSource;
+      optionalAttr = optional;
+    };
     exports = {
-      local = functions;
-      alias = {
-        getAttrWithPath = withPath;
-        normalizeAttrPath = normalizePath;
-        getAttrByPaths = byPaths;
-        getAttrOrDefault = orDefault;
-        getAttrOrNull = orNull;
-        getFlake = flakeAttrs;
-        getHost = hostAttrs;
-        getNestedAttrByPaths = nestedByPaths;
-        getPackage = package;
-        getPackages = packages;
-        getPkgs = packages;
-        mkPkgs = packages;
-        getShellPackage = shellPackage;
-        mkInputPackages = inputPackages;
-        mkInputSource = inputSource;
-        optionalAttr = optional;
-      };
+      local = functions // alias;
+      inherit alias;
     };
   in {inherit doc exports functions;};
 
