@@ -35,7 +35,7 @@ Where each rung appears today:
   `examples.library`, `modules.core.hardware`, `modules.core.software`,
   `modules.core.style`, `styles.catppuccin`, `styles.cursors`, `styles.icons`,
   `styles.opacity`, `styles.themes`
-- 4: `applications.enums`, `applications.filters`, `styles.enums`
+- 4: `applications.enums`, `applications.filters`
 - 5: `applications.runtime`
 
 ## Choosing a layer
@@ -59,7 +59,6 @@ import lower ones, never the reverse:
 - `applications.filters` (4) imports `groups` (3), `queries` (3), `selection`
   (3), `primitives` (1).
 - `applications.runtime` (5) imports `registry` (0) and `primitives` (1).
-- `styles.enums` (4) imports the registry (0) and `lists.construction`.
 
 Cross-domain imports are unrestricted, since another domain has its own ladder.
 Same-rung imports are expected; both modules sit on the same rung, so do not
