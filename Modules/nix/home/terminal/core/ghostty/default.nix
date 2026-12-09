@@ -5,6 +5,7 @@
   user,
   pkgs,
   style,
+  keyboard,
   ...
 }: let
   inherit (__.attrsets.aggregation) mergeSafe;
@@ -31,7 +32,7 @@
     package = packages.ghostty;
     settings = mergeSafe [
       (import ./general.nix {})
-      (import ./input.nix {})
+      (import ./input.nix {inherit __ keyboard;})
     ];
     home = {
       packages = [];

@@ -37,7 +37,7 @@ in
       };
       autostart = mkOption {
         type = bool;
-        default = true;
+        default = false;
         description = "Start Thunderbird automatically at desktop login.";
       };
       extraPackages = mkOption {

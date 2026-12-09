@@ -55,7 +55,6 @@
   };
   keyboardBinds = import ./bindings.nix {
     inherit keyboard __;
-    ghosttyEnabled = config.programs.ghostty.enable or false;
   };
 
   dmsKittyWindowRule = ''

@@ -1,5 +1,4 @@
 {
-  ghosttyEnabled,
   keyboard,
   __,
 }: let
@@ -30,7 +29,9 @@
       then "hl.dsp.global(${toJSON action})"
       else "hl.dsp.exec_cmd(${toJSON action})";
   in
-    if !(binding.enable or true) || managedElsewhere || !valid binding || kind == "scratchpad" || action == null || action == "" || (group == "ghosttyQuickTerminal" && !ghosttyEnabled)
+    if group == "ghosttyQuickTerminal"
+    then unbind binding
+    else if !(binding.enable or true) || managedElsewhere || !valid binding || kind == "scratchpad" || action == null || action == ""
     then ""
     else
       unbind binding
