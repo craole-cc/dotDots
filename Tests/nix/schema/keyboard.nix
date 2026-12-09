@@ -55,7 +55,6 @@
   in
     import ../../../Modules/nix/home/interface/manager/hyprland/bindings.nix {
       inherit keyboard __;
-      ghosttyEnabled = false;
     };
   terminalChord = binding: concatStringsSep " + " ((splitString " " binding.mod) ++ [binding.key]);
   terminalChecks = listToAttrs (imap0 (index: binding: {
@@ -110,6 +109,31 @@
     checks
     // terminalChecks
     // {
+      testGhosttyQuickTerminalUsesSharedBinding = {
+        expr = __.lists.predicates.elem "global:shift+f12=toggle_quick_terminal" ((import ../../../Modules/nix/home/terminal/core/ghostty/input.nix {
+          inherit __;
+          keyboard.bindings.ghosttyQuickTerminal = {
+            mod = "SHIFT";
+            key = "F12";
+          };
+        }).keybind);
+        expected = true;
+      };
+      testGhosttyQuickTerminalDisabled = {
+        expr = __.lists.predicates.any (binding: hasInfix "toggle_quick_terminal" binding) ((import ../../../Modules/nix/home/terminal/core/ghostty/input.nix {
+          inherit __;
+          keyboard.bindings.ghosttyQuickTerminal = {
+            mod = "ALT";
+            key = "grave";
+            enable = false;
+          };
+        }).keybind);
+        expected = false;
+      };
+      testHyprlandDoesNotReserveGhosttyShortcut = {
+        expr = hasInfix ''hl.dsp.global("com.mitchellh.ghostty:ALT+grave")'' (terminalLua user.packages.terminal);
+        expected = false;
+      };
       testTerminalOpenMissingSecondaryIsOmitted = {
         expr = hasInfix ''hl.bind(${toJSON (terminalChord (elemAt declared.terminalOpen 1))},'' (terminalLua [(head user.packages.terminal)]);
         expected = false;

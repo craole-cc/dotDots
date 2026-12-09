@@ -91,6 +91,11 @@ in
     };
 
     outputs = {
+      programs.dank-calendar = {
+        enable = cfg.enable;
+        package = packages.dux-calendar;
+        systemd.enable = true;
+      };
       programs.dank-material-shell = {
         inherit (cfg) enable;
         managePluginSettings = false;
@@ -134,7 +139,7 @@ in
         packages =
           (with themes.resolved.cursors; [dark.package light.package])
           ++ addons.packages
-          ++ (with packages; [dux-calendar dux-files khal vdirsyncer]);
+          ++ (with packages; [dux-files khal vdirsyncer]);
         sessionVariables = {QS_ICON_THEME = themes.icons.dark.theme;};
         activation =
           {
@@ -151,3 +156,4 @@ in
       systemd = import ./services.nix {inherit config __ sync;};
     };
   }
+  // {imports = [inputs.dux-calendar.homeModules.default];}
