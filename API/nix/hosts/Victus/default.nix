@@ -340,7 +340,8 @@ in {
     coding = ["nix"];
     extra = [
       "lm_sensors"
-      "nvtopPackages.full"
+      "nvtop"
+      "nvitop"
       "podman-compose"
       "buildah"
       "skopeo"
