@@ -199,10 +199,11 @@
     groupBy ? [],
     queryBy ? [],
   }: let
+    #? `seed` holds scalar defaults for this layer (icons.icon, cursors.size),
+    #? so it is not merged into the registry entries.
     registry = sourceMkRegistry {
       inherit
         owner
-        seed
         source
         groupBy
         queryBy
