@@ -3,135 +3,170 @@
   __,
   ...
 }: let
-  __exports = {
-    internal = {
+  meta = let
+    doc = ''
+      # Construction [Layer 1]
+
+      Constructors for normalized lists, membership validators, and enums.
+
+      - `asList`: normalize a value, a list, or an options attrset into a list,
+        optionally dropping `null` and `false` entries.
+      - `mkCheckList`: build a membership predicate from a value or list.
+      - `mkValidator`: build a `{ check, list }` validator around an allowed list.
+      - `mkCaseInsensitiveValidator`: `mkValidator` with `exact = false`.
+      - `mkCaseSensitiveValidator`: `mkValidator` with `exact = true`.
+      - `mkDenyValidator`: build a validator that rejects listed values.
+      - `mkPredicateValidator`: build a validator from a predicate function.
+      - `mkEnum`: build an enum with values, aliases, a validator, and `resolve`.
+
+      # Dependencies
+
+      - `attrsets.access`        - attrNames
+      - `attrsets.predicates`    - hasAttr
+      - `debug.module`           - mkModuleDebug
+      - `lists.construction`     - toList
+      - `lists.predicates`       - elem, isIn, isInExact
+      - `lists.transformation`   - filter
+      - `strings.access`         - stringLength
+      - `strings.predicates`     - hasPrefix
+      - `strings.transformation` - toLower
+      - `types.predicates`       - isAttrs, isFunction, isList
+    '';
+    functions = {
       inherit
         asList
-        mkCheckList
-        mkEnum
-        mkValidator
         mkCaseInsensitiveValidator
         mkCaseSensitiveValidator
-        mkDenyValidator
-        mkPredicateValidator
-        ;
-    };
-    external = {
-      inherit
-        asList
         mkCheckList
-        mkEnum
-        mkValidator
-        mkCaseInsensitiveValidator
-        mkCaseSensitiveValidator
         mkDenyValidator
+        mkEnum
         mkPredicateValidator
+        mkValidator
         ;
     };
-  };
+    exports = {
+      local = functions;
+      alias = {
+        inherit
+          (functions)
+          asList
+          mkCaseInsensitiveValidator
+          mkCaseSensitiveValidator
+          mkCheckList
+          mkDenyValidator
+          mkEnum
+          mkPredicateValidator
+          mkValidator
+          ;
+      };
+    };
+  in {inherit doc exports functions;};
 
   inherit (__.attrsets.access) attrNames;
   inherit (__.attrsets.predicates) hasAttr;
   inherit (__.lists.construction) toList;
   inherit (__.lists.predicates) elem isIn isInExact;
-  inherit (__.lists.selection) filter;
-  inherit (__.lists.strings) hasPrefix;
+  inherit (__.lists.transformation) filter;
   inherit (__.strings.access) stringLength;
+  inherit (__.strings.predicates) hasPrefix;
   inherit (__.strings.transformation) toLower;
-  inherit (__.trivial.debug) mkModuleDebug mkExample;
-  inherit (__.trivial.tests) mkTest runTests;
   inherit (__.types.predicates) isAttrs isFunction isList;
 
-  _debug = mkModuleDebug __moduleRef;
+  debug = __.debug.module.mkModuleDebug __moduleRef;
 
   /**
-  Convert a single string, or list of strings, into a cleaned list.
+  Normalize a value, a list, or an options attrset into a list.
 
-  Supports two calling conventions:
+  A non-attrset argument is taken as the value to normalize. An attrset carries
+  the value in `value`, plus `filterNulls` and `filterFalse`, both defaulting to
+  `true`.
 
-  1. Simple (value only):
-    asList "foo"
-    asList ["foo" null "bar"]
+  # Input
 
-  2. With options (attrset):
-    asList { value = ["foo" null false "bar"]; }
-    asList { value = ...; filterNulls = false; }
-    asList { value = ...; filterFalse = true; }
+  >`a | [a] | null`
+  : the value to normalize
 
-  # Defaults
-  ```nix
-  filterNulls = true
-  filterFalse = truee
-  ```
+  >`{ value :: a | [a] | null ?; filterNulls :: bool ?; filterFalse :: bool ?; }`
+  : the value in `value`, plus options; both options default to `true`
 
-  - When `args` is not an attrset it is treated as the value.
-  - `null` is always turned into `[]` via `toList`.
-  - Empty strings are preserved.
-  - `false` is only removed when `filterFalse = true`.
+  # Decisions
+
+  - An attrset argument is read as options; anything else is the value.
+  - The value is normalized with `toList`, which wraps rather than flattens and
+    turns `null` into `[ null ]`.
+  - Entries equal to `null` are dropped unless `filterNulls = false`; entries
+    equal to `false` are dropped unless `filterFalse = false`.
+  - Empty strings are values, not empties, and are preserved.
+
+  # Output
+
+  >`[a]`
+  : the normalized list
+
+  # Caveats
+
+  - A misspelled option key is ignored and silently falls back to the default.
+  - `filterFalse` only removes `false`; it leaves `null` alone.
+  - Nested lists stay single entries; nothing is flattened.
+
+  # Dependencies
+
+  - `lists.construction`   - toList
+  - `lists.transformation` - filter
+  - `types.predicates`     - isAttrs, isList
 
   # Type
-
   ```nix
-  asList :: string | [string | null | false] | null | {
-    value : string | [string | null | false] | null;
-    filterNulls ? true;
-    filterFalse ? true
-  } -> [string]
+  asList :: a | [a] | null | {
+    value :: a | [a] | null,   # optional, default null
+    filterNulls :: bool,       # optional, default true
+    filterFalse :: bool,       # optional, default true
+  } -> [a]
   ```
 
-  # Example
-  - Classic `toList` style
+  # Examples
 
-    ```nix
-    asList "foo"
-    ```
-    > ["foo"]
+  - `asList "foo"`
 
-    ---
+  ```nix
+  ["foo"]
+  ```
 
-    ```nix
-    asList ["foo" null "bar" false]
-    ```
-    > ["foo" "bar"]
+  - `asList ["foo" null "bar" false]`
 
-    ---
-    ```nix
-    asList null
-    ```
-    > []
+  ```nix
+  ["foo" "bar"]
+  ```
 
-    ---
-    ```nix
-    asList ""
-    ```
-    > [""]
+  - `asList null`
 
-  - Attrset style
+  ```nix
+  []
+  ```
 
-    ```nix
-    asList {
-        value = ["foo" null false "bar"];
-        filterNull = true;
-        filterFalse = true;
-    }
-    ```
-    > ["foo" "bar"]
+  - `asList ""`
 
-    ---
-    ```nix
-    asList {
-        value = ["foo" null false "bar"];
-        filterNull = false;
-        filterFalse = true;
-    }
-    ```
-    > ["foo" null "bar"]
+  ```nix
+  [""]
+  ```
 
-    ---
-    ```nix
-    asList { value = ["foo" null false "bar"]; filterNull = false; filterFalse = false;  }
-    ```
-    > ["foo" null false "bar"]
+  - `asList { value = ["foo" null false "bar"]; }`
+
+  ```nix
+  ["foo" "bar"]
+  ```
+
+  - `asList { value = ["foo" null false "bar"]; filterNulls = false; }`
+
+  ```nix
+  ["foo" null "bar"]
+  ```
+
+  - `asList { value = ["foo" null false "bar"]; filterNulls = false; filterFalse = false; }`
+
+  ```nix
+  ["foo" null false "bar"]
+  ```
   */
   asList = args: let
     isOpts = isAttrs args && !(isList args);
@@ -161,25 +196,73 @@
     result;
 
   /**
-  Generate a membership-checking predicate for a normalized list.
+  Build a membership predicate over a normalized list.
 
-  When `exact = false` (default), both the check list and tested elements
-  are lowercased before comparison.
+  The check list goes through `asList`, so a single value and a list behave the
+  same. Unless `exact = true`, both the check list and each tested value are
+  lowercased before comparison.
+
+  # Input
+
+  >`{ check :: a | [a]; exact :: bool ?; }`
+  : values to accept; `exact` defaults to `false`
+
+  # Decisions
+
+  - `check` is normalized with `asList`, which also drops `null` entries.
+  - With `exact = false` every check entry is lowercased with `toLower`, and each
+    tested value is lowercased before comparison.
+  - `null` is compared against the normalized list directly, without
+    lowercasing.
+
+  # Output
+
+  >`a -> bool`
+  : the membership predicate
+
+  # Caveats
+
+  - Intended for strings: with `exact = false` a non-string tested value reaches
+    `toLower` and throws. Use `exact = true` for non-string values.
+  - `null` cannot match, because `asList` drops it from `check`.
+  - The guard for a non-list `check` is unreachable, since `asList` always
+    returns a list.
+
+  # Dependencies
+
+  - `lists.construction`     - asList
+  - `lists.predicates`       - elem
+  - `strings.transformation` - toLower
 
   # Type
   ```nix
-  mkCheckList :: { check :: a | [a], exact :: Bool } -> (a -> Bool)
+  mkCheckList :: { check :: a | [a], exact :: bool } -> (a -> bool)
   ```
 
   # Examples
-  ```nix
-  isMember = mkCheckList { check = ["foo" "bar"]; };
-  isMember "foo"  # => true
-  isMember "FOO"  # => true (case-insensitive by default)
-  isMember "baz"  # => false
 
-  isMemberExact = mkCheckList { check = ["foo" "bar"]; exact = true; };
-  isMemberExact "FOO"  # => false
+  - `(mkCheckList { check = ["foo" "bar"]; }) "FOO"`
+
+  ```nix
+  true
+  ```
+
+  - `(mkCheckList { check = ["foo" "bar"]; }) "baz"`
+
+  ```nix
+  false
+  ```
+
+  - `(mkCheckList { check = ["foo" "bar"]; exact = true; }) "FOO"`
+
+  ```nix
+  false
+  ```
+
+  - `(mkCheckList { check = [1 2]; exact = true; }) 1`
+
+  ```nix
+  true
   ```
   */
   mkCheckList = {
@@ -195,12 +278,12 @@
     if !isList checkList
     then
       throw (
-        _debug.withDoc {
+        debug.withDoc {
           function = "mkCheckList";
           message = "check must be a value or list of values";
           signature = "{ check :: a | [a], exact :: Bool } -> (a -> Bool)";
           input = check;
-          example = mkExample {
+          example = debug.mkExample {
             cmd = ''mkCheckList { check = ["foo" "bar"]; }'';
             res = "(a -> Bool)";
           };
@@ -215,21 +298,61 @@
         else elem (toLower e) normalizedList);
 
   /**
-  Create a validator that checks if values are in an allowed list.
+  Build a validator around an allowed-value list.
+
+  The result pairs the membership `check` from `mkCheckList` with the list it
+  was built from.
+
+  # Input
+
+  >`{ list :: [a]; exact :: bool ?; }`
+  : allowed values; `exact` defaults to `false`
+
+  # Decisions
+
+  - `list` must already be a list; anything else throws a documented error
+    instead of being wrapped.
+  - `check` delegates to `mkCheckList` with the same `exact` setting.
+
+  # Output
+
+  >`{ check :: a -> bool; list :: [a]; }`
+  : the validator and the allowed list
+
+  # Caveats
+
+  - Unlike `mkCheckList`, a single value is not accepted: `list` is validated.
+  - The case-insensitivity and string-only behaviour of `mkCheckList` carry
+    over.
+
+  # Dependencies
+
+  - `lists.construction` - mkCheckList
+  - `types.predicates`   - isList
 
   # Type
   ```nix
-  mkValidator :: { list :: [a], exact :: Bool? } -> { check :: a -> Bool, list :: [a] }
+  mkValidator :: { list :: [a], exact :: bool } -> { check :: a -> bool, list :: [a] }
   ```
 
   # Examples
-  ```nix
-  validator = mkValidator { list = ["foo" "bar"]; };
-  validator.check "FOO"  # => true (case-insensitive by default)
-  validator.check "baz"  # => false
 
-  exactValidator = mkValidator { list = ["foo" "bar"]; exact = true; };
-  exactValidator.check "FOO"  # => false
+  - `(mkValidator { list = ["foo" "bar"]; }).check "FOO"`
+
+  ```nix
+  true
+  ```
+
+  - `(mkValidator { list = ["foo" "bar"]; exact = true; }).check "FOO"`
+
+  ```nix
+  false
+  ```
+
+  - `(mkValidator { list = ["foo" "bar"]; }).list`
+
+  ```nix
+  ["foo" "bar"]
   ```
   */
   mkValidator = {
@@ -239,12 +362,12 @@
     if !isList list
     then
       throw (
-        _debug.withDoc {
+        debug.withDoc {
           function = "mkValidator";
           message = "list must be a list of values";
           signature = "{ list :: [a], exact :: Bool? } -> { check :: a -> Bool, list :: [a] }";
           input = list;
-          example = mkExample {
+          example = debug.mkExample {
             cmd = ''mkValidator { list = ["foo" "bar"]; }'';
             res = "{ check = ...; list = [\"foo\" \"bar\"]; }";
           };
@@ -259,18 +382,41 @@
     };
 
   /**
-  Create a case-insensitive validator. Convenience wrapper for mkValidator with exact = false.
+  Build a case-insensitive validator.
+
+  Convenience wrapper for `mkValidator` with `exact = false`.
+
+  # Input
+
+  >`[a]`
+  : allowed values
+
+  # Output
+
+  >`{ check :: a -> bool; list :: [a]; }`
+  : the validator and the allowed list
+
+  # Dependencies
+
+  - `lists.construction` - mkValidator
 
   # Type
   ```nix
-  mkCaseInsensitiveValidator :: [a] -> { check :: a -> Bool, list :: [a] }
+  mkCaseInsensitiveValidator :: [a] -> { check :: a -> bool, list :: [a] }
   ```
 
   # Examples
+
+  - `(mkCaseInsensitiveValidator ["foo" "bar"]).check "FOO"`
+
   ```nix
-  validator = mkCaseInsensitiveValidator ["foo" "bar"];
-  validator.check "FOO"  # => true
-  validator.check "baz"  # => false
+  true
+  ```
+
+  - `(mkCaseInsensitiveValidator ["foo" "bar"]).check "baz"`
+
+  ```nix
+  false
   ```
   */
   mkCaseInsensitiveValidator = list:
@@ -280,18 +426,41 @@
     };
 
   /**
-  Create a case-sensitive validator. Convenience wrapper for mkValidator with exact = true.
+  Build a case-sensitive validator.
+
+  Convenience wrapper for `mkValidator` with `exact = true`.
+
+  # Input
+
+  >`[a]`
+  : allowed values
+
+  # Output
+
+  >`{ check :: a -> bool; list :: [a]; }`
+  : the validator and the allowed list
+
+  # Dependencies
+
+  - `lists.construction` - mkValidator
 
   # Type
   ```nix
-  mkCaseSensitiveValidator :: [a] -> { check :: a -> Bool, list :: [a] }
+  mkCaseSensitiveValidator :: [a] -> { check :: a -> bool, list :: [a] }
   ```
 
   # Examples
+
+  - `(mkCaseSensitiveValidator ["foo" "bar"]).check "foo"`
+
   ```nix
-  validator = mkCaseSensitiveValidator ["foo" "bar"];
-  validator.check "foo"  # => true
-  validator.check "FOO"  # => false
+  true
+  ```
+
+  - `(mkCaseSensitiveValidator ["foo" "bar"]).check "FOO"`
+
+  ```nix
+  false
   ```
   */
   mkCaseSensitiveValidator = list:
@@ -301,18 +470,57 @@
     };
 
   /**
-  Create a validator that checks if values are NOT in a denylist.
+  Build a validator that rejects the listed values.
+
+  # Input
+
+  >`{ list :: [a]; exact :: bool ?; }`
+  : values to reject; `exact` defaults to `false`
+
+  # Decisions
+
+  - `list` must already be a list; anything else throws a documented error.
+  - With `exact = false` the membership test is `isIn`, which is
+    case-insensitive; with `exact = true` it is `isInExact`.
+
+  # Output
+
+  >`{ check :: a -> bool; list :: [a]; }`
+  : the validator and the rejected list
+
+  # Caveats
+
+  - Only the listed values are rejected; everything else passes, including
+    `null`.
+
+  # Dependencies
+
+  - `lists.predicates` - isIn, isInExact
+  - `types.predicates` - isList
 
   # Type
   ```nix
-  mkDenyValidator :: { list :: [a], exact :: Bool? } -> { check :: a -> Bool, list :: [a] }
+  mkDenyValidator :: { list :: [a], exact :: bool } -> { check :: a -> bool, list :: [a] }
   ```
 
   # Examples
+
+  - `(mkDenyValidator { list = ["admin" "root"]; }).check "user"`
+
   ```nix
-  validator = mkDenyValidator { list = ["admin" "root"]; };
-  validator.check "user"   # => true
-  validator.check "ADMIN"  # => false (case-insensitive by default)
+  true
+  ```
+
+  - `(mkDenyValidator { list = ["admin" "root"]; }).check "ADMIN"`
+
+  ```nix
+  false
+  ```
+
+  - `(mkDenyValidator { list = ["admin" "root"]; exact = true; }).check "ADMIN"`
+
+  ```nix
+  true
   ```
   */
   mkDenyValidator = {
@@ -322,12 +530,12 @@
     if !isList list
     then
       throw (
-        _debug.withDoc {
+        debug.withDoc {
           function = "mkDenyValidator";
           message = "list must be a list of values";
           signature = "{ list :: [a], exact :: Bool? } -> { check :: a -> Bool, list :: [a] }";
           input = list;
-          example = mkExample {
+          example = debug.mkExample {
             cmd = ''mkDenyValidator { list = ["admin" "root"]; }'';
             res = "{ check = ...; list = [\"admin\" \"root\"]; }";
           };
@@ -342,30 +550,55 @@
     };
 
   /**
-  Create a validator using a custom predicate function.
+  Wrap a predicate function as a validator.
+
+  # Input
+
+  >`a -> bool`
+  : the predicate to adopt as `check`
+
+  # Decisions
+
+  - A non-function argument throws a documented error.
+
+  # Output
+
+  >`{ check :: a -> bool; predicate :: a -> bool; }`
+  : the validator and the predicate it wraps
+
+  # Dependencies
+
+  - `types.predicates` - isFunction
 
   # Type
   ```nix
-  mkPredicateValidator :: (a -> Bool) -> { check :: a -> Bool, predicate :: (a -> Bool) }
+  mkPredicateValidator :: (a -> bool) -> { check :: a -> bool, predicate :: a -> bool }
   ```
 
   # Examples
+
+  - `(mkPredicateValidator (hasPrefix "user_")).check "user_alice"`
+
   ```nix
-  validator = mkPredicateValidator (hasPrefix "user_");
-  validator.check "user_alice"  # => true
-  validator.check "admin_bob"   # => false
+  true
+  ```
+
+  - `(mkPredicateValidator (hasPrefix "user_")).check "admin_bob"`
+
+  ```nix
+  false
   ```
   */
   mkPredicateValidator = predicate:
     if !isFunction predicate
     then
       throw (
-        _debug.withDoc {
+        debug.withDoc {
           function = "mkPredicateValidator";
           message = "predicate must be a function";
           signature = "(a -> Bool) -> { check :: a -> Bool, predicate :: (a -> Bool) }";
           input = predicate;
-          example = mkExample {
+          example = debug.mkExample {
             cmd = ''mkPredicateValidator (hasPrefix "user_")'';
             res = "{ check = ...; predicate = ...; }";
           };
@@ -377,39 +610,110 @@
     };
 
   /**
-  Create an enum with optional aliases.
+  Build an enum from a list, or from values plus aliases.
+
+  # Input
+
+  >`[a]`
+  : the values
+
+  >`{ values :: [a] | AttrSet ?; aliases :: AttrSet ?; nullable :: bool ?; }`
+  : values, aliases, and whether `null` passes the validator; `nullable` defaults
+  to `false`
+
+  # Decisions
+
+  - A list input becomes `values`.
+  - An attrset without `values` uses its own attribute names as `values`.
+  - A `values` attrset is reduced to its attribute names.
+  - `allValues` is `values ++ attrNames aliases`, so aliases pass the validator
+    without being values themselves.
+  - `validator.check` accepts `null` only when `nullable = true`; otherwise it
+    delegates to `mkCaseInsensitiveValidator allValues`.
+  - `resolve` replaces an alias with its target once, and returns anything else
+    unchanged.
+
+  # Output
+
+  >`{ values :: [a]; aliases :: AttrSet; nullable :: bool; allValues :: [a]; validator :: { check :: a -> bool, list :: [a] }; resolve :: a -> a; }`
+  : the enum
+
+  # Caveats
+
+  - `resolve` is a single step: an alias pointing at another alias returns the
+    intermediate name.
+  - `resolve null` returns `null` whatever `nullable` says; `nullable` only
+    affects `validator.check`.
+  - Unknown values pass `resolve` through unchanged, since it is not a
+    validator.
+
+  # Dependencies
+
+  - `attrsets.access`     - attrNames
+  - `attrsets.predicates` - hasAttr
+  - `lists.construction`  - mkCaseInsensitiveValidator
+  - `types.predicates`    - isAttrs, isList
 
   # Type
   ```nix
-  mkEnum :: [a] | { values :: [a], aliases :: AttrSet } -> Enum
+  mkEnum :: [a] | {
+    values :: [a] | AttrSet,   # optional
+    aliases :: AttrSet,        # optional, default {}
+    nullable :: bool,          # optional, default false
+  } -> Enum
+
+  Enum = {
+    values :: [a],
+    aliases :: AttrSet,
+    nullable :: bool,
+    allValues :: [a],
+    validator :: { check :: a -> bool, list :: [a] },
+    resolve :: a -> a,
+  }
   ```
 
   # Examples
-  ```nix
-  # Simple enum
-  colors = mkEnum ["red" "green" "blue"];
-  colors.validator.check "RED"  # => true
 
-  # Enum with aliases
-  roles = mkEnum {
-    values  = ["administrator" "developer"];
-    aliases = { admin = "administrator"; dev = "developer"; };
-  };
-  roles.allValues                # => ["administrator" "developer" "admin" "dev"]
-  roles.validator.check "admin"  # => true
-  roles.resolve "admin"          # => "administrator"
+  - `(mkEnum ["red" "green" "blue"]).validator.check "RED"`
+
+  ```nix
+  true
+  ```
+
+  - `(mkEnum { values = ["administrator"]; aliases = { admin = "administrator"; }; }).validator.check "admin"`
+
+  ```nix
+  true
+  ```
+
+  - `(mkEnum { values = ["administrator"]; aliases = { admin = "administrator"; }; }).allValues`
+
+  ```nix
+  ["administrator" "admin"]
+  ```
+
+  - `(mkEnum { values = ["administrator"]; aliases = { admin = "administrator"; }; }).resolve "admin"`
+
+  ```nix
+  "administrator"
+  ```
+
+  - `(mkEnum { values = ["a"]; nullable = true; }).validator.check null`
+
+  ```nix
+  true
   ```
   */
   mkEnum = input:
     if !(isList input || isAttrs input)
     then
       throw (
-        _debug.withDoc {
+        debug.withDoc {
           function = "mkEnum";
           message = "input must be a list of values or an attrset with values and aliases";
           signature = "[a] | { values :: [a], aliases :: AttrSet } -> Enum";
           inherit input;
-          example = mkExample {
+          example = debug.mkExample {
             cmd = ''mkEnum { values = ["admin" "user"]; aliases = { root = "admin"; }; }'';
             res = "{ values = [...]; aliases = {...}; allValues = [...]; validator = ...; resolve = ...; }";
           };
@@ -456,292 +760,296 @@
         else value;
     };
 in
-  __exports.internal
+  meta.exports.local
   // {
-    __rootAliases = __exports.external;
+    __docs = meta.doc;
+    __rootAliases = meta.exports.alias;
 
-    __tests = runTests {
-      mkCheckList = {
-        caseInsensitiveByDefault = mkTest {
-          desired = true;
-          command = ''(mkCheckList { check = ["foo" "bar"]; }) "FOO"'';
-          outcome =
-            (mkCheckList {
-              check = [
-                "foo"
-                "bar"
-              ];
-            })
-            "FOO";
+    __tests = let
+      inherit (__.debug.assertions) mkTest;
+      inherit (__.debug.runners) runTests;
+    in
+      runTests {
+        mkCheckList = {
+          caseInsensitiveByDefault = mkTest {
+            desired = true;
+            command = ''(mkCheckList { check = ["foo" "bar"]; }) "FOO"'';
+            outcome =
+              (mkCheckList {
+                check = [
+                  "foo"
+                  "bar"
+                ];
+              })
+              "FOO";
+          };
+          caseSensitiveWithExact = mkTest {
+            desired = false;
+            command = ''(mkCheckList { check = ["foo" "bar"]; exact = true; }) "FOO"'';
+            outcome =
+              (mkCheckList {
+                check = [
+                  "foo"
+                  "bar"
+                ];
+                exact = true;
+              })
+              "FOO";
+          };
+          matchesExactValue = mkTest {
+            desired = true;
+            command = ''(mkCheckList { check = ["foo" "bar"]; }) "foo"'';
+            outcome =
+              (mkCheckList {
+                check = [
+                  "foo"
+                  "bar"
+                ];
+              })
+              "foo";
+          };
+          rejectsAbsentValue = mkTest {
+            desired = false;
+            command = ''(mkCheckList { check = ["foo" "bar"]; }) "baz"'';
+            outcome =
+              (mkCheckList {
+                check = [
+                  "foo"
+                  "bar"
+                ];
+              })
+              "baz";
+          };
+          rejectsNull = mkTest {
+            desired = false;
+            command = ''(mkCheckList { check = ["foo"]; }) null'';
+            outcome = (mkCheckList {check = ["foo"];}) null;
+          };
+          singleStringCheck = mkTest {
+            desired = true;
+            command = ''(mkCheckList { check = "foo"; }) "FOO"'';
+            outcome = (mkCheckList {check = "foo";}) "FOO";
+          };
         };
-        caseSensitiveWithExact = mkTest {
-          desired = false;
-          command = ''(mkCheckList { check = ["foo" "bar"]; exact = true; }) "FOO"'';
-          outcome =
-            (mkCheckList {
-              check = [
+
+        mkValidator = {
+          caseInsensitiveByDefault = mkTest {
+            desired = true;
+            command = ''(mkValidator { list = ["foo" "bar"]; }).check "FOO"'';
+            outcome =
+              (mkValidator {
+                list = [
+                  "foo"
+                  "bar"
+                ];
+              }).check
+              "FOO";
+          };
+          caseSensitiveWithExact = mkTest {
+            desired = false;
+            command = ''(mkValidator { list = ["foo" "bar"]; exact = true; }).check "FOO"'';
+            outcome =
+              (mkValidator {
+                list = [
+                  "foo"
+                  "bar"
+                ];
+                exact = true;
+              }).check
+              "FOO";
+          };
+          allowsValueInList = mkTest {
+            desired = true;
+            command = ''(mkValidator { list = ["foo" "bar"]; }).check "foo"'';
+            outcome =
+              (mkValidator {
+                list = [
+                  "foo"
+                  "bar"
+                ];
+              }).check
+              "foo";
+          };
+          deniesValueNotInList = mkTest {
+            desired = false;
+            command = ''(mkValidator { list = ["foo" "bar"]; }).check "baz"'';
+            outcome =
+              (mkValidator {
+                list = [
+                  "foo"
+                  "bar"
+                ];
+              }).check
+              "baz";
+          };
+          exportsListAttribute = mkTest {
+            desired = [
+              "foo"
+              "bar"
+            ];
+            command = ''(mkValidator { list = ["foo" "bar"]; }).list'';
+            outcome =
+              (mkValidator {
+                list = [
+                  "foo"
+                  "bar"
+                ];
+              }).list;
+          };
+        };
+
+        mkCaseInsensitiveValidator = {
+          allowsCaseVariations = mkTest {
+            desired = true;
+            command = ''(mkCaseInsensitiveValidator ["foo" "bar"]).check "FOO"'';
+            outcome =
+              (mkCaseInsensitiveValidator [
                 "foo"
                 "bar"
-              ];
+              ]).check
+              "FOO";
+          };
+          deniesValueNotInList = mkTest {
+            desired = false;
+            command = ''(mkCaseInsensitiveValidator ["foo" "bar"]).check "baz"'';
+            outcome =
+              (mkCaseInsensitiveValidator [
+                "foo"
+                "bar"
+              ]).check
+              "baz";
+          };
+        };
+
+        mkCaseSensitiveValidator = {
+          deniesWrongCase = mkTest {
+            desired = false;
+            command = ''(mkCaseSensitiveValidator ["foo" "bar"]).check "FOO"'';
+            outcome =
+              (mkCaseSensitiveValidator [
+                "foo"
+                "bar"
+              ]).check
+              "FOO";
+          };
+          allowsExactMatch = mkTest {
+            desired = true;
+            command = ''(mkCaseSensitiveValidator ["foo" "bar"]).check "foo"'';
+            outcome =
+              (mkCaseSensitiveValidator [
+                "foo"
+                "bar"
+              ]).check
+              "foo";
+          };
+        };
+
+        mkDenyValidator = {
+          allowsValueNotInDenylist = mkTest {
+            desired = true;
+            command = ''(mkDenyValidator { list = ["admin" "root"]; }).check "user"'';
+            outcome =
+              (mkDenyValidator {
+                list = [
+                  "admin"
+                  "root"
+                ];
+              }).check
+              "user";
+          };
+          deniesValueInDenylist = mkTest {
+            desired = false;
+            command = ''(mkDenyValidator { list = ["admin" "root"]; }).check "admin"'';
+            outcome =
+              (mkDenyValidator {
+                list = [
+                  "admin"
+                  "root"
+                ];
+              }).check
+              "admin";
+          };
+          caseInsensitiveByDefault = mkTest {
+            desired = false;
+            command = ''(mkDenyValidator { list = ["admin" "root"]; }).check "ADMIN"'';
+            outcome = (mkDenyValidator {list = ["admin" "root"];}).check "ADMIN";
+          };
+          caseSensitiveWithExact = mkTest {
+            desired = true;
+            command = ''(mkDenyValidator { list = ["admin" "root"]; exact = true; }).check "ADMIN"'';
+            outcome = (mkDenyValidator {
+              list = ["admin" "root"];
               exact = true;
-            })
-            "FOO";
+            }).check "ADMIN";
+          };
         };
-        matchesExactValue = mkTest {
-          desired = true;
-          command = ''(mkCheckList { check = ["foo" "bar"]; }) "foo"'';
-          outcome =
-            (mkCheckList {
-              check = [
-                "foo"
-                "bar"
-              ];
-            })
-            "foo";
-        };
-        rejectsAbsentValue = mkTest {
-          desired = false;
-          command = ''(mkCheckList { check = ["foo" "bar"]; }) "baz"'';
-          outcome =
-            (mkCheckList {
-              check = [
-                "foo"
-                "bar"
-              ];
-            })
-            "baz";
-        };
-        rejectsNull = mkTest {
-          desired = false;
-          command = ''(mkCheckList { check = ["foo"]; }) null'';
-          outcome = (mkCheckList {check = ["foo"];}) null;
-        };
-        singleStringCheck = mkTest {
-          desired = true;
-          command = ''(mkCheckList { check = "foo"; }) "FOO"'';
-          outcome = (mkCheckList {check = "foo";}) "FOO";
-        };
-      };
 
-      mkValidator = {
-        caseInsensitiveByDefault = mkTest {
-          desired = true;
-          command = ''(mkValidator { list = ["foo" "bar"]; }).check "FOO"'';
-          outcome =
-            (mkValidator {
-              list = [
-                "foo"
-                "bar"
-              ];
-            }).check
-            "FOO";
+        mkPredicateValidator = {
+          usesCustomPredicate = mkTest {
+            desired = true;
+            command = ''(mkPredicateValidator (hasPrefix "user_")).check "user_alice"'';
+            outcome = (mkPredicateValidator (hasPrefix "user_")).check "user_alice";
+          };
+          failsWhenPredicateFails = mkTest {
+            desired = false;
+            command = ''(mkPredicateValidator (hasPrefix "user_")).check "admin_bob"'';
+            outcome = (mkPredicateValidator (hasPrefix "user_")).check "admin_bob";
+          };
+          worksWithLengthCheck = mkTest {
+            desired = true;
+            command = ''(mkPredicateValidator (s: stringLength s >= 3)).check "abc"'';
+            outcome = (mkPredicateValidator (s: stringLength s >= 3)).check "abc";
+          };
         };
-        caseSensitiveWithExact = mkTest {
-          desired = false;
-          command = ''(mkValidator { list = ["foo" "bar"]; exact = true; }).check "FOO"'';
-          outcome =
-            (mkValidator {
-              list = [
-                "foo"
-                "bar"
-              ];
-              exact = true;
-            }).check
-            "FOO";
-        };
-        allowsValueInList = mkTest {
-          desired = true;
-          command = ''(mkValidator { list = ["foo" "bar"]; }).check "foo"'';
-          outcome =
-            (mkValidator {
-              list = [
-                "foo"
-                "bar"
-              ];
-            }).check
-            "foo";
-        };
-        deniesValueNotInList = mkTest {
-          desired = false;
-          command = ''(mkValidator { list = ["foo" "bar"]; }).check "baz"'';
-          outcome =
-            (mkValidator {
-              list = [
-                "foo"
-                "bar"
-              ];
-            }).check
-            "baz";
-        };
-        exportsListAttribute = mkTest {
-          desired = [
-            "foo"
-            "bar"
-          ];
-          command = ''(mkValidator { list = ["foo" "bar"]; }).list'';
-          outcome =
-            (mkValidator {
-              list = [
-                "foo"
-                "bar"
-              ];
-            }).list;
-        };
-      };
 
-      mkCaseInsensitiveValidator = {
-        allowsCaseVariations = mkTest {
-          desired = true;
-          command = ''(mkCaseInsensitiveValidator ["foo" "bar"]).check "FOO"'';
-          outcome =
-            (mkCaseInsensitiveValidator [
-              "foo"
-              "bar"
-            ]).check
-            "FOO";
-        };
-        deniesValueNotInList = mkTest {
-          desired = false;
-          command = ''(mkCaseInsensitiveValidator ["foo" "bar"]).check "baz"'';
-          outcome =
-            (mkCaseInsensitiveValidator [
-              "foo"
-              "bar"
-            ]).check
-            "baz";
-        };
-      };
-
-      mkCaseSensitiveValidator = {
-        deniesWrongCase = mkTest {
-          desired = false;
-          command = ''(mkCaseSensitiveValidator ["foo" "bar"]).check "FOO"'';
-          outcome =
-            (mkCaseSensitiveValidator [
-              "foo"
-              "bar"
-            ]).check
-            "FOO";
-        };
-        allowsExactMatch = mkTest {
-          desired = true;
-          command = ''(mkCaseSensitiveValidator ["foo" "bar"]).check "foo"'';
-          outcome =
-            (mkCaseSensitiveValidator [
-              "foo"
-              "bar"
-            ]).check
-            "foo";
-        };
-      };
-
-      mkDenyValidator = {
-        allowsValueNotInDenylist = mkTest {
-          desired = true;
-          command = ''(mkDenyValidator { list = ["admin" "root"]; }).check "user"'';
-          outcome =
-            (mkDenyValidator {
-              list = [
-                "admin"
-                "root"
-              ];
-            }).check
-            "user";
-        };
-        deniesValueInDenylist = mkTest {
-          desired = false;
-          command = ''(mkDenyValidator { list = ["admin" "root"]; }).check "admin"'';
-          outcome =
-            (mkDenyValidator {
-              list = [
-                "admin"
-                "root"
-              ];
-            }).check
-            "admin";
-        };
-        caseInsensitiveByDefault = mkTest {
-          desired = false;
-          command = ''(mkDenyValidator { list = ["admin" "root"]; }).check "ADMIN"'';
-          outcome =
-            (mkDenyValidator {list = ["admin" "root"];}).check "ADMIN";
-        };
-        caseSensitiveWithExact = mkTest {
-          desired = true;
-          command = ''(mkDenyValidator { list = ["admin" "root"]; exact = true; }).check "ADMIN"'';
-          outcome = (mkDenyValidator {
-            list = ["admin" "root"];
-            exact = true;
-          }).check "ADMIN";
+        mkEnum = {
+          simpleEnumCheck = mkTest {
+            desired = true;
+            command = ''(mkEnum ["red" "green" "blue"]).validator.check "RED"'';
+            outcome =
+              (mkEnum [
+                "red"
+                "green"
+                "blue"
+              ]).validator.check
+              "RED";
+          };
+          aliasCheck = mkTest {
+            desired = true;
+            command = ''(mkEnum { values = ["administrator"]; aliases = { admin = "administrator"; }; }).validator.check "admin"'';
+            outcome =
+              (mkEnum {
+                values = ["administrator"];
+                aliases = {
+                  admin = "administrator";
+                };
+              }).validator.check
+              "admin";
+          };
+          resolveAlias = mkTest {
+            desired = "administrator";
+            command = ''(mkEnum { values = ["administrator"]; aliases = { admin = "administrator"; }; }).resolve "admin"'';
+            outcome =
+              (mkEnum {
+                values = ["administrator"];
+                aliases = {
+                  admin = "administrator";
+                };
+              }).resolve
+              "admin";
+          };
+          resolveCanonical = mkTest {
+            desired = "administrator";
+            command = ''(mkEnum { values = ["administrator"]; aliases = { admin = "administrator"; }; }).resolve "administrator"'';
+            outcome =
+              (mkEnum {
+                values = ["administrator"];
+                aliases = {
+                  admin = "administrator";
+                };
+              }).resolve
+              "administrator";
+          };
         };
       };
-
-      mkPredicateValidator = {
-        usesCustomPredicate = mkTest {
-          desired = true;
-          command = ''(mkPredicateValidator (hasPrefix "user_")).check "user_alice"'';
-          outcome = (mkPredicateValidator (hasPrefix "user_")).check "user_alice";
-        };
-        failsWhenPredicateFails = mkTest {
-          desired = false;
-          command = ''(mkPredicateValidator (hasPrefix "user_")).check "admin_bob"'';
-          outcome = (mkPredicateValidator (hasPrefix "user_")).check "admin_bob";
-        };
-        worksWithLengthCheck = mkTest {
-          desired = true;
-          command = ''(mkPredicateValidator (s: stringLength s >= 3)).check "abc"'';
-          outcome = (mkPredicateValidator (s: stringLength s >= 3)).check "abc";
-        };
-      };
-
-      mkEnum = {
-        simpleEnumCheck = mkTest {
-          desired = true;
-          command = ''(mkEnum ["red" "green" "blue"]).validator.check "RED"'';
-          outcome =
-            (mkEnum [
-              "red"
-              "green"
-              "blue"
-            ]).validator.check
-            "RED";
-        };
-        aliasCheck = mkTest {
-          desired = true;
-          command = ''(mkEnum { values = ["administrator"]; aliases = { admin = "administrator"; }; }).validator.check "admin"'';
-          outcome =
-            (mkEnum {
-              values = ["administrator"];
-              aliases = {
-                admin = "administrator";
-              };
-            }).validator.check
-            "admin";
-        };
-        resolveAlias = mkTest {
-          desired = "administrator";
-          command = ''(mkEnum { values = ["administrator"]; aliases = { admin = "administrator"; }; }).resolve "admin"'';
-          outcome =
-            (mkEnum {
-              values = ["administrator"];
-              aliases = {
-                admin = "administrator";
-              };
-            }).resolve
-            "admin";
-        };
-        resolveCanonical = mkTest {
-          desired = "administrator";
-          command = ''(mkEnum { values = ["administrator"]; aliases = { admin = "administrator"; }; }).resolve "administrator"'';
-          outcome =
-            (mkEnum {
-              values = ["administrator"];
-              aliases = {
-                admin = "administrator";
-              };
-            }).resolve
-            "administrator";
-        };
-      };
-    };
   }

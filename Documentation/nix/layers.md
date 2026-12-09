@@ -28,7 +28,8 @@ Where each rung appears today:
 - 0: `applications.registry`, `attrsets.registry`
 - 1: `applications.primitives`, `attrsets.access`, `attrsets.aggregation`,
   `attrsets.generators`, `attrsets.predicates`, `attrsets.resolution`, `attrsets.transformation`, `content.emptiness`, `content.fallback`,
-  `filesystem.primitives`, `filesystem.predicates`, `sources.registry.types`
+  `filesystem.primitives`, `filesystem.predicates`, `lists.construction`,
+  `sources.registry.types`
 - 2: `applications.predicates`
 - 3: `applications.selection`, `applications.queries`, `applications.groups`,
   `examples.library`, `modules.core.hardware`, `modules.core.software`,
