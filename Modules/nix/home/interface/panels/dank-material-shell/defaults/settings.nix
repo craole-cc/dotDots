@@ -96,6 +96,115 @@ let
     );
 
   # Bars
+  bars = let
+    # Bar geometry
+    barSpacing = 0;
+    barInnerPadding = -8;
+    barBottomGap = 0;
+    barWidgetPadding = 8;
+    gothRadius = 32;
+    popupGap = 4;
+
+    # Bar border / outline
+    barBorderOpacity = 0.25;
+    barOutlineColor = accent;
+    barOutlineOpacity = 1;
+
+    # Bar behaviour
+    autoHideDelay = 250;
+    hoverPopoutDelay = 150;
+    scrollX = "focusWindow";
+    scrollY = "workspace";
+
+    # Main bar specifics
+    mainOutlineColor = surface;
+    mainOutlineOpacity = 0.28;
+    islandCornerRadius = 34;
+    middleClick = "spotlight";
+
+    defaults = {
+      enabled = true;
+      screenPreferences = screens;
+      showOnLastDisplay = false;
+      leftWidgets = [];
+      centerWidgets = [];
+      rightWidgets = [];
+
+      spacing = barSpacing;
+      innerPadding = barInnerPadding;
+      bottomGap = barBottomGap;
+      widgetPadding = barWidgetPadding;
+      inherit transparency;
+      widgetTransparency = transparency;
+      squareCorners = false;
+      noBackground = true;
+      attachToScreenEdge = false;
+      inherit maximiseWidgetIcons maximiseWidgetText fontScale iconScale;
+
+      gothCornersEnabled = false;
+      gothCornerRadiusOverride = true;
+      gothCornerRadiusValue = gothRadius;
+
+      borderEnabled = false;
+      borderColor = surface;
+      borderOpacity = barBorderOpacity;
+      inherit borderThickness;
+      widgetOutlineEnabled = false;
+      widgetOutlineColor = barOutlineColor;
+      widgetOutlineOpacity = barOutlineOpacity;
+      widgetOutlineThickness = borderThickness;
+
+      autoHide = false;
+      autoHideStrict = true;
+      inherit autoHideDelay;
+      showOnWindowsOpen = true;
+      openOnOverview = false;
+      visible = true;
+      maximizeDetection = true;
+      useOverlayLayer = false;
+
+      popupGapsAuto = true;
+      popupGapsManual = popupGap;
+      hoverPopouts = true;
+      scrollEnabled = true;
+      scrollXBehavior = scrollX;
+      scrollYBehavior = scrollY;
+
+      shadowIntensity = 0;
+      inherit shadowOpacity;
+      shadowColorMode = "text";
+      shadowCustomColor = shadowColor;
+
+      followInterfaceStyle = true;
+      widgetFollowInterfaceStyle = false;
+    };
+  in {
+    top = {};
+    right = {
+      id = "bar1789057563774";
+
+      autoHide = true;
+      followInterfaceStyle = false;
+      inherit hoverPopoutDelay;
+      shadowDirectionMode = "inherit";
+      shadowDirection = "top";
+    };
+    bottom = {
+      id = "bar1789058160987";
+    };
+    left = {
+      id = "bar1789058162218";
+
+      autoHide = true;
+      followInterfaceStyle = false;
+      inherit hoverPopoutDelay;
+      shadowDirectionMode = "inherit";
+      shadowDirection = "top";
+    };
+    mkBar = id: name: overrides: defaults // {inherit id name;} // overrides;
+    mkBarAlt = id: name: overrides:
+      mkBar id name (secondaryDefaults // overrides);
+  };
   bar2Id = "bar1789057563774";
   bar3Id = "bar1789058160987";
   bar4Id = "bar1789058162218";
@@ -297,7 +406,7 @@ let
 
   bar3 = mkSecondaryBar bar3Id "Bar 3" {
     inherit maximiseWidgetIcons maximiseWidgetText fontScale iconScale;
-    enabled = true;
+    enabled = false;
     position = 1;
     leftWidgets = [(simple "music")];
     rightWidgets = [
