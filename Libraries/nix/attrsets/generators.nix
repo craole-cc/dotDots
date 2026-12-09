@@ -1,8 +1,4 @@
-{
-  __,
-  __moduleRef,
-  ...
-}: let
+{__, ...}: let
   meta = let
     doc = ''
       # Generators [Layer 1]
@@ -32,8 +28,6 @@
   in {inherit doc exports functions;};
 
   inherit (__.attrsets.transformation) mapAttrs;
-  inherit (__.debug.assertions) mkTest mkThrows;
-  inherit (__.debug.runners) runTests;
   inherit (__.types.predicates) isAttrs isString typeOf;
 
   /**
@@ -207,7 +201,7 @@ in
     __docs = meta.doc;
     __rootAliases = meta.exports.alias;
     __tests = let
-      inherit (__.debug.assertions) mkTest;
+      inherit (__.debug.assertions) mkTest mkThrows;
       inherit (__.debug.runners) runTests;
     in
       runTests {
