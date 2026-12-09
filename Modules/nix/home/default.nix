@@ -1,8 +1,8 @@
 {
-  top,
   __,
   options,
   config,
+  top,
   ...
 }: let
   inherit (__.attrsets.aggregation) mergeSafe;

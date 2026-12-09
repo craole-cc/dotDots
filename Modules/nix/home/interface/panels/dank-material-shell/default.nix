@@ -92,7 +92,7 @@ in
 
     outputs = {
       programs.dank-calendar = {
-        enable = cfg.enable;
+        inherit (cfg) enable;
         package = packages.dux-calendar;
         systemd.enable = true;
       };

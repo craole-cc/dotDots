@@ -1,6 +1,6 @@
 {
-  config,
   __,
+  config,
   pkgs,
   user,
   ...

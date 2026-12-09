@@ -1,7 +1,7 @@
 {
+  __,
   config,
   entryAfter,
-  __,
   pkgs,
   ...
 }: let
