@@ -134,7 +134,6 @@
       inherit
         entries
         groupBy
-        owner
         queryBy
         ;
     };
