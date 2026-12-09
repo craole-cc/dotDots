@@ -1,6 +1,5 @@
 {__, ...}: let
   inherit (__.lists.construction) mkEnum;
-  inherit (__.trivial.tests) mkTest runTests;
 
   /**
   Boot loaders - system boot manager options.
@@ -295,119 +294,123 @@ in {
     waylandSupportedEnviromnentsList = waylandSupport.values;
   };
 
-  __tests = runTests {
-    bootLoaders = {
-      validatesSystemdBoot = mkTest {
-        desired = true;
-        outcome = bootLoaders.validator.check "systemd-boot";
+  __tests = let
+    inherit (__.debug.assertions) mkTest;
+    inherit (__.debug.runners) runTests;
+  in
+    runTests {
+      bootLoaders = {
+        validatesSystemdBoot = mkTest {
+          desired = true;
+          outcome = bootLoaders.validator.check "systemd-boot";
+        };
+        validatesGrub = mkTest {
+          desired = true;
+          outcome = bootLoaders.validator.check "grub";
+        };
       };
-      validatesGrub = mkTest {
-        desired = true;
-        outcome = bootLoaders.validator.check "grub";
-      };
-    };
 
-    displayProtocols = {
-      validatesWayland = mkTest {
-        desired = true;
-        outcome = displayProtocols.validator.check "wayland";
+      displayProtocols = {
+        validatesWayland = mkTest {
+          desired = true;
+          outcome = displayProtocols.validator.check "wayland";
+        };
+        validatesXserver = mkTest {
+          desired = true;
+          outcome = displayProtocols.validator.check "x11";
+        };
       };
-      validatesXserver = mkTest {
-        desired = true;
-        outcome = displayProtocols.validator.check "x11";
-      };
-    };
 
-    displayManagers = {
-      validatesSDDM = mkTest {
-        desired = true;
-        outcome = displayManagers.validator.check "sddm";
+      displayManagers = {
+        validatesSDDM = mkTest {
+          desired = true;
+          outcome = displayManagers.validator.check "sddm";
+        };
+        validatesGDM = mkTest {
+          desired = true;
+          outcome = displayManagers.validator.check "gdm";
+        };
       };
-      validatesGDM = mkTest {
-        desired = true;
-        outcome = displayManagers.validator.check "gdm";
-      };
-    };
 
-    desktopEnvironments = {
-      validatesGnome = mkTest {
-        desired = true;
-        outcome = desktopEnvironments.validator.check "gnome";
+      desktopEnvironments = {
+        validatesGnome = mkTest {
+          desired = true;
+          outcome = desktopEnvironments.validator.check "gnome";
+        };
+        validatesCaseInsensitive = mkTest {
+          desired = true;
+          outcome = desktopEnvironments.validator.check "GNOME";
+        };
+        rejectsInvalid = mkTest {
+          desired = false;
+          outcome = desktopEnvironments.validator.check "invalid";
+        };
+        containsNone = mkTest {
+          desired = true;
+          outcome = __.lists.predicates.isIn "none" desktopEnvironments.values;
+        };
+        containsAllMajor = mkTest {
+          desired = true;
+          outcome = __.lists.predicates.hasAll ["gnome" "plasma" "xfce"] desktopEnvironments.values;
+        };
+        correctCount = mkTest {
+          desired = 13;
+          outcome = builtins.length desktopEnvironments.values;
+        };
       };
-      validatesCaseInsensitive = mkTest {
-        desired = true;
-        outcome = desktopEnvironments.validator.check "GNOME";
-      };
-      rejectsInvalid = mkTest {
-        desired = false;
-        outcome = desktopEnvironments.validator.check "invalid";
-      };
-      containsNone = mkTest {
-        desired = true;
-        outcome = __.lists.predicates.isIn "none" desktopEnvironments.values;
-      };
-      containsAllMajor = mkTest {
-        desired = true;
-        outcome = __.lists.predicates.hasAll ["gnome" "plasma" "xfce"] desktopEnvironments.values;
-      };
-      correctCount = mkTest {
-        desired = 13;
-        outcome = builtins.length desktopEnvironments.values;
-      };
-    };
 
-    windowManagers = {
-      validatesHyprland = mkTest {
-        desired = true;
-        outcome = windowManagers.validator.check "hyprland";
+      windowManagers = {
+        validatesHyprland = mkTest {
+          desired = true;
+          outcome = windowManagers.validator.check "hyprland";
+        };
+        validatesCaseInsensitive = mkTest {
+          desired = true;
+          outcome = windowManagers.validator.check "SWAY";
+        };
+        rejectsInvalid = mkTest {
+          desired = false;
+          outcome = windowManagers.validator.check "invalid";
+        };
+        containsWaylandCompositors = mkTest {
+          desired = true;
+          outcome = __.lists.predicates.hasAll ["hyprland" "sway" "river"] windowManagers.values;
+        };
+        containsTilingWMs = mkTest {
+          desired = true;
+          outcome = __.lists.predicates.hasAll ["i3" "bspwm" "awesome"] windowManagers.values;
+        };
+        correctCount = mkTest {
+          desired = 16;
+          outcome = builtins.length windowManagers.values;
+        };
       };
-      validatesCaseInsensitive = mkTest {
-        desired = true;
-        outcome = windowManagers.validator.check "SWAY";
-      };
-      rejectsInvalid = mkTest {
-        desired = false;
-        outcome = windowManagers.validator.check "invalid";
-      };
-      containsWaylandCompositors = mkTest {
-        desired = true;
-        outcome = __.lists.predicates.hasAll ["hyprland" "sway" "river"] windowManagers.values;
-      };
-      containsTilingWMs = mkTest {
-        desired = true;
-        outcome = __.lists.predicates.hasAll ["i3" "bspwm" "awesome"] windowManagers.values;
-      };
-      correctCount = mkTest {
-        desired = 16;
-        outcome = builtins.length windowManagers.values;
-      };
-    };
 
-    waylandSupport = {
-      validatesGnome = mkTest {
-        desired = true;
-        outcome = waylandSupport.validator.check "gnome";
-      };
-      validatesSway = mkTest {
-        desired = true;
-        outcome = waylandSupport.validator.check "sway";
-      };
-      rejectsX11Only = mkTest {
-        desired = false;
-        outcome = waylandSupport.validator.check "xfce";
-      };
-      containsCompositors = mkTest {
-        desired = true;
-        outcome = __.lists.predicates.hasAll ["hyprland" "sway" "river"] waylandSupport.values;
-      };
-      containsDEs = mkTest {
-        desired = true;
-        outcome = __.lists.predicates.hasAll ["gnome" "plasma"] waylandSupport.values;
-      };
-      correctCount = mkTest {
-        desired = 8;
-        outcome = builtins.length waylandSupport.values;
+      waylandSupport = {
+        validatesGnome = mkTest {
+          desired = true;
+          outcome = waylandSupport.validator.check "gnome";
+        };
+        validatesSway = mkTest {
+          desired = true;
+          outcome = waylandSupport.validator.check "sway";
+        };
+        rejectsX11Only = mkTest {
+          desired = false;
+          outcome = waylandSupport.validator.check "xfce";
+        };
+        containsCompositors = mkTest {
+          desired = true;
+          outcome = __.lists.predicates.hasAll ["hyprland" "sway" "river"] waylandSupport.values;
+        };
+        containsDEs = mkTest {
+          desired = true;
+          outcome = __.lists.predicates.hasAll ["gnome" "plasma"] waylandSupport.values;
+        };
+        correctCount = mkTest {
+          desired = 8;
+          outcome = builtins.length waylandSupport.values;
+        };
       };
     };
-  };
 }

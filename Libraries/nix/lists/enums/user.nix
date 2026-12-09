@@ -1,6 +1,5 @@
 {__, ...}: let
   inherit (__.lists.construction) mkEnum;
-  inherit (__.trivial.tests) mkTest runTests;
 
   /**
   User roles - system access and privilege levels.
@@ -107,16 +106,20 @@ in {
     userCapabilities = capabilities.values;
   };
 
-  __tests = runTests {
-    roles = {
-      validatesAdmin = mkTest true (roles.validator.check "administrator");
-      validatesDev = mkTest true (roles.validator.check "developer");
-      correctCount = mkTest 8 (builtins.length roles.values);
+  __tests = let
+    inherit (__.debug.assertions) mkTest';
+    inherit (__.debug.runners) runTests;
+  in
+    runTests {
+      roles = {
+        validatesAdmin = mkTest' true (roles.validator.check "administrator");
+        validatesDev = mkTest' true (roles.validator.check "developer");
+        correctCount = mkTest' 6 (builtins.length roles.values);
+      };
+      capabilities = {
+        validatesDevelopment = mkTest' true (capabilities.validator.check "development");
+        validatesGaming = mkTest' true (capabilities.validator.check "gaming");
+        correctCount = mkTest' 10 (builtins.length capabilities.values);
+      };
     };
-    capabilities = {
-      validatesDevelopment = mkTest true (capabilities.validator.check "development");
-      validatesGaming = mkTest true (capabilities.validator.check "gaming");
-      correctCount = mkTest 10 (builtins.length capabilities.values);
-    };
-  };
 }

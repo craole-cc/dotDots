@@ -1,7 +1,6 @@
 {__, ...}: let
   inherit (__.lists.construction) mkEnum;
-  inherit (__.trivial.tests) mkTest runTests;
-  inherit (__.std.lists) length;
+  inherit (__.lists.access) length;
 
   /**
   Host functionalities - hardware and firmware capabilities.
@@ -154,31 +153,35 @@ in {
     hostFunctionalities = functionalities;
   };
 
-  __tests = runTests {
-    functionalities = {
-      validatesCommon = mkTest true (functionalities.validator.check "keyboard");
-      validatesStorage = mkTest true (functionalities.validator.check "nvme");
-      validatesSecurity = mkTest true (functionalities.validator.check "tpm");
-    };
+  __tests = let
+    inherit (__.debug.assertions) mkTest';
+    inherit (__.debug.runners) runTests;
+  in
+    runTests {
+      functionalities = {
+        validatesCommon = mkTest' true (functionalities.validator.check "keyboard");
+        validatesStorage = mkTest' true (functionalities.validator.check "nvme");
+        validatesSecurity = mkTest' true (functionalities.validator.check "tpm");
+      };
 
-    cpuBrands = {
-      validatesAMD = mkTest true (cpuBrands.validator.check "amd");
-      validatesIntel = mkTest true (cpuBrands.validator.check "intel");
-      correctCount = mkTest 4 (length cpuBrands.values);
-    };
+      cpuBrands = {
+        validatesAMD = mkTest' true (cpuBrands.validator.check "amd");
+        validatesIntel = mkTest' true (cpuBrands.validator.check "intel");
+        correctCount = mkTest' 4 (length cpuBrands.values);
+      };
 
-    cpuPowerModes = {
-      validatesPerformance = mkTest true (cpuPowerModes.validator.check "performance");
-      validatesPowerSaving = mkTest true (cpuPowerModes.validator.check "powersaving");
-      validatesBalanced = mkTest true (cpuPowerModes.validator.check "balanced");
-      correctCount = mkTest 3 (length cpuPowerModes.values);
-    };
+      cpuPowerModes = {
+        validatesPerformance = mkTest' true (cpuPowerModes.validator.check "performance");
+        validatesPowerSaving = mkTest' true (cpuPowerModes.validator.check "powersaving");
+        validatesBalanced = mkTest' true (cpuPowerModes.validator.check "balanced");
+        correctCount = mkTest' 3 (length cpuPowerModes.values);
+      };
 
-    gpuBrands = {
-      validatesNvidia = mkTest true (gpuBrands.validator.check "nvidia");
-      validatesAmd = mkTest true (gpuBrands.validator.check "amd");
-      validatesIntel = mkTest true (gpuBrands.validator.check "intel");
-      correctCount = mkTest 3 (length gpuBrands.values);
+      gpuBrands = {
+        validatesNvidia = mkTest' true (gpuBrands.validator.check "nvidia");
+        validatesAmd = mkTest' true (gpuBrands.validator.check "amd");
+        validatesIntel = mkTest' true (gpuBrands.validator.check "intel");
+        correctCount = mkTest' 3 (length gpuBrands.values);
+      };
     };
-  };
 }

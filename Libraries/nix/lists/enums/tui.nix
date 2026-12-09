@@ -1,6 +1,5 @@
 {__, ...}: let
   inherit (__.lists.construction) mkEnum;
-  inherit (__.trivial.tests) mkTest runTests;
 
   /**
   Shells - command-line shell options.
@@ -63,12 +62,16 @@ in {
     shellsList = shells;
   };
 
-  __tests = runTests {
-    shells = {
-      validatesBash = mkTest true (shells.validator.check "bash");
-      validatesZsh = mkTest true (shells.validator.check "zsh");
-      validatesFish = mkTest true (shells.validator.check "fish");
-      caseInsensitive = mkTest true (shells.validator.check "NUSHELL");
+  __tests = let
+    inherit (__.debug.assertions) mkTest';
+    inherit (__.debug.runners) runTests;
+  in
+    runTests {
+      shells = {
+        validatesBash = mkTest' true (shells.validator.check "bash");
+        validatesZsh = mkTest' true (shells.validator.check "zsh");
+        validatesFish = mkTest' true (shells.validator.check "fish");
+        caseInsensitive = mkTest' true (shells.validator.check "NUSHELL");
+      };
     };
-  };
 }

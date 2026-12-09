@@ -1,6 +1,5 @@
 {__, ...}: let
   e = __.lists.enums;
-  inherit (__.trivial.tests) mkTest runTests;
   inherit (__.attrsets.access) attrNames;
   inherit (__.attrsets.predicates) hasAttrByPath;
   inherit (__.lists.access) length;
@@ -15,8 +14,8 @@
       __.lists.enums.__.languages.values
 
       # Via root alias (recommended)
-      __.enums.developmentLanguages.values
-      __.enums.developmentLanguages.validator.check "rust"
+      enums.developmentLanguages.values
+      enums.developmentLanguages.validator.check "rust"
 
       # Convenient list-only access
       __.devLanguagesList
@@ -50,47 +49,53 @@ in
   enums
   // {
     __rootAliases = {inherit enums;};
-    __tests = runTests {
-      #? Test structure exists
-      hasValues = mkTest {
-        desired = true;
-        outcome = hasAttrByPath ["enums" "developmentLanguages" "values"] __;
-      };
-      hasValidator = mkTest {
-        desired = true;
-        outcome = hasAttrByPath ["enums" "developmentLanguages" "validator"] __;
-      };
-      hasRootAlias = mkTest {
-        desired = true;
-        outcome = hasAttrByPath ["enums" "developmentLanguages"] __;
-      };
+    __tests = let
+      inherit (__.debug.assertions) mkTest;
+      inherit (__.debug.runners) runTests;
+    in
+      runTests {
+        enums = {
+          #? Test structure exists
+          hasValues = mkTest {
+            desired = true;
+            outcome = hasAttrByPath ["developmentLanguages" "values"] enums;
+          };
+          hasValidator = mkTest {
+            desired = true;
+            outcome = hasAttrByPath ["developmentLanguages" "validator"] enums;
+          };
+          hasRootAlias = mkTest {
+            desired = true;
+            outcome = hasAttrByPath ["developmentLanguages"] enums;
+          };
 
-      #? Test actual functionality
-      validatorWorks = mkTest {
-        desired = true;
-        outcome = __.enums.developmentLanguages.validator.check "rust";
-      };
-      valuesIsList = mkTest {
-        desired = true;
-        outcome = isList (__.enums.developmentLanguages.values or null);
-      };
+          #? Test actual functionality
+          validatorWorks = mkTest {
+            desired = true;
+            outcome = enums.developmentLanguages.validator.check "rust";
+          };
+          valuesIsList = mkTest {
+            desired = true;
+            outcome = isList (enums.developmentLanguages.values or null);
+          };
 
-      #? Test multiple enums exist
-      hasAllCategories = mkTest {
-        desired = true;
-        outcome =
-          true
-          && hasAttrByPath ["enums" "developmentLanguages"] __
-          && hasAttrByPath ["enums" "hostFunctionalities"] __
-          && hasAttrByPath ["enums" "userRoles"] __
-          && hasAttrByPath ["enums" "bootLoaders"] __
-          && hasAttrByPath ["enums" "shells"] __;
-      };
+          #? Test multiple enums exist
+          hasAllCategories = mkTest {
+            desired = true;
+            outcome =
+              true
+              && hasAttrByPath ["developmentLanguages"] enums
+              && hasAttrByPath ["hostFunctionalities"] enums
+              && hasAttrByPath ["userRoles"] enums
+              && hasAttrByPath ["bootLoaders"] enums
+              && hasAttrByPath ["shells"] enums;
+          };
 
-      # Test enum count
-      hasExpectedEnumCount = mkTest {
-        desired = 14;
-        outcome = length (attrNames enums);
+          # Test enum count
+          hasExpectedEnumCount = mkTest {
+            desired = 14;
+            outcome = length (attrNames enums);
+          };
+        };
       };
-    };
   }
