@@ -56,11 +56,7 @@
     function,
   }:
     if name != null
-    then
-      concatStringsSep "." [
-        name
-        function
-      ]
+    then concatStringsSep "." [name function]
     else if path != []
     then concatStringsSep "." (path ++ [function])
     else throw "mkRef: either `path` or `name` must be provided";
@@ -153,7 +149,9 @@
   in
     if signature == null || ex == null
     then "${message}\ninput: ${toJSON input}"
-    else "${message}\ninput: ${toJSON input}\nusage:\n <{info}> repl> :doc ${ref}\n <{type}> ${signature}\n <{demo}> ${ex}";
+    else "${message}\ninput: ${
+      toJSON input
+    }\nusage:\n <{info}> repl> :doc ${ref}\n <{type}> ${signature}\n <{demo}> ${ex}";
 
   /**
   Render a Nix value as a human-readable string, safe for all types.
@@ -166,15 +164,15 @@
   ```
   */
   renderDebugValue = value: let
-    t = typeOf value;
+    type = typeOf value;
   in
-    if t == "lambda"
+    if type == "lambda"
     then "<function>"
-    else if t == "path"
+    else if type == "path"
     then toString value
-    else if t == "string"
+    else if type == "string"
     then value
-    else if t == "null"
+    else if type == "null"
     then "null"
     else toJSON value;
 in
