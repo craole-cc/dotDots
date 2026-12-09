@@ -107,7 +107,7 @@
     mapAttrs (name: host: let
       specs = mkUsers {
         inherit host inputs;
-        modules = (modulesOf "home-manager").home;
+        modules = (modulesOf "nixos").homeModules;
         standalone = true;
       };
       names = attrNames specs;

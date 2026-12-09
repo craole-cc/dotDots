@@ -48,24 +48,11 @@
       (attrNames entries)
     )
   );
-  hermesSource = (inputs.hermes or inputs.hermes-agent).outPath;
-  provenance = pkgs.writeText "hermes-documentation-source.json" (__.strings.construction.toJSON {
-    repository = "https://github.com/NousResearch/hermes-agent";
-    revision = (inputs.hermes or inputs.hermes-agent).rev or null;
-    source = toString hermesSource;
-    documentation = "website/docs";
-    officialIndex = "https://hermes-agent.nousresearch.com/docs/llms.txt";
-    scope = "Complete pinned documentation tree; no runtime data or credentials.";
-  });
-  documentation = pkgs.runCommand "hermes-agent-docs-skill" {} ''
-    mkdir -p "$out/references"
-    cp -R ${./hermes-agent-docs}/. "$out/"
-    cp -R ${hermesSource}/website/docs "$out/references/upstream"
-    cp ${hermesSource}/LICENSE "$out/references/UPSTREAM-LICENSE"
-    cp ${provenance} "$out/references/SOURCE.json"
-  '';
+  hermesSource = null;
+  provenance = null;
+  documentation = null;
 in {
-  custom = local // {hermes-agent-docs = toString documentation;};
+  custom = local;
   curated = {
     default = ["gh-fix-ci" "gh-address-comments"];
     inherit (openai) source target;

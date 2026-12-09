@@ -156,4 +156,20 @@ _: {
     needsTerminal = true;
     categories = ["ai"];
   };
+
+  "open-bot" = {
+    aliases = ["openbot"];
+    package = {
+      source = "openbot";
+      attribute = "openbot";
+    };
+    names = {
+      package = "open-bot";
+      command = "open-bot";
+      title = "Open Bot";
+    };
+    exec = "open-bot";
+    needsTerminal = false;
+    categories = ["ai"];
+  };
 }

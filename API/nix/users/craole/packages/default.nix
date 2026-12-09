@@ -3,6 +3,7 @@ let
     "pi"
     "chatgpt"
     "claude-desktop"
+    "open-bot"
     "deepseek"
     # "hermes-desktop"
     "claude-code"
