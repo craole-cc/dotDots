@@ -611,7 +611,8 @@
       raw = source;
       flat =
         if isRegistry raw
-        then flatten raw
+        #? `flatten` here is the boolean flag, so reach for the module function
+        then sourceFlatten raw
         else raw;
     in {
       inherit raw flat;
