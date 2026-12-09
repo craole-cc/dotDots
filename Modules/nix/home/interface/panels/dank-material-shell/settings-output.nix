@@ -9,10 +9,12 @@
     animation = {
       duration = "animationDuration";
       motion = "motionEffect";
+      spring.bounce = "springBounce";
     };
     applications = {
       substitutions = "appIdSubstitutions";
     };
+    audio.stream.devices.show = "audioShowStreamDevices";
     avatar = {
       ring = "avatarRing";
     };
@@ -41,8 +43,12 @@
       enable = "blurEnabled";
       foreground.layers = "blurForegroundLayers";
     };
+    bluetooth.mpris.enable = "bluetoothMprisEnabled";
     buttons.color.mode = "buttonColorMode";
-    calendar.backend = "calendarBackend";
+    calendar = {
+      backend = "calendarBackend";
+      task.default.id = "defaultTaskCalendarId";
+    };
     clipboard = {
       filter.remember = "clipboardRememberTypeFilter";
       history = null;
@@ -64,9 +70,15 @@
     };
     corners.radius = "radiusStrength";
     cursor = "cursorSettings";
+    dash = {
+      options = "dashOptions";
+      tab.position = "dashTabPosition";
+      tabs = "dashTabs";
+    };
     displays = {
       preferred = "screenPreferences";
       profile.auto = "displayProfileAutoSelect";
+      snap.edge = "displaySnapToEdge";
     };
     dock.configs = "dockConfigs";
     focus = {
@@ -76,12 +88,15 @@
       };
     };
     fonts = {
+      display.family = "displayFontFamily";
       mono.family = "monoFontFamily";
       render = {
         quality = "textRenderQuality";
         type = "textRenderType";
       };
       sans.family = "fontFamily";
+      scale = "fontScale";
+      weight = "fontWeight";
     };
     frame = {
       bar = {
@@ -99,6 +114,7 @@
     greeter = {
       login.auto = "greeterAutoLogin";
       pam.external = "greeterPamExternallyManaged";
+      widgets = "greeterWidgetInstances";
     };
     hyprland = {
       glow = {
@@ -136,14 +152,29 @@
         folders = "dankLauncherV2IncludeFoldersInAll";
       };
       layer.overlay = "launcherUseOverlayLayer";
+      size = "dankLauncherV2Size";
       spotlight.sections = "spotlightSectionViewModes";
+      style = "launcherStyle";
       unload.close = "dankLauncherV2UnloadOnClose";
     };
     lock = {
       pam.external = "lockPamExternallyManaged";
+      show.power.actions = "lockScreenShowPowerActions";
       suspend = "lockBeforeSuspend";
+      widgets = "lockScreenWidgetInstances";
     };
     network.preferred = "networkPreference";
+    notepad = {
+      autosave = "notepadAutoSave";
+      default.mode = "notepadDefaultMode";
+      font.size = "notepadFontSize";
+      line.numbers = "notepadShowLineNumbers";
+      transparency = {
+        override = "notepadTransparencyOverride";
+        last.custom = "notepadLastCustomTransparency";
+      };
+      use.compositor.gap = "notepadUseCompositorGap";
+    };
     notifications = {
       compact = "notificationCompactMode";
       fonts = {
@@ -152,6 +183,7 @@
       };
       monitor.focused = "notificationFocusedMonitor";
       overlay.enable = "notificationOverlayEnabled";
+      popup.position = "notificationPopupPosition";
       timeout.bar = "notificationShowTimeoutBar";
     };
     opacity = {
@@ -184,9 +216,11 @@
     };
     scrolling = {
       bars.enable = "scrollbarsEnabled";
+      title.enable = "scrollTitleEnabled";
     };
     sounds = {
       enable = "soundsEnabled";
+      system.theme = "useSystemSoundTheme";
     };
     theme = {
       category = "currentThemeCategory";

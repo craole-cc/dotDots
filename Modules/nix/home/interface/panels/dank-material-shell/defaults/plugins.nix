@@ -1,4 +1,4 @@
-{
+_:{
   "dankGifSearch" = {
     "enabled" = true;
     "pasteUrlOnly" = true;

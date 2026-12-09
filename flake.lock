@@ -925,6 +925,22 @@
     },
     "nixpkgs_4": {
       "locked": {
+        "lastModified": 1792506237,
+        "narHash": "sha256-Q/8KLB6jNfpaUN1HAedE/u/Et9feE/zYSsutBLKrCFk=",
+        "owner": "NixOS",
+        "repo": "nixpkgs",
+        "rev": "5adc50831c259f87faeb09ddf930d43597197473",
+        "type": "github"
+      },
+      "original": {
+        "owner": "NixOS",
+        "ref": "nixpkgs-unstable",
+        "repo": "nixpkgs",
+        "type": "github"
+      }
+    },
+    "nixpkgs_5": {
+      "locked": {
         "lastModified": 1788316716,
         "narHash": "sha256-bc7rSpXIdn9QWGNqfWcPZWOhEVF8NoeAZkWq0XWnf/k=",
         "owner": "NixOS",
@@ -964,9 +980,27 @@
         "type": "github"
       }
     },
+    "openbot": {
+      "inputs": {
+        "nixpkgs": "nixpkgs_4"
+      },
+      "locked": {
+        "lastModified": 1796836845,
+        "narHash": "sha256-ZtUCmnil439wGo7i4o9CmhBnMvFXjPtXoqnHX25s0TQ=",
+        "owner": "nightly-labs",
+        "repo": "openbot",
+        "rev": "73f5826eb8a6a75275de980184007135b946dc7b",
+        "type": "github"
+      },
+      "original": {
+        "owner": "nightly-labs",
+        "repo": "openbot",
+        "type": "github"
+      }
+    },
     "pi": {
       "inputs": {
-        "nixpkgs": "nixpkgs_4",
+        "nixpkgs": "nixpkgs_5",
         "nixpkgs-darwin-x64": "nixpkgs-darwin-x64"
       },
       "locked": {
@@ -1126,6 +1160,7 @@
         "nixIndex": "nixIndex",
         "nixPackagesStable": "nixPackagesStable",
         "nixPackagesUnstable": "nixPackagesUnstable",
+        "openbot": "openbot",
         "pi": "pi",
         "rustOverlay": "rustOverlay",
         "secretsManager": "secretsManager",
