@@ -397,8 +397,9 @@
   /**
   Check whether a value can be converted to a string via `toString`.
 
-  Includes strings, paths, numbers, booleans, and attrsets with a `__toString`
-  or `outPath` attribute.
+  Delegates to nixpkgs `isConvertibleWithToString`. Strings, paths, numbers,
+  booleans and attrsets with a `__toString` or `outPath` attribute qualify, and
+  so do lists and `null`; functions and plain attrsets do not.
 
   # Type
   ```nix
@@ -411,6 +412,8 @@
   isStringConvertible 42          # => true
   isStringConvertible /etc/hosts  # => true
   isStringConvertible { a = 1; }  # => false
+  isStringConvertible null        # => true, since toString null is ""
+  isStringConvertible [ 1 2 ]     # => true, since toString renders "1 2"
   ```
   */
   isConvertible = lib.strings.isConvertibleWithToString;
@@ -436,10 +439,11 @@
   isLike = lib.strings.isStringLike;
 
   /**
-  Check whether a string is a valid POSIX filename component.
+  Check whether a string is a valid POSIX name.
 
-  A valid POSIX name contains only alphanumerics, hyphens, underscores, and dots,
-  and does not start with a hyphen.
+  A POSIX name starts with a letter or an underscore and continues with letters,
+  digits or underscores. Hyphens, dots, apostrophes and spaces are rejected, as
+  are leading digits.
 
   # Type
   ```nix
@@ -448,9 +452,12 @@
 
   # Examples
   ```nix
-  isPOSIX "foo-bar"   # => true
-  isPOSIX "foo bar"   # => false (space not allowed)
-  isPOSIX "-foo"      # => false (cannot start with hyphen)
+  isPOSIX "foo"       # => true
+  isPOSIX "foo_bar"   # => true
+  isPOSIX "foo-bar"   # => false, hyphens are not allowed
+  isPOSIX "foo.bar"   # => false, dots are not allowed
+  isPOSIX "foo bar"   # => false, spaces are not allowed
+  isPOSIX "1foo"      # => false, cannot start with a digit
   ```
   */
   isPOSIX = isValidPosixName;
@@ -677,8 +684,8 @@ in
           command = "isConvertible { a = 1; }";
           outcome = isConvertible {a = 1;};
         };
-        rejectsNull = mkTest {
-          desired = false;
+        acceptsNull = mkTest {
+          desired = true;
           command = "isConvertible null";
           outcome = isConvertible null;
         };
@@ -718,8 +725,8 @@ in
           command = ''isPOSIX "foo"'';
           outcome = isPOSIX "foo";
         };
-        detectsHyphenated = mkTest {
-          desired = true;
+        rejectsHyphenated = mkTest {
+          desired = false;
           command = ''isPOSIX "foo-bar"'';
           outcome = isPOSIX "foo-bar";
         };
@@ -728,8 +735,8 @@ in
           command = ''isPOSIX "foo_bar"'';
           outcome = isPOSIX "foo_bar";
         };
-        detectsDotted = mkTest {
-          desired = true;
+        rejectsDotted = mkTest {
+          desired = false;
           command = ''isPOSIX "foo.bar"'';
           outcome = isPOSIX "foo.bar";
         };
