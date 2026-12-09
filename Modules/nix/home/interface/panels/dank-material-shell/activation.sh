@@ -70,7 +70,7 @@ merge_json() (
 
   if [ -f "${target}" ]; then
     if ! ${jaq} --slurpfile overrides "${overrides}" --slurpfile defaults "${defaults}" \
-      '($defaults[0] * . * $overrides[0]) | if .currentThemeName == "dynamic" and ($overrides[0] | has("customThemeFile") | not) then .customThemeFile = $defaults[0].customThemeFile else . end' \
+      '($defaults[0] * . * $overrides[0]) | if .currentThemeName == "dynamic" and ($overrides[0] | has("customThemeFile") | not) then .customThemeFile = $defaults[0].customThemeFile else . end | if (.dankHooks.lightMode? // "" | test("^/nix/store/[^/]+-dms-icon-theme-hook$")) and ($overrides[0].dankHooks.lightMode? == null) then del(.dankHooks.lightMode) else . end' \
       "${target}" > "${target_tmp}"; then
       ${rmf} "${target_tmp}"
       ${gum_log_error} "Failed to merge DMS settings: ${target}" >&2
