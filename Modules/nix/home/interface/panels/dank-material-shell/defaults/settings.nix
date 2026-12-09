@@ -1,4 +1,487 @@
-{
+let
+  # Tunables  change a value here and it propagates everywhere it is used.
+  # Colours
+  accent = "primary";
+  surface = "surfaceText";
+  shadowColor = "#000000";
+
+  # Scale
+  maximiseWidgetIcons = true;
+  maximiseWidgetText = true;
+  fontScale = 1;
+  iconScale = 1.2;
+
+  # Shared
+  screens = ["all"];
+  transparency = 1;
+  borderThickness = 1;
+
+  # Bar geometry
+  barSpacing = 0;
+  barInnerPadding = -8;
+  barBottomGap = 0;
+  barWidgetPadding = 8;
+  gothRadius = 32;
+  popupGap = 4;
+
+  # Bar border / outline
+  barBorderOpacity = 0.25;
+  barOutlineColor = accent;
+  barOutlineOpacity = 1;
+
+  # Bar behaviour
+  autoHideDelay = 250;
+  hoverPopoutDelay = 150;
+  scrollX = "focusWindow";
+  scrollY = "workspace";
+
+  # Bar shadow
+  shadowOpacity = 60;
+
+  # Main bar specifics
+  mainOutlineColor = surface;
+  mainOutlineOpacity = 0.28;
+  islandCornerRadius = 34;
+  middleClick = "spotlight";
+
+  # Opacity
+  floatingBackgroundOpacity = 0.85;
+  floatingForegroundOpacity = 0.90;
+  popupOpacity = 0.85;
+
+  # Dock
+  dockIconSize = 32;
+  dockSpacing = 10;
+  dockBorderOpacity = 1;
+  dockBorderThickness = 3;
+  dockMagnificationScale = 170;
+
+  # Controls
+  controlColumns = 6;
+
+  # Helpers
+  on = id: extra:
+    {
+      inherit id;
+      enabled = true;
+    }
+    // extra;
+  off = id: {
+    inherit id;
+    enabled = false;
+  };
+  simple = id: on id {};
+  trigger = trigger: {inherit trigger;};
+  dockWidget = id: widgetId: {
+    enabled = true;
+    inherit id widgetId;
+  };
+
+  tile = {
+    id,
+    col,
+    row,
+    w,
+    small ? true,
+  }:
+    {
+      inherit id col row w;
+      enabled = true;
+      h = 1;
+    }
+    // (
+      if small
+      then {small = true;}
+      else {}
+    );
+
+  # Bars
+  bar2Id = "bar1789057563774";
+  bar3Id = "bar1789058160987";
+  bar4Id = "bar1789058162218";
+
+  backupDefaults = {
+    shadowIntensity = 0;
+    squareCorners = true;
+    attachToScreenEdge = false;
+    gothCornersEnabled = false;
+    borderEnabled = false;
+  };
+
+  # Shared by all four bars.
+  barDefaults = {
+    enabled = true;
+    screenPreferences = screens;
+    showOnLastDisplay = false;
+    leftWidgets = [];
+    centerWidgets = [];
+    rightWidgets = [];
+
+    spacing = barSpacing;
+    innerPadding = barInnerPadding;
+    bottomGap = barBottomGap;
+    widgetPadding = barWidgetPadding;
+    inherit transparency;
+    widgetTransparency = transparency;
+    squareCorners = false;
+    noBackground = true;
+    attachToScreenEdge = false;
+    inherit maximiseWidgetIcons maximiseWidgetText fontScale iconScale;
+
+    gothCornersEnabled = false;
+    gothCornerRadiusOverride = true;
+    gothCornerRadiusValue = gothRadius;
+
+    borderEnabled = false;
+    borderColor = surface;
+    borderOpacity = barBorderOpacity;
+    inherit borderThickness;
+    widgetOutlineEnabled = false;
+    widgetOutlineColor = barOutlineColor;
+    widgetOutlineOpacity = barOutlineOpacity;
+    widgetOutlineThickness = borderThickness;
+
+    autoHide = false;
+    autoHideStrict = true;
+    inherit autoHideDelay;
+    showOnWindowsOpen = true;
+    openOnOverview = false;
+    visible = true;
+    maximizeDetection = true;
+    useOverlayLayer = false;
+
+    popupGapsAuto = true;
+    popupGapsManual = popupGap;
+    hoverPopouts = true;
+    scrollEnabled = true;
+    scrollXBehavior = scrollX;
+    scrollYBehavior = scrollY;
+
+    shadowIntensity = 0;
+    inherit shadowOpacity;
+    shadowColorMode = "text";
+    shadowCustomColor = shadowColor;
+
+    followInterfaceStyle = true;
+    widgetFollowInterfaceStyle = false;
+  };
+
+  # Extra defaults shared by bars 2-4.
+  secondaryDefaults = {
+    autoHide = true;
+    followInterfaceStyle = false;
+    inherit hoverPopoutDelay;
+    shadowDirectionMode = "inherit";
+    shadowDirection = "top";
+  };
+
+  mkBar = id: name: overrides: barDefaults // {inherit id name;} // overrides;
+  mkSecondaryBar = id: name: overrides:
+    mkBar id name (secondaryDefaults // overrides);
+
+  # ── Widget groups ──────────────────────────────────────────────────────────
+  monitorWidgets = [
+    (on "cpuUsage" {minimumWidth = true;})
+    (on "cpuTemp" {minimumWidth = true;})
+    (on "memUsage" {
+      minimumWidth = true;
+      showInGb = false;
+    })
+    (on "diskUsage" {
+      mountPath = "/";
+      diskUsageMode = 0;
+      showMountPath = true;
+      minimumWidth = true;
+    })
+    (simple "network_speed_monitor")
+    (simple "nixMonitor")
+  ];
+
+  controlCenterButton = on "controlCenterButton" {
+    showNetworkIcon = true;
+    showBluetoothIcon = true;
+    showAudioIcon = true;
+    showAudioPercent = false;
+    showVpnIcon = true;
+    showBrightnessIcon = false;
+    showBrightnessPercent = false;
+    showMicIcon = false;
+    showMicPercent = true;
+    showBatteryIcon = false;
+    showPrinterIcon = false;
+    showScreenSharingIcon = true;
+    showIdleInhibitorIcon = false;
+    showDoNotDisturbIcon = false;
+    controlCenterGroupOrder = [
+      "network"
+      "vpn"
+      "bluetooth"
+      "audio"
+      "microphone"
+      "brightness"
+      "battery"
+      "printer"
+      "screenSharing"
+      "idleInhibitor"
+      "doNotDisturb"
+    ];
+  };
+
+  systemTray = on "systemTray" {
+    trayAutoOverflow = false;
+    trayIconSpacing = 2;
+    trayUseInlineExpansion = false;
+    trayMaxVisibleItems = 0;
+  };
+
+  workspaceSwitcher = on "workspaceSwitcher" {
+    showWorkspaceApps = true;
+    maxWorkspaceIcons = 2;
+    workspaceAppIconSizeOffset = 1;
+    groupActiveWorkspaceApps = true;
+    workspaceFollowFocus = true;
+    showOccupiedWorkspacesOnly = true;
+    reverseScrolling = true;
+    workspaceColorMode = "primaryContainer";
+    workspaceUnfocusedColorMode = "s";
+  };
+
+  focusedWindow = on "focusedWindow" {
+    focusedWindowCompactMode = false;
+    focusedWindowSize = 1;
+  };
+
+  batteryDetailed = on "battery" {
+    showBatteryPercent = true;
+    showBatteryPercentOnlyOnBattery = true;
+    showBatteryTime = false;
+    showBatteryTimeOnlyOnBattery = false;
+    batteryPillPercentSign = false;
+  };
+
+  # ── The bars themselves ────────────────────────────────────────────────────
+  mainBar = mkBar "default" "Main Bar" {
+    position = 0;
+    showOnLastDisplay = true;
+    leftWidgets = [focusedWindow workspaceSwitcher];
+    centerWidgets = map simple ["music" "clock" "weather"];
+    rightWidgets = [
+      (simple "capsLockIndicator")
+      (simple "privacyIndicator")
+      (off "developerUtilities")
+      systemTray
+      (off "colorPicker")
+      (simple "clipboard")
+      (simple "notificationButton")
+      controlCenterButton
+    ];
+    widgetOutlineColor = mainOutlineColor;
+    widgetOutlineOpacity = mainOutlineOpacity;
+
+    islandHomeCompactTight = false;
+    inherit islandCornerRadius;
+    islandHighContrast = false;
+    islandNotificationExpand = true;
+    islandNotificationBadgeClearOnOpen = true;
+    islandSatelliteBackground = false;
+    clickThrough = false;
+    clickActionFollowMouse = true;
+    middleClickAction = middleClick;
+  };
+
+  bar2 = mkSecondaryBar bar2Id "Bar 2" {
+    enabled = false;
+    position = 3;
+    centerWidgets = [(simple "battery")] ++ monitorWidgets;
+  };
+
+  bar3 = mkSecondaryBar bar3Id "Bar 3" {
+    inherit maximiseWidgetIcons maximiseWidgetText fontScale iconScale;
+    enabled = true;
+    position = 1;
+    leftWidgets = [(simple "music")];
+    rightWidgets = [
+      (on "capsLockIndicator" {})
+      (on "privacyIndicator" {})
+      (on "notificationButton" {})
+      (on "systemTray" {trayAutoOverflow = false;})
+      (on "notepadButton" {})
+      (off "wallpaperDiscovery")
+      (simple "screenRecorder")
+      (simple "clipboard")
+      (simple "showDesktop")
+    ];
+  };
+
+  bar4 = mkSecondaryBar bar4Id "Bar 4" {
+    position = 2;
+    autoHide = false;
+    followInterfaceStyle = true;
+    islandFloating = false;
+    centerWidgets =
+      [(on "clock" {}) (on "weather" {}) batteryDetailed]
+      ++ monitorWidgets;
+    rightWidgets = [
+      # (off "wallpaperDiscovery" {})
+      (simple "colorPicker")
+      (on "developerUtilities" {})
+      (on "notepadButton" {})
+    ];
+  };
+
+  # Control centre
+  controlTiles = [
+    (tile {
+      id = "user";
+      col = 0;
+      row = 0;
+      w = 4;
+      small = false;
+    })
+    (tile {
+      id = "settings";
+      col = 4;
+      row = 0;
+      w = 1;
+    })
+    (tile {
+      id = "power";
+      col = 5;
+      row = 0;
+      w = 1;
+    })
+    (tile {
+      id = "bluetooth";
+      col = 0;
+      row = 1;
+      w = 3;
+    })
+    (tile {
+      id = "audioOutput";
+      col = 3;
+      row = 1;
+      w = 3;
+    })
+    (tile {
+      id = "wifi";
+      col = 0;
+      row = 2;
+      w = 3;
+    })
+    (tile {
+      id = "audioInput";
+      col = 3;
+      row = 2;
+      w = 3;
+    })
+    (tile {
+      id = "darkMode";
+      col = 0;
+      row = 3;
+      w = 1;
+    })
+    (tile {
+      id = "plugin_screenRecorder";
+      col = 1;
+      row = 3;
+      w = 1;
+    })
+    (tile {
+      id = "plugin_dmsScreenshot";
+      col = 2;
+      row = 3;
+      w = 1;
+    })
+    (tile {
+      id = "builtin_tailscale";
+      col = 3;
+      row = 3;
+      w = 3;
+    })
+    (tile {
+      id = "edit";
+      col = 0;
+      row = 4;
+      w = 1;
+    })
+    (tile {
+      id = "idleInhibitor";
+      col = 1;
+      row = 4;
+      w = 1;
+    })
+    (tile {
+      id = "doNotDisturb";
+      col = 2;
+      row = 4;
+      w = 1;
+    })
+    (tile {
+      id = "plugin_dankKDEConnect";
+      col = 3;
+      row = 4;
+      w = 3;
+    })
+  ];
+
+  # Dock
+  dockMain = {
+    id = "dock";
+    name = "Dock";
+    enabled = true;
+    screenPreferences = screens;
+    showOnLastDisplay = true;
+    position = 1;
+    mode = "compact";
+    taskbarAlign = "center";
+    widgetExpansion = "popout";
+    iconSize = dockIconSize;
+    spacing = dockSpacing;
+    itemSpacing = dockSpacing;
+    margin = 0;
+    bottomGap = 0;
+    inherit transparency;
+    followInterfaceStyle = true;
+    autoHide = false;
+    smartAutoHide = true;
+    useOverlayLayer = true;
+    editOnRightClick = false;
+    showOnFullscreen = true;
+    openOnOverview = false;
+    groupByApp = true;
+    separatePinnedAndRunningApps = false;
+    restoreSpecialWorkspaceOnClick = true;
+    isolateDisplays = false;
+    indicatorStyle = "circle";
+    borderEnabled = false;
+    borderColor = surface;
+    borderOpacity = dockBorderOpacity;
+    borderThickness = dockBorderThickness;
+    launcherEnabled = true;
+    launcherLogoMode = "os";
+    launcherLogoCustomPath = "";
+    launcherLogoColorOverride = "";
+    launcherLogoSizeOffset = 0;
+    launcherLogoBrightness = 0.5;
+    launcherLogoContrast = 1;
+    maxVisibleApps = 0;
+    maxVisibleRunningApps = 0;
+    showOverflowBadge = true;
+    showTrash = true;
+    trashFileManager = "default";
+    trashCustomCommand = "";
+    magnification = false;
+    magnificationScale = dockMagnificationScale;
+    magnificationProfile = "parabolic";
+    magnificationExpand = false;
+    order = [];
+    widgets = [
+      (dockWidget "dock_launcher" "dockLauncher")
+      (dockWidget "dock_apps" "appsDock")
+      (dockWidget "dock_trash" "dockTrash")
+    ];
+  };
+in {
   animation = {
     duration = 200;
     motion = 2;
@@ -10,525 +493,15 @@
       type = "contains";
     }
   ];
-  avatar = {
-    ring = "primary";
-  };
+  avatar.ring = accent;
   bars = {
     backups = {
-      default = {
-        shadowIntensity = 0;
-        squareCorners = true;
-        attachToScreenEdge = false;
-        gothCornersEnabled = false;
-        borderEnabled = false;
-      };
-      bar1789057563774 = {
-        shadowIntensity = 0;
-        squareCorners = true;
-        attachToScreenEdge = false;
-        gothCornersEnabled = false;
-        borderEnabled = false;
-      };
-      bar1789058160987 = {
-        shadowIntensity = 0;
-        squareCorners = true;
-        attachToScreenEdge = false;
-        gothCornersEnabled = false;
-        borderEnabled = false;
-      };
-      bar1789058162218 = {
-        shadowIntensity = 0;
-        squareCorners = true;
-        attachToScreenEdge = false;
-        gothCornersEnabled = false;
-        borderEnabled = false;
-      };
+      default = backupDefaults;
+      ${bar2Id} = backupDefaults;
+      ${bar3Id} = backupDefaults;
+      ${bar4Id} = backupDefaults;
     };
-    configs = [
-      {
-        id = "default";
-        name = "Main Bar";
-        enabled = true;
-        position = 0;
-        screenPreferences = ["all"];
-        showOnLastDisplay = true;
-        leftWidgets = [
-          {
-            id = "focusedWindow";
-            enabled = true;
-            focusedWindowCompactMode = false;
-            focusedWindowSize = 1;
-          }
-          {
-            id = "workspaceSwitcher";
-            enabled = true;
-            showWorkspaceApps = true;
-            maxWorkspaceIcons = 2;
-            workspaceAppIconSizeOffset = 1;
-            groupActiveWorkspaceApps = true;
-            workspaceFollowFocus = true;
-            showOccupiedWorkspacesOnly = true;
-            reverseScrolling = true;
-            workspaceColorMode = "primaryContainer";
-            workspaceUnfocusedColorMode = "s";
-          }
-        ];
-        centerWidgets = [
-          {
-            id = "music";
-            enabled = true;
-          }
-          {
-            id = "clock";
-            enabled = true;
-          }
-          {
-            id = "weather";
-            enabled = true;
-          }
-        ];
-        rightWidgets = [
-          {
-            id = "capsLockIndicator";
-            enabled = true;
-          }
-          {
-            id = "privacyIndicator";
-            enabled = true;
-          }
-          {
-            id = "developerUtilities";
-            enabled = false;
-          }
-          {
-            id = "systemTray";
-            enabled = true;
-            trayAutoOverflow = false;
-            trayIconSpacing = 2;
-            trayUseInlineExpansion = false;
-            trayMaxVisibleItems = 0;
-          }
-          {
-            id = "colorPicker";
-            enabled = false;
-          }
-          {
-            id = "clipboard";
-            enabled = true;
-          }
-          {
-            id = "notificationButton";
-            enabled = true;
-          }
-          {
-            id = "controlCenterButton";
-            enabled = true;
-            showNetworkIcon = true;
-            showBluetoothIcon = true;
-            showAudioIcon = true;
-            showAudioPercent = false;
-            showVpnIcon = true;
-            showBrightnessIcon = false;
-            showBrightnessPercent = false;
-            showMicIcon = false;
-            showMicPercent = true;
-            showBatteryIcon = false;
-            showPrinterIcon = false;
-            showScreenSharingIcon = true;
-            showIdleInhibitorIcon = false;
-            showDoNotDisturbIcon = false;
-            controlCenterGroupOrder = [
-              "network"
-              "vpn"
-              "bluetooth"
-              "audio"
-              "microphone"
-              "brightness"
-              "battery"
-              "printer"
-              "screenSharing"
-              "idleInhibitor"
-              "doNotDisturb"
-            ];
-          }
-        ];
-        spacing = 0;
-        innerPadding = -8;
-        bottomGap = 0;
-        transparency = 1;
-        widgetTransparency = 1;
-        squareCorners = false;
-        noBackground = true;
-        maximiseWidgetIcons = true;
-        maximiseWidgetText = true;
-        widgetPadding = 8;
-        gothCornersEnabled = false;
-        gothCornerRadiusOverride = true;
-        gothCornerRadiusValue = 32;
-        borderEnabled = false;
-        borderColor = "surfaceText";
-        borderOpacity = 0.25;
-        borderThickness = 1;
-        widgetOutlineEnabled = false;
-        widgetOutlineColor = "surfaceText";
-        widgetOutlineOpacity = 0.28;
-        widgetOutlineThickness = 1;
-        fontScale = 1;
-        iconScale = 1;
-        autoHide = false;
-        autoHideDelay = 250;
-        showOnWindowsOpen = true;
-        openOnOverview = false;
-        visible = true;
-        popupGapsAuto = true;
-        popupGapsManual = 4;
-        maximizeDetection = true;
-        scrollEnabled = true;
-        scrollXBehavior = "focusWindow";
-        scrollYBehavior = "workspace";
-        shadowIntensity = 0;
-        shadowOpacity = 60;
-        shadowColorMode = "text";
-        shadowCustomColor = "#000000";
-        clickThrough = false;
-        useOverlayLayer = false;
-        autoHideStrict = true;
-        hoverPopouts = true;
-        islandHomeCompactTight = false;
-        islandCornerRadius = 34;
-        islandHighContrast = false;
-        islandNotificationExpand = true;
-        islandNotificationBadgeClearOnOpen = true;
-        islandSatelliteBackground = false;
-        attachToScreenEdge = false;
-        followInterfaceStyle = true;
-        widgetFollowInterfaceStyle = false;
-        clickActionFollowMouse = true;
-        middleClickAction = "spotlight";
-      }
-      {
-        id = "bar1789057563774";
-        name = "Bar 2";
-        enabled = false;
-        position = 3;
-        screenPreferences = ["all"];
-        showOnLastDisplay = false;
-        leftWidgets = [];
-        centerWidgets = [
-          {
-            id = "battery";
-            enabled = true;
-          }
-          {
-            id = "cpuUsage";
-            enabled = true;
-            minimumWidth = true;
-          }
-          {
-            id = "cpuTemp";
-            enabled = true;
-            minimumWidth = true;
-          }
-          {
-            id = "memUsage";
-            enabled = true;
-            minimumWidth = true;
-            showInGb = false;
-          }
-          {
-            id = "diskUsage";
-            enabled = true;
-            mountPath = "/";
-            diskUsageMode = 0;
-            showMountPath = true;
-            minimumWidth = true;
-          }
-          {
-            id = "network_speed_monitor";
-            enabled = true;
-          }
-          {
-            id = "nixMonitor";
-            enabled = true;
-          }
-        ];
-        rightWidgets = [];
-        spacing = 0;
-        innerPadding = -8;
-        bottomGap = 0;
-        transparency = 1;
-        widgetTransparency = 1;
-        squareCorners = false;
-        noBackground = true;
-        gothCornersEnabled = false;
-        gothCornerRadiusOverride = true;
-        gothCornerRadiusValue = 32;
-        borderEnabled = false;
-        borderColor = "surfaceText";
-        borderOpacity = 0.25;
-        borderThickness = 1;
-        widgetOutlineEnabled = false;
-        widgetOutlineColor = "primary";
-        widgetOutlineOpacity = 1;
-        widgetOutlineThickness = 1;
-        widgetPadding = 8;
-        maximiseWidgetIcons = true;
-        maximiseWidgetText = true;
-        fontScale = 1;
-        iconScale = 1;
-        autoHide = true;
-        autoHideStrict = true;
-        autoHideDelay = 250;
-        showOnWindowsOpen = true;
-        openOnOverview = false;
-        visible = true;
-        popupGapsAuto = true;
-        popupGapsManual = 4;
-        maximizeDetection = true;
-        useOverlayLayer = false;
-        scrollEnabled = true;
-        scrollXBehavior = "focusWindow";
-        scrollYBehavior = "workspace";
-        hoverPopouts = true;
-        hoverPopoutDelay = 150;
-        shadowIntensity = 0;
-        shadowOpacity = 60;
-        shadowDirectionMode = "inherit";
-        shadowDirection = "top";
-        shadowColorMode = "text";
-        shadowCustomColor = "#000000";
-        attachToScreenEdge = false;
-        followInterfaceStyle = false;
-        widgetFollowInterfaceStyle = false;
-      }
-      {
-        id = "bar1789058160987";
-        name = "Bar 3";
-        enabled = false;
-        position = 1;
-        screenPreferences = ["all"];
-        showOnLastDisplay = false;
-        leftWidgets = [
-          {
-            id = "music";
-            enabled = true;
-          }
-        ];
-        centerWidgets = [];
-        rightWidgets = [
-          {
-            id = "capsLockIndicator";
-            enabled = false;
-          }
-          {
-            id = "privacyIndicator";
-            enabled = false;
-          }
-          {
-            id = "notificationButton";
-            enabled = false;
-          }
-          {
-            id = "systemTray";
-            enabled = false;
-            trayAutoOverflow = false;
-          }
-          {
-            id = "notepadButton";
-            enabled = false;
-          }
-          {
-            id = "wallpaperDiscovery";
-            enabled = false;
-          }
-          {
-            id = "screenRecorder";
-            enabled = true;
-          }
-          {
-            id = "clipboard";
-            enabled = true;
-          }
-          {
-            id = "showDesktop";
-            enabled = true;
-          }
-        ];
-        spacing = 0;
-        innerPadding = -8;
-        bottomGap = 0;
-        transparency = 1;
-        widgetTransparency = 1;
-        squareCorners = false;
-        noBackground = true;
-        gothCornersEnabled = false;
-        gothCornerRadiusOverride = true;
-        gothCornerRadiusValue = 32;
-        borderEnabled = false;
-        borderColor = "surfaceText";
-        borderOpacity = 0.25;
-        borderThickness = 1;
-        widgetOutlineEnabled = false;
-        widgetOutlineColor = "primary";
-        widgetOutlineOpacity = 1;
-        widgetOutlineThickness = 1;
-        widgetPadding = 8;
-        maximiseWidgetIcons = true;
-        maximiseWidgetText = true;
-        fontScale = 1;
-        iconScale = 1;
-        autoHide = true;
-        autoHideStrict = true;
-        autoHideDelay = 250;
-        showOnWindowsOpen = true;
-        openOnOverview = false;
-        visible = true;
-        popupGapsAuto = true;
-        popupGapsManual = 4;
-        maximizeDetection = true;
-        useOverlayLayer = false;
-        scrollEnabled = true;
-        scrollXBehavior = "focusWindow";
-        scrollYBehavior = "workspace";
-        hoverPopouts = true;
-        hoverPopoutDelay = 150;
-        shadowIntensity = 0;
-        shadowOpacity = 60;
-        shadowDirectionMode = "inherit";
-        shadowDirection = "top";
-        shadowColorMode = "text";
-        shadowCustomColor = "#000000";
-        attachToScreenEdge = false;
-        followInterfaceStyle = false;
-        widgetFollowInterfaceStyle = false;
-      }
-      {
-        id = "bar1789058162218";
-        name = "Bar 4";
-        enabled = true;
-        position = 2;
-        screenPreferences = ["all"];
-        showOnLastDisplay = false;
-        leftWidgets = [];
-        centerWidgets = [
-          {
-            id = "clock";
-            enabled = false;
-          }
-          {
-            id = "weather";
-            enabled = false;
-          }
-          {
-            id = "battery";
-            enabled = true;
-            showBatteryPercent = true;
-            showBatteryPercentOnlyOnBattery = false;
-            showBatteryTime = false;
-            showBatteryTimeOnlyOnBattery = false;
-            batteryPillPercentSign = false;
-          }
-          {
-            id = "cpuUsage";
-            enabled = true;
-            minimumWidth = true;
-          }
-          {
-            id = "cpuTemp";
-            enabled = true;
-            minimumWidth = true;
-          }
-          {
-            id = "memUsage";
-            enabled = true;
-            minimumWidth = true;
-            showInGb = false;
-          }
-          {
-            id = "diskUsage";
-            enabled = true;
-            mountPath = "/";
-            diskUsageMode = 0;
-            showMountPath = true;
-            minimumWidth = true;
-          }
-          {
-            id = "network_speed_monitor";
-            enabled = true;
-          }
-          {
-            id = "nixMonitor";
-            enabled = true;
-          }
-        ];
-        rightWidgets = [
-          {
-            id = "wallpaperDiscovery";
-            enabled = false;
-          }
-          {
-            id = "colorPicker";
-            enabled = true;
-          }
-          {
-            id = "developerUtilities";
-            enabled = false;
-          }
-          {
-            id = "notepadButton";
-            enabled = false;
-          }
-        ];
-        spacing = 0;
-        innerPadding = -8;
-        bottomGap = 0;
-        transparency = 1;
-        widgetTransparency = 1;
-        squareCorners = false;
-        noBackground = true;
-        gothCornersEnabled = false;
-        gothCornerRadiusOverride = true;
-        gothCornerRadiusValue = 32;
-        borderEnabled = false;
-        borderColor = "surfaceText";
-        borderOpacity = 0.25;
-        borderThickness = 1;
-        widgetOutlineEnabled = false;
-        widgetOutlineColor = "primary";
-        widgetOutlineOpacity = 1;
-        widgetOutlineThickness = 1;
-        widgetPadding = 8;
-        maximiseWidgetIcons = true;
-        maximiseWidgetText = true;
-        fontScale = 1;
-        iconScale = 1;
-        autoHide = false;
-        autoHideStrict = true;
-        autoHideDelay = 250;
-        showOnWindowsOpen = true;
-        openOnOverview = false;
-        visible = true;
-        popupGapsAuto = true;
-        popupGapsManual = 4;
-        maximizeDetection = true;
-        useOverlayLayer = false;
-        scrollEnabled = true;
-        scrollXBehavior = "focusWindow";
-        scrollYBehavior = "workspace";
-        hoverPopouts = true;
-        hoverPopoutDelay = 150;
-        shadowIntensity = 0;
-        shadowOpacity = 60;
-        shadowDirectionMode = "inherit";
-        shadowDirection = "top";
-        shadowColorMode = "text";
-        shadowCustomColor = "#000000";
-        islandFloating = false;
-        attachToScreenEdge = false;
-        followInterfaceStyle = true;
-        widgetFollowInterfaceStyle = false;
-      }
-    ];
+    configs = [mainBar bar2 bar3 bar4];
     padding = {
       shared = 0;
       sync = true;
@@ -551,7 +524,7 @@
     enable = true;
     foreground.layers = false;
   };
-  buttons.color.mode = "primary";
+  buttons.color.mode = accent;
   clipboard = {
     filter.remember = true;
     history = import ./clipboard.nix;
@@ -567,144 +540,9 @@
   };
   config.version = 42;
   controls = {
-    columns = 6;
-    tiles.color.mode = "primary";
-    widgets = [
-      {
-        col = 0;
-        enabled = true;
-        h = 1;
-        id = "user";
-        row = 0;
-        w = 4;
-      }
-      {
-        col = 4;
-        enabled = true;
-        h = 1;
-        id = "settings";
-        row = 0;
-        small = true;
-        w = 1;
-      }
-      {
-        col = 5;
-        enabled = true;
-        h = 1;
-        id = "power";
-        row = 0;
-        small = true;
-        w = 1;
-      }
-      {
-        col = 0;
-        enabled = true;
-        h = 1;
-        id = "wifi";
-        row = 2;
-        small = true;
-        w = 3;
-      }
-      {
-        col = 0;
-        enabled = true;
-        h = 1;
-        id = "bluetooth";
-        row = 1;
-        small = true;
-        w = 3;
-      }
-      {
-        col = 0;
-        enabled = true;
-        h = 1;
-        id = "darkMode";
-        row = 3;
-        small = true;
-        w = 1;
-      }
-      {
-        col = 1;
-        enabled = true;
-        h = 1;
-        id = "idleInhibitor";
-        row = 4;
-        small = true;
-        w = 1;
-      }
-      {
-        col = 3;
-        enabled = true;
-        h = 1;
-        id = "builtin_tailscale";
-        row = 3;
-        small = true;
-        w = 3;
-      }
-      {
-        col = 3;
-        enabled = true;
-        h = 1;
-        id = "plugin_dankKDEConnect";
-        row = 4;
-        small = true;
-        w = 3;
-      }
-      {
-        col = 2;
-        enabled = true;
-        h = 1;
-        id = "doNotDisturb";
-        row = 4;
-        small = true;
-        w = 1;
-      }
-      {
-        col = 0;
-        enabled = true;
-        h = 1;
-        id = "edit";
-        row = 4;
-        small = true;
-        w = 1;
-      }
-      {
-        col = 2;
-        enabled = true;
-        h = 1;
-        id = "plugin_dmsScreenshot";
-        row = 3;
-        small = true;
-        w = 1;
-      }
-      {
-        col = 1;
-        enabled = true;
-        h = 1;
-        id = "plugin_screenRecorder";
-        row = 3;
-        small = true;
-        w = 1;
-      }
-      {
-        id = "audioOutput";
-        enabled = true;
-        w = 3;
-        h = 1;
-        col = 3;
-        row = 1;
-        small = true;
-      }
-      {
-        id = "audioInput";
-        enabled = true;
-        w = 3;
-        h = 1;
-        col = 3;
-        row = 2;
-        small = true;
-      }
-    ];
+    columns = controlColumns;
+    tiles.color.mode = accent;
+    widgets = controlTiles;
   };
   corners.radius = 0;
   cursor = {
@@ -719,91 +557,16 @@
       hideOnTouch = true;
       inactiveTimeout = 2;
     };
-    dwl = {
-      cursorHideTimeout = 0;
-    };
+    dwl.cursorHideTimeout = 0;
   };
   displays = {
-    preferred = {
-      wallpaper = ["all"];
-    };
+    preferred.wallpaper = screens;
     profile.auto = true;
   };
-  dock.configs = [
-    {
-      id = "dock";
-      name = "Dock";
-      enabled = true;
-      screenPreferences = ["all"];
-      showOnLastDisplay = true;
-      position = 1;
-      mode = "compact";
-      taskbarAlign = "center";
-      widgetExpansion = "popout";
-      iconSize = 42;
-      spacing = 8;
-      itemSpacing = 8;
-      margin = 0;
-      bottomGap = 0;
-      transparency = 1;
-      followInterfaceStyle = true;
-      autoHide = false;
-      smartAutoHide = true;
-      useOverlayLayer = true;
-      editOnRightClick = false;
-      showOnFullscreen = true;
-      openOnOverview = false;
-      groupByApp = true;
-      separatePinnedAndRunningApps = false;
-      restoreSpecialWorkspaceOnClick = true;
-      isolateDisplays = false;
-      indicatorStyle = "circle";
-      borderEnabled = false;
-      borderColor = "surfaceText";
-      borderOpacity = 1;
-      borderThickness = 3;
-      launcherEnabled = true;
-      launcherLogoMode = "os";
-      launcherLogoCustomPath = "";
-      launcherLogoColorOverride = "";
-      launcherLogoSizeOffset = 0;
-      launcherLogoBrightness = 0.5;
-      launcherLogoContrast = 1;
-      maxVisibleApps = 0;
-      maxVisibleRunningApps = 0;
-      showOverflowBadge = true;
-      showTrash = true;
-      trashFileManager = "default";
-      trashCustomCommand = "";
-      magnification = false;
-      magnificationScale = 130;
-      magnificationProfile = "parabolic";
-      magnificationExpand = false;
-      order = [];
-      widgets = [
-        {
-          enabled = true;
-          id = "dock_launcher";
-          widgetId = "dockLauncher";
-        }
-        {
-          enabled = true;
-          id = "dock_apps";
-          widgetId = "appsDock";
-        }
-        {
-          enabled = true;
-          id = "dock_trash";
-          widgetId = "dockTrash";
-        }
-      ];
-    }
-  ];
-  focus = {
-    ring = {
-      enable = false;
-      width = 1.5;
-    };
+  dock.configs = [dockMain];
+  focus.ring = {
+    enable = false;
+    width = 1.5;
   };
   fonts = {
     mono.family = "Monospace";
@@ -859,18 +622,14 @@
   };
   launcher = {
     border.enable = true;
-    drawer.sections = {
-      apps = "tile";
-    };
+    drawer.sections.apps = "tile";
     grid.columns = 3;
     include = {
       files = true;
       folders = true;
     };
     layer.overlay = true;
-    spotlight.sections = {
-      apps = "tile";
-    };
+    spotlight.sections.apps = "tile";
     unload.close = true;
   };
   lock = {
@@ -890,13 +649,13 @@
   };
   opacity = {
     floating = {
-      background = 0.75;
-      foreground = 0.85;
+      background = floatingBackgroundOpacity;
+      foreground = floatingForegroundOpacity;
       layers = true;
       sync = false;
     };
     foreground = 1;
-    popup = 0.75;
+    popup = popupOpacity;
   };
   osd = {
     media.enable = true;
@@ -906,18 +665,10 @@
     workspace.enable = true;
   };
   plugins.builtin = {
-    dms_settings_search = {
-      trigger = "?";
-    };
-    dms_clipboard_search = {
-      trigger = "cb";
-    };
-    dms_power = {
-      trigger = "pw";
-    };
-    dms_qr_generator = {
-      trigger = "qrg";
-    };
+    dms_settings_search = trigger "?";
+    dms_clipboard_search = trigger "cb";
+    dms_power = trigger "pw";
+    dms_qr_generator = trigger "qrg";
   };
   power = {
     ac.lock.timeout = 1800;

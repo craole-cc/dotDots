@@ -299,6 +299,12 @@
       type = "github";
       inputs.nixpkgs.follows = "nixPackagesUnstable";
     };
+    openbot = {
+      repo = "openbot";
+      owner = "nightly-labs";
+      type = "github";
+      # inputs.nixpkgs.follows = "nixPackagesUnstable";
+    };
     pi = {
       ref = "stable";
       repo = "pi";
