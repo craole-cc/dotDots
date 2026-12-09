@@ -26,16 +26,10 @@
         ;
     };
     exports = {
-      local =
-        functions
-        // {
-          inherit data;
-        };
+      local = functions // {inherit data;};
       alias = {};
     };
-  in {
-    inherit doc exports functions;
-  };
+  in {inherit doc exports functions;};
 
   inherit (__.attrsets.access) attrNames attrValues getAttr;
   inherit (__.attrsets.predicates) hasAttr;

@@ -1,6 +1,6 @@
 {
-  __moduleRef,
   __,
+  __moduleRef,
   ...
 }: let
   meta = let
