@@ -13,9 +13,8 @@
 
   inherit (__.lists.construction) mkPredicateValidator mkValidator;
   inherit (__.lists.predicates) all any;
-  inherit (__.lists.strings) hasPrefix;
-  inherit (__.trivial.debug) mkModuleDebug mkExample;
-  inherit (__.trivial.tests) mkTest runTests;
+  inherit (__.strings.predicates) hasPrefix;
+  inherit (__.debug.module) mkModuleDebug;
   inherit (__.types.predicates) isList;
 
   _debug = mkModuleDebug __moduleRef;
@@ -47,7 +46,7 @@
           message = "validators must be a list of validator objects";
           signature = "[Validator] -> { check :: a -> Bool, validators :: [Validator] }";
           input = validators;
-          example = mkExample {
+          example = _debug.mkExample {
             cmd = "combineValidators [v1 v2]";
             res = "{ check = ...; validators = [...]; }";
           };
@@ -86,7 +85,7 @@
           message = "validators must be a list of validator objects";
           signature = "[Validator] -> { check :: a -> Bool, validators :: [Validator] }";
           input = validators;
-          example = mkExample {
+          example = _debug.mkExample {
             cmd = "combineValidatorsOr [v1 v2]";
             res = "{ check = ...; validators = [...]; }";
           };
@@ -101,116 +100,120 @@ in
   // {
     __rootAliases = __exports.external;
 
-    __tests = runTests {
-      combineValidators = {
-        requiresAllToPass = mkTest {
-          desired = true;
-          command = ''(combineValidators [allowlist prefix]).check "user_alice"'';
-          outcome = let
-            allowlist = mkValidator {
-              list = [
-                "user_alice"
-                "user_bob"
-              ];
-            };
-            prefix = mkPredicateValidator (hasPrefix "user_");
-          in
-            (combineValidators [
-              allowlist
-              prefix
-            ]).check
-            "user_alice";
+    __tests = let
+      inherit (__.debug.assertions) mkTest;
+      inherit (__.debug.runners) runTests;
+    in
+      runTests {
+        combineValidators = {
+          requiresAllToPass = mkTest {
+            desired = true;
+            command = ''(combineValidators [allowlist prefix]).check "user_alice"'';
+            outcome = let
+              allowlist = mkValidator {
+                list = [
+                  "user_alice"
+                  "user_bob"
+                ];
+              };
+              prefix = mkPredicateValidator (hasPrefix "user_");
+            in
+              (combineValidators [
+                allowlist
+                prefix
+              ]).check
+              "user_alice";
+          };
+          failsIfAnyFails = mkTest {
+            desired = false;
+            command = ''(combineValidators [allowlist prefix]).check "user_charlie"'';
+            outcome = let
+              allowlist = mkValidator {
+                list = [
+                  "user_alice"
+                  "user_bob"
+                ];
+              };
+              prefix = mkPredicateValidator (hasPrefix "user_");
+            in
+              (combineValidators [
+                allowlist
+                prefix
+              ]).check
+              "user_charlie";
+          };
         };
-        failsIfAnyFails = mkTest {
-          desired = false;
-          command = ''(combineValidators [allowlist prefix]).check "user_charlie"'';
-          outcome = let
-            allowlist = mkValidator {
-              list = [
-                "user_alice"
-                "user_bob"
-              ];
-            };
-            prefix = mkPredicateValidator (hasPrefix "user_");
-          in
-            (combineValidators [
-              allowlist
-              prefix
-            ]).check
-            "user_charlie";
-        };
-      };
 
-      combineValidatorsOr = {
-        passesIfAnyPasses = mkTest {
-          desired = true;
-          command = ''(combineValidatorsOr [list1 list2]).check "alice"'';
-          outcome = let
-            list1 = mkValidator {
-              list = [
-                "alice"
-                "bob"
-              ];
-            };
-            list2 = mkValidator {
-              list = [
-                "charlie"
-                "dave"
-              ];
-            };
-          in
-            (combineValidatorsOr [
-              list1
-              list2
-            ]).check
-            "alice";
-        };
-        passesWithSecondList = mkTest {
-          desired = true;
-          command = ''(combineValidatorsOr [list1 list2]).check "charlie"'';
-          outcome = let
-            list1 = mkValidator {
-              list = [
-                "alice"
-                "bob"
-              ];
-            };
-            list2 = mkValidator {
-              list = [
-                "charlie"
-                "dave"
-              ];
-            };
-          in
-            (combineValidatorsOr [
-              list1
-              list2
-            ]).check
-            "charlie";
-        };
-        failsIfNonePasses = mkTest {
-          desired = false;
-          command = ''(combineValidatorsOr [list1 list2]).check "eve"'';
-          outcome = let
-            list1 = mkValidator {
-              list = [
-                "alice"
-                "bob"
-              ];
-            };
-            list2 = mkValidator {
-              list = [
-                "charlie"
-                "dave"
-              ];
-            };
-          in
-            (combineValidatorsOr [
-              list1
-              list2
-            ]).check
-            "eve";
+        combineValidatorsOr = {
+          passesIfAnyPasses = mkTest {
+            desired = true;
+            command = ''(combineValidatorsOr [list1 list2]).check "alice"'';
+            outcome = let
+              list1 = mkValidator {
+                list = [
+                  "alice"
+                  "bob"
+                ];
+              };
+              list2 = mkValidator {
+                list = [
+                  "charlie"
+                  "dave"
+                ];
+              };
+            in
+              (combineValidatorsOr [
+                list1
+                list2
+              ]).check
+              "alice";
+          };
+          passesWithSecondList = mkTest {
+            desired = true;
+            command = ''(combineValidatorsOr [list1 list2]).check "charlie"'';
+            outcome = let
+              list1 = mkValidator {
+                list = [
+                  "alice"
+                  "bob"
+                ];
+              };
+              list2 = mkValidator {
+                list = [
+                  "charlie"
+                  "dave"
+                ];
+              };
+            in
+              (combineValidatorsOr [
+                list1
+                list2
+              ]).check
+              "charlie";
+          };
+          failsIfNonePasses = mkTest {
+            desired = false;
+            command = ''(combineValidatorsOr [list1 list2]).check "eve"'';
+            outcome = let
+              list1 = mkValidator {
+                list = [
+                  "alice"
+                  "bob"
+                ];
+              };
+              list2 = mkValidator {
+                list = [
+                  "charlie"
+                  "dave"
+                ];
+              };
+            in
+              (combineValidatorsOr [
+                list1
+                list2
+              ]).check
+              "eve";
+          };
         };
       };
-    };
   }

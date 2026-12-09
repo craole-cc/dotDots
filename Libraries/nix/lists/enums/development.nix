@@ -1,6 +1,5 @@
 {__, ...}: let
   inherit (__.lists.construction) mkEnum;
-  inherit (__.trivial.tests) mkTest runTests;
   /**
   Development languages - programming and scripting languages.
 
@@ -62,20 +61,15 @@ in {
     devLanguagesList = languages.values;
   };
 
-  __tests = runTests {
-    languages = {
-      validatesRust = mkTest {
-        expected = true;
-        expr = languages.validator.check "rust";
-      };
-      validatesPython = mkTest {
-        expected = true;
-        expr = languages.validator.check "python";
-      };
-      caseInsensitive = mkTest {
-        expected = true;
-        expr = languages.validator.check "JAVASCRIPT";
+  __tests = let
+    inherit (__.debug.assertions) mkTest';
+    inherit (__.debug.runners) runTests;
+  in
+    runTests {
+      languages = {
+        validatesRust = mkTest' true (languages.validator.check "rust");
+        validatesPython = mkTest' true (languages.validator.check "python");
+        caseInsensitive = mkTest' true (languages.validator.check "JAVASCRIPT");
       };
     };
-  };
 }
