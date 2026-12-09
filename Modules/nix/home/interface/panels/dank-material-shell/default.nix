@@ -140,7 +140,6 @@ in
           (with themes.resolved.cursors; [dark.package light.package])
           ++ addons.packages
           ++ (with packages; [dux-files khal vdirsyncer]);
-        sessionVariables = {QS_ICON_THEME = themes.icons.dark.theme;};
         activation =
           {
             configureDmsTheme = activation;
