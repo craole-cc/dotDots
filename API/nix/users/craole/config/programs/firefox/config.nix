@@ -10,8 +10,8 @@
   ...
 }: let
   inherit (lib.modules) mkIf;
-  inherit (__.debug) trace;
-  inherit (__.trivial) isNotEmpty;
+  inherit (__.debug.tracing) trace;
+  inherit (__.types.predicates) isNotEmpty;
   inherit
     (firefox)
     exists
