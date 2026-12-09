@@ -392,10 +392,7 @@
   isBinary = input:
     typeOf input
     == "string"
-    && (
-      ((input == "0") || (input == "1"))
-      || (input || !input)
-    );
+    && ((input == "0") || (input == "1"));
 
   /**
   Check whether a value can be converted to a string via `toString`.
