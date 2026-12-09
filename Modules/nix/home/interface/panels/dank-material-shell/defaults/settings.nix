@@ -1,5 +1,11 @@
-let
-  # Tunables  change a value here and it propagates everywhere it is used.
+{__, ...}: let
+  # ── Library functions (everything used below is inherited here) ────────────
+  inherit (__.attrsets.construction) listToAttrs nameValuePair optionalAttrs;
+  inherit (__.lists.aggregation) foldl';
+  inherit (__.lists.construction) concatLists;
+  inherit (__.lists.transformation) imap0;
+
+  # ── Tunables: change a value here and it propagates everywhere it is used ──
   # Colours
   accent = "primary";
   surface = "surfaceText";
@@ -16,13 +22,22 @@ let
   transparency = 1;
   borderThickness = 1;
 
+  # Which bars are enabled.
+  # The dock sits at position 1 (bottom), so the bottom bar is off by default
+  # to avoid the two colliding. Flip it here if you want both.
+  mainBarEnabled = true;
+  rightBarEnabled = false;
+  bottomBarEnabled = false;
+  leftBarEnabled = true;
+
   # Bar geometry
   barSpacing = 0;
   barInnerPadding = -8;
   barBottomGap = 0;
   barWidgetPadding = 8;
   gothRadius = 32;
-  popupGap = 4;
+  popupGap = 4; # only used while popupGapsAuto = false
+  popupGapsAuto = true;
 
   # Bar border / outline
   barBorderOpacity = 0.25;
@@ -59,7 +74,7 @@ let
   # Controls
   controlColumns = 6;
 
-  # Helpers
+  # ── Helpers ────────────────────────────────────────────────────────────────
   on = id: extra:
     {
       inherit id;
@@ -71,7 +86,7 @@ let
     enabled = false;
   };
   simple = id: on id {};
-  trigger = trigger: {inherit trigger;};
+  mkTrigger = t: {trigger = t;};
   dockWidget = id: widgetId: {
     enabled = true;
     inherit id widgetId;
@@ -89,40 +104,20 @@ let
       enabled = true;
       h = 1;
     }
-    // (
-      if small
-      then {small = true;}
-      else {}
-    );
+    // optionalAttrs small {small = true;};
 
-  # Bars
+  # ── Bars ───────────────────────────────────────────────────────────────────
   bars = let
-    # Bar geometry
-    barSpacing = 0;
-    barInnerPadding = -8;
-    barBottomGap = 0;
-    barWidgetPadding = 8;
-    gothRadius = 32;
-    popupGap = 4;
-
-    # Bar border / outline
-    barBorderOpacity = 0.25;
-    barOutlineColor = accent;
-    barOutlineOpacity = 1;
-
-    # Bar behaviour
-    autoHideDelay = 250;
-    hoverPopoutDelay = 150;
-    scrollX = "focusWindow";
-    scrollY = "workspace";
-
-    # Main bar specifics
-    mainOutlineColor = surface;
-    mainOutlineOpacity = 0.28;
-    islandCornerRadius = 34;
-    middleClick = "spotlight";
+    backup = {
+      attachToScreenEdge = false;
+      borderEnabled = false;
+      gothCornersEnabled = false;
+      shadowIntensity = 0;
+      squareCorners = true;
+    };
 
     defaults = {
+      inherit maximiseWidgetIcons maximiseWidgetText fontScale iconScale;
       enabled = true;
       screenPreferences = screens;
       showOnLastDisplay = false;
@@ -139,7 +134,6 @@ let
       squareCorners = false;
       noBackground = true;
       attachToScreenEdge = false;
-      inherit maximiseWidgetIcons maximiseWidgetText fontScale iconScale;
 
       gothCornersEnabled = false;
       gothCornerRadiusOverride = true;
@@ -163,7 +157,7 @@ let
       maximizeDetection = true;
       useOverlayLayer = false;
 
-      popupGapsAuto = true;
+      inherit popupGapsAuto;
       popupGapsManual = popupGap;
       hoverPopouts = true;
       scrollEnabled = true;
@@ -178,115 +172,174 @@ let
       followInterfaceStyle = true;
       widgetFollowInterfaceStyle = false;
     };
-  in {
-    top = {};
+
+    alternatives =
+      defaults
+      // {
+        autoHide = true;
+        followInterfaceStyle = false;
+        inherit hoverPopoutDelay;
+        shadowDirectionMode = "inherit";
+        shadowDirection = "top";
+      };
+
+    top = {
+      id = "default";
+      name = "Main Bar";
+      enabled = mainBarEnabled;
+
+      position = 0;
+      showOnLastDisplay = true;
+      leftWidgets = [focusedWindow workspaceSwitcher];
+      centerWidgets = map simple ["music" "clock" "weather"];
+      rightWidgets = [
+        (simple "capsLockIndicator")
+        (simple "privacyIndicator")
+        (off "developerUtilities")
+        systemTray
+        (off "colorPicker")
+        (simple "clipboard")
+        (simple "notificationButton")
+        controlCenterButton
+      ];
+      widgetOutlineColor = mainOutlineColor;
+      widgetOutlineOpacity = mainOutlineOpacity;
+
+      islandHomeCompactTight = false;
+      inherit islandCornerRadius;
+      islandHighContrast = false;
+      islandNotificationExpand = true;
+      islandNotificationBadgeClearOnOpen = true;
+      islandSatelliteBackground = false;
+      clickThrough = false;
+      clickActionFollowMouse = true;
+      middleClickAction = middleClick;
+    };
+
     right = {
       id = "bar1789057563774";
+      name = "Right Bar";
+      enabled = rightBarEnabled;
 
-      autoHide = true;
-      followInterfaceStyle = false;
-      inherit hoverPopoutDelay;
-      shadowDirectionMode = "inherit";
-      shadowDirection = "top";
+      position = 3;
+      centerWidgets = [(simple "battery")] ++ monitorWidgets;
     };
+
     bottom = {
       id = "bar1789058160987";
+      name = "Bottom Bar";
+      enabled = bottomBarEnabled;
+
+      position = 1;
+      leftWidgets = [(simple "music")];
+      rightWidgets = [
+        (simple "capsLockIndicator")
+        (simple "privacyIndicator")
+        (simple "notificationButton")
+        (on "systemTray" {trayAutoOverflow = false;})
+        (simple "notepadButton")
+        (off "wallpaperDiscovery")
+        (simple "screenRecorder")
+        (simple "clipboard")
+        (simple "showDesktop")
+      ];
     };
+
     left = {
       id = "bar1789058162218";
+      name = "Left Bar";
+      enabled = leftBarEnabled;
 
-      autoHide = true;
-      followInterfaceStyle = false;
-      inherit hoverPopoutDelay;
-      shadowDirectionMode = "inherit";
-      shadowDirection = "top";
+      position = 2;
+      autoHide = false;
+      followInterfaceStyle = true;
+      islandFloating = false;
+      centerWidgets = [batteryDetailed] ++ monitorWidgets;
+      rightWidgets = [
+        (simple "colorPicker")
+        (simple "developerUtilities")
+        (simple "notepadButton")
+      ];
     };
-    mkBar = id: name: overrides: defaults // {inherit id name;} // overrides;
-    mkBarAlt = id: name: overrides:
-      mkBar id name (secondaryDefaults // overrides);
-  };
-  bar2Id = "bar1789057563774";
-  bar3Id = "bar1789058160987";
-  bar4Id = "bar1789058162218";
 
-  backupDefaults = {
-    shadowIntensity = 0;
-    squareCorners = true;
-    attachToScreenEdge = false;
-    gothCornersEnabled = false;
-    borderEnabled = false;
-  };
+    # base // bar: per-bar values (id, name, position, widgets, ...) win.
+    mkConfig = base: bar: base // bar;
 
-  # Shared by all four bars.
-  barDefaults = {
-    enabled = true;
-    screenPreferences = screens;
-    showOnLastDisplay = false;
-    leftWidgets = [];
-    centerWidgets = [];
-    rightWidgets = [];
+    configs = [
+      (mkConfig defaults top)
+      (mkConfig alternatives right)
+      (mkConfig alternatives bottom)
+      (mkConfig alternatives left)
+    ];
 
-    spacing = barSpacing;
-    innerPadding = barInnerPadding;
-    bottomGap = barBottomGap;
-    widgetPadding = barWidgetPadding;
-    inherit transparency;
-    widgetTransparency = transparency;
-    squareCorners = false;
-    noBackground = true;
-    attachToScreenEdge = false;
-    inherit maximiseWidgetIcons maximiseWidgetText fontScale iconScale;
+    backups = listToAttrs (map (b: nameValuePair b.id backup) configs);
 
-    gothCornersEnabled = false;
-    gothCornerRadiusOverride = true;
-    gothCornerRadiusValue = gothRadius;
+    padding = {
+      shared = 0;
+      sync = true;
+    };
+  in {inherit backups configs padding;};
 
-    borderEnabled = false;
-    borderColor = surface;
-    borderOpacity = barBorderOpacity;
-    inherit borderThickness;
-    widgetOutlineEnabled = false;
-    widgetOutlineColor = barOutlineColor;
-    widgetOutlineOpacity = barOutlineOpacity;
-    widgetOutlineThickness = borderThickness;
-
-    autoHide = false;
-    autoHideStrict = true;
-    inherit autoHideDelay;
-    showOnWindowsOpen = true;
-    openOnOverview = false;
-    visible = true;
-    maximizeDetection = true;
-    useOverlayLayer = false;
-
-    popupGapsAuto = true;
-    popupGapsManual = popupGap;
-    hoverPopouts = true;
-    scrollEnabled = true;
-    scrollXBehavior = scrollX;
-    scrollYBehavior = scrollY;
-
-    shadowIntensity = 0;
-    inherit shadowOpacity;
-    shadowColorMode = "text";
-    shadowCustomColor = shadowColor;
-
-    followInterfaceStyle = true;
-    widgetFollowInterfaceStyle = false;
-  };
-
-  # Extra defaults shared by bars 2-4.
-  secondaryDefaults = {
-    autoHide = true;
-    followInterfaceStyle = false;
-    inherit hoverPopoutDelay;
-    shadowDirectionMode = "inherit";
-    shadowDirection = "top";
-  };
-
-  mkBar = id: name: overrides: barDefaults // {inherit id name;} // overrides;
-  mkSecondaryBar = id: name: overrides:
-    mkBar id name (secondaryDefaults // overrides);
+  # ── Dock ───────────────────────────────────────────────────────────────────
+  docks = let
+    default = {
+      id = "dock";
+      name = "Dock";
+      enabled = true;
+      screenPreferences = screens;
+      showOnLastDisplay = true;
+      position = 1;
+      mode = "compact";
+      taskbarAlign = "center";
+      widgetExpansion = "popout";
+      iconSize = dockIconSize;
+      spacing = dockSpacing;
+      itemSpacing = dockSpacing;
+      margin = 0;
+      bottomGap = 0;
+      inherit transparency;
+      followInterfaceStyle = true;
+      autoHide = false;
+      smartAutoHide = true;
+      useOverlayLayer = true;
+      editOnRightClick = false;
+      showOnFullscreen = true;
+      openOnOverview = false;
+      groupByApp = true;
+      separatePinnedAndRunningApps = false;
+      restoreSpecialWorkspaceOnClick = true;
+      isolateDisplays = false;
+      indicatorStyle = "circle";
+      borderEnabled = false;
+      borderColor = surface;
+      borderOpacity = dockBorderOpacity;
+      borderThickness = dockBorderThickness;
+      launcherEnabled = true;
+      launcherLogoMode = "os";
+      launcherLogoCustomPath = "";
+      launcherLogoColorOverride = "";
+      launcherLogoSizeOffset = 0;
+      launcherLogoBrightness = 0.5;
+      launcherLogoContrast = 1;
+      maxVisibleApps = 0;
+      maxVisibleRunningApps = 0;
+      showOverflowBadge = true;
+      showTrash = true;
+      trashFileManager = "default";
+      trashCustomCommand = "";
+      magnification = false;
+      magnificationScale = dockMagnificationScale;
+      magnificationProfile = "parabolic";
+      magnificationExpand = false;
+      order = [];
+      widgets = [
+        (dockWidget "dock_launcher" "dockLauncher")
+        (dockWidget "dock_apps" "appsDock")
+        (dockWidget "dock_trash" "dockTrash")
+      ];
+    };
+    bottom = default // {position = 1;};
+  in {configs = [bottom];};
 
   # ── Widget groups ──────────────────────────────────────────────────────────
   monitorWidgets = [
@@ -352,7 +405,7 @@ let
     showOccupiedWorkspacesOnly = true;
     reverseScrolling = true;
     workspaceColorMode = "primaryContainer";
-    workspaceUnfocusedColorMode = "s";
+    workspaceUnfocusedColorMode = "s"; # matches the live JSON; verify this is a valid mode
   };
 
   focusedWindow = on "focusedWindow" {
@@ -368,253 +421,122 @@ let
     batteryPillPercentSign = false;
   };
 
-  # ── The bars themselves ────────────────────────────────────────────────────
-  mainBar = mkBar "default" "Main Bar" {
-    position = 0;
-    showOnLastDisplay = true;
-    leftWidgets = [focusedWindow workspaceSwitcher];
-    centerWidgets = map simple ["music" "clock" "weather"];
-    rightWidgets = [
-      (simple "capsLockIndicator")
-      (simple "privacyIndicator")
-      (off "developerUtilities")
-      systemTray
-      (off "colorPicker")
-      (simple "clipboard")
-      (simple "notificationButton")
-      controlCenterButton
-    ];
-    widgetOutlineColor = mainOutlineColor;
-    widgetOutlineOpacity = mainOutlineOpacity;
-
-    islandHomeCompactTight = false;
-    inherit islandCornerRadius;
-    islandHighContrast = false;
-    islandNotificationExpand = true;
-    islandNotificationBadgeClearOnOpen = true;
-    islandSatelliteBackground = false;
-    clickThrough = false;
-    clickActionFollowMouse = true;
-    middleClickAction = middleClick;
-  };
-
-  bar2 = mkSecondaryBar bar2Id "Bar 2" {
-    enabled = false;
-    position = 3;
-    centerWidgets = [(simple "battery")] ++ monitorWidgets;
-  };
-
-  bar3 = mkSecondaryBar bar3Id "Bar 3" {
-    inherit maximiseWidgetIcons maximiseWidgetText fontScale iconScale;
-    enabled = false;
-    position = 1;
-    leftWidgets = [(simple "music")];
-    rightWidgets = [
-      (on "capsLockIndicator" {})
-      (on "privacyIndicator" {})
-      (on "notificationButton" {})
-      (on "systemTray" {trayAutoOverflow = false;})
-      (on "notepadButton" {})
-      (off "wallpaperDiscovery")
-      (simple "screenRecorder")
-      (simple "clipboard")
-      (simple "showDesktop")
-    ];
-  };
-
-  bar4 = mkSecondaryBar bar4Id "Bar 4" {
-    position = 2;
-    autoHide = false;
-    followInterfaceStyle = true;
-    islandFloating = false;
-    centerWidgets =
-      [(on "clock" {}) (on "weather" {}) batteryDetailed]
-      ++ monitorWidgets;
-    rightWidgets = [
-      # (off "wallpaperDiscovery" {})
-      (simple "colorPicker")
-      (on "developerUtilities" {})
-      (on "notepadButton" {})
-    ];
-  };
-
-  # Control centre
-  controlTiles = [
-    (tile {
-      id = "user";
-      col = 0;
-      row = 0;
-      w = 4;
-      small = false;
-    })
-    (tile {
-      id = "settings";
-      col = 4;
-      row = 0;
-      w = 1;
-    })
-    (tile {
-      id = "power";
-      col = 5;
-      row = 0;
-      w = 1;
-    })
-    (tile {
-      id = "bluetooth";
-      col = 0;
-      row = 1;
-      w = 3;
-    })
-    (tile {
-      id = "audioOutput";
-      col = 3;
-      row = 1;
-      w = 3;
-    })
-    (tile {
-      id = "wifi";
-      col = 0;
-      row = 2;
-      w = 3;
-    })
-    (tile {
-      id = "audioInput";
-      col = 3;
-      row = 2;
-      w = 3;
-    })
-    (tile {
-      id = "darkMode";
-      col = 0;
-      row = 3;
-      w = 1;
-    })
-    (tile {
-      id = "plugin_screenRecorder";
-      col = 1;
-      row = 3;
-      w = 1;
-    })
-    (tile {
-      id = "plugin_dmsScreenshot";
-      col = 2;
-      row = 3;
-      w = 1;
-    })
-    (tile {
-      id = "builtin_tailscale";
-      col = 3;
-      row = 3;
-      w = 3;
-    })
-    (tile {
-      id = "edit";
-      col = 0;
-      row = 4;
-      w = 1;
-    })
-    (tile {
-      id = "idleInhibitor";
-      col = 1;
-      row = 4;
-      w = 1;
-    })
-    (tile {
-      id = "doNotDisturb";
-      col = 2;
-      row = 4;
-      w = 1;
-    })
-    (tile {
-      id = "plugin_dankKDEConnect";
-      col = 3;
-      row = 4;
-      w = 3;
-    })
+  # ── Control centre ─────────────────────────────────────────────────────────
+  # Describe each row by widths only; col/row are computed.
+  # Each row's widths should add up to controlColumns.
+  controlRows = [
+    [
+      {
+        id = "user";
+        w = 4;
+        small = false;
+      }
+      {
+        id = "settings";
+        w = 1;
+      }
+      {
+        id = "power";
+        w = 1;
+      }
+    ]
+    [
+      {
+        id = "bluetooth";
+        w = 3;
+      }
+      {
+        id = "audioOutput";
+        w = 3;
+      }
+    ]
+    [
+      {
+        id = "wifi";
+        w = 3;
+      }
+      {
+        id = "audioInput";
+        w = 3;
+      }
+    ]
+    [
+      {
+        id = "darkMode";
+        w = 1;
+      }
+      {
+        id = "plugin_screenRecorder";
+        w = 1;
+      }
+      {
+        id = "plugin_dmsScreenshot";
+        w = 1;
+      }
+      {
+        id = "builtin_tailscale";
+        w = 3;
+      }
+    ]
+    [
+      {
+        id = "edit";
+        w = 1;
+      }
+      {
+        id = "idleInhibitor";
+        w = 1;
+      }
+      {
+        id = "doNotDisturb";
+        w = 1;
+      }
+      {
+        id = "plugin_dankKDEConnect";
+        w = 3;
+      }
+    ]
   ];
 
-  # Dock
-  dockMain = {
-    id = "dock";
-    name = "Dock";
-    enabled = true;
-    screenPreferences = screens;
-    showOnLastDisplay = true;
-    position = 1;
-    mode = "compact";
-    taskbarAlign = "center";
-    widgetExpansion = "popout";
-    iconSize = dockIconSize;
-    spacing = dockSpacing;
-    itemSpacing = dockSpacing;
-    margin = 0;
-    bottomGap = 0;
-    inherit transparency;
-    followInterfaceStyle = true;
-    autoHide = false;
-    smartAutoHide = true;
-    useOverlayLayer = true;
-    editOnRightClick = false;
-    showOnFullscreen = true;
-    openOnOverview = false;
-    groupByApp = true;
-    separatePinnedAndRunningApps = false;
-    restoreSpecialWorkspaceOnClick = true;
-    isolateDisplays = false;
-    indicatorStyle = "circle";
-    borderEnabled = false;
-    borderColor = surface;
-    borderOpacity = dockBorderOpacity;
-    borderThickness = dockBorderThickness;
-    launcherEnabled = true;
-    launcherLogoMode = "os";
-    launcherLogoCustomPath = "";
-    launcherLogoColorOverride = "";
-    launcherLogoSizeOffset = 0;
-    launcherLogoBrightness = 0.5;
-    launcherLogoContrast = 1;
-    maxVisibleApps = 0;
-    maxVisibleRunningApps = 0;
-    showOverflowBadge = true;
-    showTrash = true;
-    trashFileManager = "default";
-    trashCustomCommand = "";
-    magnification = false;
-    magnificationScale = dockMagnificationScale;
-    magnificationProfile = "parabolic";
-    magnificationExpand = false;
-    order = [];
-    widgets = [
-      (dockWidget "dock_launcher" "dockLauncher")
-      (dockWidget "dock_apps" "appsDock")
-      (dockWidget "dock_trash" "dockTrash")
-    ];
-  };
+  mkRow = row: items:
+    (foldl' (acc: item: {
+        col = acc.col + item.w;
+        out =
+          acc.out
+          ++ [
+            (tile (item
+              // {
+                inherit row;
+                inherit (acc) col;
+              }))
+          ];
+      }) {
+        col = 0;
+        out = [];
+      }
+      items)
+    .out;
+
+  controlTiles = concatLists (imap0 mkRow controlRows);
 in {
   animation = {
     duration = 200;
     motion = 2;
   };
-  applications.substitutions = [
-    {
-      pattern = "zen-";
-      replacement = "zen";
-      type = "contains";
-    }
-  ];
-  avatar.ring = accent;
+  applications = {
+    substitutions = [
+      {
+        pattern = "zen-";
+        replacement = "zen";
+        type = "contains";
+      }
+    ];
+  };
+  avatar = {
+    ring = accent;
+  };
   bars = {
-    backups = {
-      default = backupDefaults;
-      ${bar2Id} = backupDefaults;
-      ${bar3Id} = backupDefaults;
-      ${bar4Id} = backupDefaults;
-    };
-    configs = [mainBar bar2 bar3 bar4];
-    padding = {
-      shared = 0;
-      sync = true;
-    };
+    inherit (bars) backups configs padding;
   };
   battery = {
     charge.limit = 90;
@@ -633,10 +555,16 @@ in {
     enable = true;
     foreground.layers = false;
   };
-  buttons.color.mode = accent;
+  buttons = {
+    color.mode = accent;
+  };
+  calendar = {
+    backend = "dankcal";
+  };
   clipboard = {
     filter.remember = true;
-    history = import ./clipboard.nix;
+    # `history` intentionally NOT set: it is runtime data (can contain copied
+    # passwords/tokens) and anything evaluated into the Nix store is world-readable.
     paste = {
       click = true;
       enter = true;
@@ -647,13 +575,17 @@ in {
     seconds = true;
     week.number = true;
   };
-  config.version = 42;
+  config = {
+    version = 42; # bump when DMS migrates its schema
+  };
   controls = {
     columns = controlColumns;
     tiles.color.mode = accent;
     widgets = controlTiles;
   };
-  corners.radius = 0;
+  corners = {
+    radius = 0;
+  };
   cursor = {
     theme = "material_dark_cursors";
     size = 24;
@@ -672,10 +604,14 @@ in {
     preferred.wallpaper = screens;
     profile.auto = true;
   };
-  dock.configs = [dockMain];
-  focus.ring = {
-    enable = false;
-    width = 1.5;
+  dock = {
+    inherit (docks) configs;
+  };
+  focus = {
+    ring = {
+      enable = false;
+      width = 1.5;
+    };
   };
   fonts = {
     mono.family = "Monospace";
@@ -724,10 +660,12 @@ in {
     resize.border = false;
     windows.opacity = 96;
   };
-  icons.theme = {
-    adaptive = true;
-    dark = "System Default";
-    light = "System Default";
+  icons = {
+    theme = {
+      adaptive = true;
+      dark = "candy-icons";
+      light = "Buuf";
+    };
   };
   launcher = {
     border.enable = true;
@@ -745,7 +683,9 @@ in {
     pam.external = true;
     suspend = true;
   };
-  network.preferred = "wifi";
+  network = {
+    preferred = "wifi";
+  };
   notifications = {
     compact = true;
     fonts = {
@@ -773,16 +713,19 @@ in {
     value.always = true;
     workspace.enable = true;
   };
-  plugins.builtin = {
-    dms_settings_search = trigger "?";
-    dms_clipboard_search = trigger "cb";
-    dms_power = trigger "pw";
-    dms_qr_generator = trigger "qrg";
+  plugins = {
+    builtin = {
+      dms_settings_search = mkTrigger "?";
+      dms_clipboard_search = mkTrigger "cb";
+      dms_power = mkTrigger "pw";
+      dms_qr_generator = mkTrigger "qrg";
+    };
   };
   power = {
     ac.lock.timeout = 1800;
     battery.suspend.timeout = 900;
     menu = {
+      # "reboot"/"restart" and "poweroff"/"softreboot" overlap; kept to match the live config.
       actions = [
         "reboot"
         "logout"
@@ -797,10 +740,15 @@ in {
       grid = true;
     };
   };
-  scrolling.bars.enable = false;
-  sounds.enable = false;
+  scrolling = {
+    bars.enable = false;
+  };
+  sounds = {
+    enable = false;
+  };
   theme = {
     category = "dynamic";
+    file = "/home/craole/.config/dms/themes/catppuccin.json";
     matugen = {
       contrast = -0.35;
       scheme = "scheme-smart";
@@ -809,12 +757,19 @@ in {
         foot = true;
         ghostty = true;
         gtk = true;
+        vscode = true;
+        zed = true;
+        zen = true;
       };
     };
     name = "dynamic";
   };
-  updates.check.start = true;
-  wallpaper.fill = "Fill";
+  updates = {
+    check.start = true;
+  };
+  wallpaper = {
+    fill = "Fill";
+  };
   widgets = {
     background.color = "sc";
     color.mode = "colorful";
