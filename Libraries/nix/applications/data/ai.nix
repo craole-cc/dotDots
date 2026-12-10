@@ -165,10 +165,10 @@ _: {
     };
     names = {
       package = "open-bot";
-      command = "open-bot";
+      command = "openbot";
       title = "Open Bot";
     };
-    exec = "open-bot";
+    exec = "openbot";
     needsTerminal = false;
     categories = ["ai"];
   };
