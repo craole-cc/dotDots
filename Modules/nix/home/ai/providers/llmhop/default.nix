@@ -159,6 +159,8 @@
       http = {
         host = cfg.host;
         port = cfg.port;
+        #? Served without a key, so it stays on the loopback listener.
+        metrics = true;
       };
     };
     models = genAttrs names (name: {
