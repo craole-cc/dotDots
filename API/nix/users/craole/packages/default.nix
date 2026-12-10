@@ -1,9 +1,9 @@
 let
   ai = [
-    "pi"
+    "open-bot"
     "chatgpt"
     "claude-desktop"
-    "open-bot"
+    "pi"
     "deepseek"
     # "hermes-desktop"
     "claude-code"
