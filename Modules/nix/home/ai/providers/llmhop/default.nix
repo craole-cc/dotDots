@@ -152,10 +152,17 @@
     then concatMap (item: ["--${key}" (toString item)]) value
     else ["--${key}" (toString value)]) (attrNames cfg.settings);
 
+  #? The router reads `listen` as listeners by name and `urls` as the
+  #? servers of a model, so one bad shape fails the whole service.
   routerConfig = write.json "llmhop.json" {
-    listen = ["${cfg.host}:${toString cfg.port}"];
+    listen = {
+      http = {
+        host = cfg.host;
+        port = cfg.port;
+      };
+    };
     models = genAttrs names (name: {
-      url = "http://127.0.0.1:${toString ports.${name}}";
+      urls = ["http://127.0.0.1:${toString ports.${name}}"];
     });
   };
 
@@ -189,7 +196,12 @@
       Wants = map (name: "llama-cpp-${name}.service") names;
     };
     Service = {
-      ExecStart = "${cfg.routerPackage}/bin/llmhop serve ${routerConfig}";
+      ExecStart = lib.escapeShellArgs [
+        "${cfg.routerPackage}/bin/llmhop"
+        "serve"
+        "--config"
+        (toString routerConfig)
+      ];
       Restart = "on-failure";
       RestartSec = 5;
     };
