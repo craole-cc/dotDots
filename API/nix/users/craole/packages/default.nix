@@ -72,6 +72,7 @@ let
     "cmus"
     "playerctl"
     "foliate"
+    "z-library-desktop"
   ];
 
   launcher = [

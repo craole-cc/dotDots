@@ -405,7 +405,7 @@
     showOccupiedWorkspacesOnly = true;
     reverseScrolling = true;
     workspaceColorMode = "primaryContainer";
-    workspaceUnfocusedColorMode = "s"; # matches the live JSON; verify this is a valid mode
+    workspaceUnfocusedColorMode = "s";
   };
 
   focusedWindow = on "focusedWindow" {
