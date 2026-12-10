@@ -55,9 +55,13 @@ in {
   };
   ai.llmhop = {
     allowDefaults = false;
+    #? CPU prefill manages about 15 tokens per second, so a long agent prompt
+    #? takes minutes before it answers. The 680M renders Vulkan through RADV.
+    acceleration = "vulkan";
     chat = ["unsloth/Qwen3-4B-Instruct-2507-GGUF:Q4_K_M"];
     autocomplete = [];
     settings = {
+      n-gpu-layers = 99;
       ctx-size = 65536;
       flash-attn = "on";
       cache-type-k = "q8_0";
