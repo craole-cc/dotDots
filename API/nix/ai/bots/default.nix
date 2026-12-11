@@ -13,6 +13,7 @@
     scribe = ./scribe;
     intern = ./intern;
     auditor = ./auditor;
+    hopper = ./hopper;
   },
   enabled,
   environmentFiles ? [],
