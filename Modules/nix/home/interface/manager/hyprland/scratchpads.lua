@@ -48,6 +48,29 @@ local function scan()
   end
 end
 
+local function find_unowned_class(name)
+  local slot = scratchpads.slots[name]
+  if not slot or not slot.window_class then
+    return nil
+  end
+  local best = nil
+  for _, window in ipairs(hl.get_windows()) do
+    local owned = false
+    for _, tag in ipairs(window.tags or {}) do
+      if tag:sub(1, #tag_prefix) == tag_prefix then
+        owned = true
+        break
+      end
+    end
+    if window.mapped and not owned and window.class == slot.window_class then
+      if best == nil or window.focus_history_id < best.focus_history_id then
+        best = window
+      end
+    end
+  end
+  return best
+end
+
 local function find_window(name, resident)
   local best = nil
   for _, window in ipairs(hl.get_windows()) do
@@ -70,9 +93,9 @@ local function show(name)
   end
 end
 
-function scratchpads.register(name, command)
+function scratchpads.register(name, command, window_class)
   if scratchpads.slots[name] == nil then
-    scratchpads.slots[name] = { command = command, pending = false }
+    scratchpads.slots[name] = { command = command, window_class = window_class, pending = false }
   end
   scan()
 end
@@ -97,8 +120,9 @@ function scratchpads.toggle(name)
     return
   end
 
-  local owned = find_window(name, false)
+  local owned = find_window(name, false) or find_unowned_class(name)
   if owned then
+    remember(owned, name)
     hl.dispatch(hl.dsp.focus({ window = "address:" .. owned.address }))
     hl.dispatch(hl.dsp.window.move({ workspace = "special:" .. name }))
     show(name)
@@ -130,8 +154,23 @@ function scratchpads.stop()
   end
 end
 
+local function on_window_change()
+  scan()
+  for name, slot in pairs(scratchpads.slots) do
+    if slot.pending then
+      local window = find_unowned_class(name)
+      if window then
+        remember(window, name)
+        hl.dispatch(hl.dsp.focus({ window = "address:" .. window.address }))
+        hl.dispatch(hl.dsp.window.move({ workspace = "special:" .. name }))
+        show(name)
+      end
+    end
+  end
+end
+
 for _, event in ipairs({ "window.open", "window.move_to_workspace" }) do
-  table.insert(scratchpads.subscriptions, hl.on(event, scan))
+  table.insert(scratchpads.subscriptions, hl.on(event, on_window_change))
 end
 
 return scratchpads
