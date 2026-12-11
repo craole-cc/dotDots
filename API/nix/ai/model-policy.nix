@@ -20,8 +20,9 @@
 
   #~@ Hopper|local OpenBot agent
   local = {
-    provider = "llmhop";
-    model = "unsloth-Qwen3-4B-Instruct-2507-GGUF-Q4-K-M";
+    provider = "opencode";
+    endpoint = "llmhop";
+    model = "llmhop/unsloth-Qwen3-4B-Instruct-2507-GGUF-Q4-K-M";
     effort = "low";
   };
 }
