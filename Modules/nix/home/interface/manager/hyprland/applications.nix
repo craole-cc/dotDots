@@ -56,12 +56,16 @@
       else application
     );
     description = binding.description or "Toggle ${category} ${toString application}";
+    windowClass =
+      if entry != null && entry.name == "open-bot"
+      then "openbot"
+      else null;
     chord = concatStringsSep " + " ((filter (part: part != "") (splitString " " mod)) ++ [key]);
   in
     if key == null || mod == null || command == null || command == ""
     then ""
     else ''
-      dotdots_scratchpads.register(${toJSON workspace}, ${toJSON command})
+      dotdots_scratchpads.register(${toJSON workspace}, ${toJSON command}, ${if windowClass == null then "nil" else toJSON windowClass})
       hl.unbind(${toJSON chord})
       hl.bind(${toJSON chord}, function()
         dotdots_scratchpads.toggle(${toJSON workspace})
