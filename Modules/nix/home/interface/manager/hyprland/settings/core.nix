@@ -85,6 +85,7 @@ in {
   };
 
   dwindle = {
+    split_width_multiplier = 0.1;
     # pseudotile = 0;
     # force_split = 2;
     # preserve_split = 1;
