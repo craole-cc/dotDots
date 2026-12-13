@@ -5,6 +5,7 @@
 in {
   windowrule = [
     "float on, match:title ^(Media viewer)$"
+    "float on, match:class ^chrome-[a-p]{32}-.+$"
     "immediate on, match:class ^(osu!|cs2)$"
     "float on, match:title ^(Picture-in-Picture)$"
     "pin on, match:title ^(Picture-in-Picture)$"
