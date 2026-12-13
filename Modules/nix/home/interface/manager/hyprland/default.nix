@@ -64,7 +64,7 @@
   '';
 
   dmsWindowLayout = ''
-    hl.config({ dwindle = { smart_split = false, split_width_multiplier = 0.1 } })
+    hl.config({ dwindle = { smart_split = false, split_width_multiplier = 0.11 } })
     hl.window_rule({ match = { class = "^chrome-[a-p]{32}-.+$" }, float = true })
   '';
 
