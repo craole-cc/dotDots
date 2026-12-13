@@ -63,6 +63,11 @@
     hl.window_rule({ match = { class = "^kitty$" }, suppress_event = "maximize" })
   '';
 
+  dmsWindowLayout = ''
+    hl.config({ dwindle = { smart_split = false, split_width_multiplier = 0.1 } })
+    hl.window_rule({ match = { class = "^chrome-[a-p]{32}-.+$" }, float = true })
+  '';
+
   deepseekWorkspaceRules = ''
     hl.workspace_rule({ workspace = "name:AI-Deepseek", persistent = true })
     hl.window_rule({
@@ -209,6 +214,7 @@
       -- remain authoritative even if DMS has persisted older bindings.
     ''
     + dmsKittyWindowRule
+    + dmsWindowLayout
     + deepseekWorkspaceRules
     + keyboardBinds
     + dmsWindowLastBind
