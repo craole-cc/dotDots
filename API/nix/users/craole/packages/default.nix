@@ -1,5 +1,7 @@
 let
   ai = [
+    "antigravity"
+    "opencode"
     "open-bot"
     "chatgpt"
     "claude-desktop"
@@ -32,6 +34,7 @@ let
 
   ide = [
     "vscode-fhs"
+    "antigravity-ide"
     "zed-editor-fhs"
     "vscode-insiders"
   ];

@@ -1,4 +1,33 @@
 _: {
+  antigravity = {
+    package = {
+      source = "antigravity";
+      attribute = "google-antigravity";
+    };
+    names = {
+      package = "google-antigravity";
+      command = "antigravity";
+      title = "Antigravity";
+    };
+    exec = "antigravity";
+    categories = ["ai"];
+  };
+
+  opencode = {
+    package = {
+      source = "llm-agents";
+      attribute = "opencode";
+    };
+    names = {
+      package = "opencode";
+      command = "opencode";
+      title = "OpenCode";
+    };
+    exec = "opencode";
+    needsTerminal = true;
+    categories = ["ai"];
+  };
+
   deepseek = {
     aliases = ["dsh" "dhs" "deepseek-harness"];
     package = {

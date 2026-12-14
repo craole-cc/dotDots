@@ -1,4 +1,20 @@
 _: {
+  antigravity-ide = {
+    package = {
+      source = "antigravity";
+      attribute = "google-antigravity-ide";
+    };
+    names = {
+      package = "google-antigravity-ide";
+      command = "antigravity-ide";
+      title = "Antigravity IDE";
+    };
+    exec = "antigravity-ide";
+    categories = ["editor" "ide"];
+    family = "vscode";
+    channel = "stable";
+  };
+
   clion = {
     names = {
       package = "jetbrains.clion";

@@ -259,6 +259,11 @@
     };
 
     #~@ AI
+    antigravity = {
+      repo = "antigravity-nix";
+      owner = "jacopone";
+      type = "github";
+    };
     ai = {
       repo = "llm-agents.nix";
       owner = "numtide";
