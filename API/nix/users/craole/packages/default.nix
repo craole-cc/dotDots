@@ -1,9 +1,9 @@
 let
   ai = [
-    "antigravity"
-    "opencode"
     "open-bot"
     "chatgpt"
+    "antigravity"
+    "opencode"
     "claude-desktop"
     "pi"
     "deepseek"
@@ -35,8 +35,8 @@ let
   ide = [
     "vscode-fhs"
     "antigravity-ide"
-    "zed-editor-fhs"
     "vscode-insiders"
+    # "zed-editor-fhs"
   ];
 
   explorer = [
