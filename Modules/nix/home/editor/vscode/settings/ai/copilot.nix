@@ -9,10 +9,9 @@
   enable = condition;
   options.${mod}.enable = mkEnable {inherit context condition;};
 
-  extensions = [
-    "github.copilot"
-    "github.copilot-chat"
-  ];
+  # Extensions removed from nixpkgs (upstream deprecation, 2026-12-11);
+  # Copilot Chat is built into VS Code now.
+  extensions = [];
 
   settings = {
     github.copilot = {
