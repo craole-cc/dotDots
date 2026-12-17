@@ -186,7 +186,6 @@
   - hyprland: Modern tiling Wayland compositor (dynamic, animations)
   - niri: Scrollable-tiling Wayland compositor (unique workflow)
   - sway: i3-compatible Wayland compositor (stable, mature)
-  - river: Dynamic tiling Wayland compositor (simple, efficient)
   - wayfire: 3D Wayland compositor (compiz-like effects)
 
   # X11 Tiling
@@ -218,7 +217,6 @@
     "hyprland"
     "niri"
     "sway"
-    "river"
     "wayfire"
 
     #~@ X11 tiling
@@ -247,7 +245,6 @@
   - hyprland: Native Wayland compositor
   - niri: Native Wayland compositor
   - sway: Native Wayland compositor (i3 replacement)
-  - river: Native Wayland compositor
   - wayfire: Native Wayland compositor
 
   # Mature Wayland Sessions
@@ -272,7 +269,6 @@
     "hyprland"
     "niri"
     "sway"
-    "river"
     "wayfire"
   ];
 in {
@@ -374,14 +370,14 @@ in {
         };
         containsWaylandCompositors = mkTest {
           desired = true;
-          outcome = __.lists.predicates.hasAll ["hyprland" "sway" "river"] windowManagers.values;
+          outcome = __.lists.predicates.hasAll ["hyprland" "sway" "niri"] windowManagers.values;
         };
         containsTilingWMs = mkTest {
           desired = true;
           outcome = __.lists.predicates.hasAll ["i3" "bspwm" "awesome"] windowManagers.values;
         };
         correctCount = mkTest {
-          desired = 16;
+          desired = 15;
           outcome = builtins.length windowManagers.values;
         };
       };
@@ -401,14 +397,14 @@ in {
         };
         containsCompositors = mkTest {
           desired = true;
-          outcome = __.lists.predicates.hasAll ["hyprland" "sway" "river"] waylandSupport.values;
+          outcome = __.lists.predicates.hasAll ["hyprland" "sway" "niri"] waylandSupport.values;
         };
         containsDEs = mkTest {
           desired = true;
           outcome = __.lists.predicates.hasAll ["gnome" "plasma"] waylandSupport.values;
         };
         correctCount = mkTest {
-          desired = 8;
+          desired = 7;
           outcome = builtins.length waylandSupport.values;
         };
       };

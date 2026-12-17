@@ -80,7 +80,7 @@ in
             else {}
           )
           (import ./bookmarks.nix)
-          (import ./containers.nix)
+          (import ./containers.nix {inherit config user;})
           (import ./search.nix {inherit host;})
           (import ./settings.nix {inherit style;})
         ];

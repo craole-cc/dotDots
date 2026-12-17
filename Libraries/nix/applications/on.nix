@@ -84,9 +84,6 @@
       else "app_id";
   in "sh -c 'swaymsg [${criterion}=\"${m.value}\"] focus || ${app.exec}'";
 
-  # River has no focus-by-id protocol - launch only.
-  river = app: app.exec;
-
   # ── Xorg window managers ──────────────────────────────────────────────────
 
   awesome = app: let
@@ -139,7 +136,6 @@
       pantheon
       plasma
       qtile
-      river
       sway
       xfce
       xmonad

@@ -189,37 +189,6 @@ _: {
     scope = "compositor";
   };
 
-  river = {
-    categories = [
-      "environment"
-      "interface"
-    ];
-    compositor = "river";
-    greeters = [
-      "regreet"
-      "dms-greeter"
-      "greetd"
-      "tuigreet"
-      "ly"
-    ];
-    layouts = [
-      "tiling"
-      "floating"
-    ];
-    notifier = [
-      "mako"
-      "dms-shell"
-      "swaync"
-    ];
-    panel = [
-      "dms-shell"
-      "waybar"
-      "eww"
-    ];
-    protocol = ["wayland"];
-    scope = "compositor";
-  };
-
   sway = {
     categories = [
       "environment"

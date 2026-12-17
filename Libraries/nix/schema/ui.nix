@@ -563,18 +563,6 @@
         screenshotWindow.action = "grim -g \"$(slurp -w 0)\"";
       };
     };
-    river = recursiveUpdate (mkWayland "river") {
-      keyboard.bindings = {
-        close.action = "riverctl close";
-        fullscreen.action = "riverctl toggle-fullscreen";
-        float.action = "riverctl toggle-float";
-        workspacePrev.action = "riverctl focus-previous-tags";
-        # lock.action = "swaylock";
-        logout.action = "riverctl exit";
-        screenshot.action = "grim";
-        screenshotRegion.action = "grim -g \"$(slurp)\"";
-      };
-    };
     i3 = recursiveUpdate (mkXorg "i3") {
       keyboard.bindings = {
         close.action = "i3-msg kill";
