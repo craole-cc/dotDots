@@ -137,17 +137,6 @@ _: {
     role = "standalone";
   };
 
-  river = {
-    categories = [
-      "compositor"
-      "interface"
-    ];
-    language = "zig";
-    maturity = "young";
-    protocol = ["wayland"];
-    role = "standalone";
-  };
-
   sway = {
     categories = [
       "compositor"

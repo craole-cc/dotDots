@@ -390,7 +390,6 @@
       ];
       names = [
         "hyprland"
-        "river"
         "sway"
         "wayfire"
       ];
@@ -455,7 +454,6 @@
     || (elem (interface.windowManager or null) [
       "sway"
       "hyprland"
-      "river"
       "niri"
     ]);
 
