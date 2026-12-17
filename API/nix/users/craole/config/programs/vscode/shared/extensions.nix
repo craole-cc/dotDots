@@ -16,8 +16,8 @@
       waderyan.gitblame
 
       # AI Assistants
-      github.copilot
-      github.copilot-chat
+      # github.copilot # removed from nixpkgs (upstream deprecation, 2026-12-11)
+      # github.copilot-chat # moved into VS Code (upstream deprecation, 2026-12-11)
       # continue.continue
 
       # File Management
