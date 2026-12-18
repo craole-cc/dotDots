@@ -22,6 +22,9 @@ let
 
   browser = [
     "chromium"
+    "brave"
+    "firefox"
+    "google-chrome"
     "zen-twilight"
     "thunderbird"
   ];
