@@ -309,6 +309,8 @@ in
     };
 
     outputs = mkIf cfg.enable {
+      programs._1password.enable = isLinux;
+      programs._1password-gui.enable = isLinux;
       nixpkgs.overlays = [
         # inputs."rust-overlay".overlays.default
 
