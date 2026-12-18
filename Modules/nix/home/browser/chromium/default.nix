@@ -27,11 +27,12 @@
   );
   enable = browsers != [];
 
-  common = (import ./cli.nix) // (import ./extensions.nix);
+  common = import ./cli.nix;
   programs = listToAttrs (map (app: {
       name = app.names.package;
       value =
         common
+        // (if elem app.names.package ["google-chrome" "google-chrome-beta" "google-chrome-dev"] then {} else import ./extensions.nix)
         // {
           enable = true;
           package = resolvePackage {inherit app pkgs;};
