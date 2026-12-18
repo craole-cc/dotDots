@@ -35,6 +35,18 @@ _: {
     channel = "stable";
   };
 
+  google-chrome = {
+    names = {
+      package = "google-chrome";
+      command = "google-chrome-stable";
+      class = "Google-chrome";
+    };
+    exec = "google-chrome-stable";
+    categories = ["browser"];
+    family = "chromium";
+    channel = "stable";
+  };
+
   epiphany = {
     names = {
       package = "epiphany";
