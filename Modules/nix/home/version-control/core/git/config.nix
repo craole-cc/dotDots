@@ -2,6 +2,7 @@
   cfg,
   config,
   defined,
+  pkgs,
   entryAfter,
   __,
   ...
@@ -66,6 +67,7 @@ in {
   #? Home Manager owns ~/.config/git/config. Remove only legacy ~/.gitconfig
   #? keys that are now represented declaratively, preserving unrelated data.
   home = {
+    packages = with pkgs; [git-filter-repo];
     activation.removeLegacyGitConfig = let
       inherit (__.toolkit.binaries) gitCfgFile rmf;
       inherit (conf) managed legacy;
