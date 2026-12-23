@@ -2,6 +2,7 @@
   config,
   entryAfter,
   __,
+  pkgs,
   user,
   ...
 }: let
@@ -17,7 +18,7 @@
   defined = user.git;
 
   args = {
-    inherit config context defined __ user entryAfter;
+    inherit config context defined __ pkgs user entryAfter;
     inherit (context) cfg;
   };
 in
