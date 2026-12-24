@@ -27,7 +27,7 @@ in {
     git = {
       inherit (cfg) enable lfs;
       settings =
-        {inherit (cfg.settings) alias url core init push;}
+        {inherit (cfg.settings) alias url core init pull push;}
         // optionalAttrs (defined ? name || defined ? email) {
           user = filterAttrs (_: value: value != null) {
             name = defined.name or null;

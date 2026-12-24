@@ -87,6 +87,14 @@ in {
       };
     };
 
+    pull = {
+      ff = mkOption {
+        type = str;
+        default = set.pull.ff or "only";
+        description = "Fast-forward policy for `git pull`";
+      };
+    };
+
     push = {
       autoSetupRemote = mkOption {
         type = bool;
