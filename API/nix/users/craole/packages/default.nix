@@ -111,6 +111,10 @@ let
     "via"
     "vial"
   ];
+
+  utilities = [
+    "git"
+  ];
 in {
   packages = {
     ai-agent = ai;
@@ -129,6 +133,7 @@ in {
       prompt
       shell
       terminal
+      utilities
       wallpaper
       ;
   };
