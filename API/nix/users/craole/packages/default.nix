@@ -23,10 +23,10 @@ let
   browser = [
     "chromium"
     "zen-twilight"
-    "google-chrome"
-    "thunderbird"
     "brave"
+    "google-chrome"
     "firefox"
+    "thunderbird"
   ];
 
   editor = [
