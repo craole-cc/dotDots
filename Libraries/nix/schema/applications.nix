@@ -259,7 +259,9 @@
       then {packages = selections;}
       else merge host user;
     packages = __.schema.packages.resolve {
-      record = merge {packages = defaults;} selection;
+      record = merge {
+        packages = if (user.profile or null) != null then mapAttrs (_name: _entries: []) defaults else defaults;
+      } selection;
       inherit protocol;
     };
     raw = toApplications {

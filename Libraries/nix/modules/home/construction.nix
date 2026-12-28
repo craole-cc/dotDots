@@ -125,6 +125,7 @@
         modules = [
           specs.${primary}
           {manual.manpages.enable = mkDefault false;}
+          ({pkgs, ...}: {nix.package = mkDefault pkgs.nix;})
         ];
         pkgs = inputs.nixpkgs.legacyPackages.${host.system};
         extraSpecialArgs = mkExtraSpecialArgs (context // {inherit host;});

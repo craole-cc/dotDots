@@ -119,6 +119,7 @@
   };
   principals = []; #? Primary system user profiles and administrative accounts
   interface = {
+    headless = false; #? Skip graphical Home Manager defaults
     bootLoader = "systemd-boot"; #? Boot loader selector (e.g. "systemd-boot", "grub")
     bootLoaderTimeout = 1; #? Boot menu timeout delay in seconds
     displayManager = null; #? Display manager service (e.g. "sddm", "gdm", "lightdm")

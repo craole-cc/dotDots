@@ -1,14 +1,11 @@
-let
-  arch = "aarch64";
-  os = "linux";
-in {
+(import ./hardware-configuration.nix)
+// {
   stateVersion = "25.05";
-  system = "${arch}-${os}";
   class = "home-manager";
   id = "9ab9ae6f";
 
   paths = {
-    roots.repo = "/home/craole-cc/Projects/craole-cc/dotDots";
+    roots.repo = "/home/craole/Projects/craole-cc/dotDots";
   };
 
   # This Home Manager host already provides a working Docker daemon. Keep the
@@ -17,22 +14,7 @@ in {
   # into the native Nix shell.
   shells.ai.hindsight.runtime = "docker";
 
-  specs = {
-    machine = "cloud"; # OCI free-tier ARM instance
-
-    cpu = {
-      inherit arch;
-      brand = "ampere";
-      cores = 2;
-    };
-  };
-
-  devices = {
-    network = ["enp0s6"];
-
-    # No storage devices.boot/file/swap: Nix doesn't manage this host's
-    # filesystem or bootloader, that's owned by Ubuntu/cloud-init.
-  };
+  interface.headless = true;
 
   locale = {
     timeZone = "America/Jamaica";
@@ -65,6 +47,7 @@ in {
   principals = [
     {
       name = "craole";
+      profile = "server";
       enable = true;
       autoLogin = false;
       role = "administrator";

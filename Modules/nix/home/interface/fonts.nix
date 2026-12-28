@@ -13,7 +13,7 @@
   inherit (__.lists.construction) toList;
   inherit (__.lists.transformation) unique;
   inherit (__.modules.construction) mkConfig mkContext;
-  inherit (__.options.construction) mkOption mkTrue;
+  inherit (__.options.construction) mkEnable mkOption;
   inherit (__.schema.fonts) mkFonts;
   inherit (__.strings.construction) optionalString splitString;
   inherit (__.types.combinators) either listOf;
@@ -79,7 +79,7 @@ in
     inherit context;
     options =
       {
-        enable = mkTrue "fonts";
+        enable = mkEnable {condition = !(host.interface.headless or false);};
         packages = mkOption {
           description = "Font packages for every ordered selection of enabled users";
           default = packages;

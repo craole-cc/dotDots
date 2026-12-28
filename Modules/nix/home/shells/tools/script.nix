@@ -1,15 +1,15 @@
-{pkgs, ...}: {
+{pkgs, user, __, ...}: {
   home.packages = with pkgs; [
     gcc
     rust-script
-    powershell
     shellcheck
     shfmt
     nixfmt
     alejandra
     nil
     nixd
-    powershell
-    powershell-editor-services
+  ] ++ __.lists.construction.optionals (__.lists.predicates.elem "powershell" (user.packages.shell or [])) [
+    pkgs.powershell
+    pkgs.powershell-editor-services
   ];
 }

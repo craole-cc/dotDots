@@ -2,6 +2,7 @@ let
   projects = (import ../../paths).stems.home.projects;
 in
   {
+    profiles.server = import ./server.nix;
     imports = [./config];
     ai = {
       # hermes = import ./ai/hermes.nix;

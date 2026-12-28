@@ -1,23 +1,14 @@
 {
+  host,
   __,
   pkgs,
   ...
 }: {
   imports = (__.filesystem.traversal.importAllPaths ./.).value;
-  home.packages = with pkgs; [
-    # karere
+  home.packages = __.lists.construction.optionals (!(host.interface.headless or false)) (with pkgs; [
     gImageReader
-    # inkscape
     qbittorrent-enhanced
     yt-dlp
-    # (spacedrive.overrideAttrs (oldAttrs: {
-    #   makeWrapperArgs = [
-    #     "--set GDK_BACKEND x11"
-    #     "--add-flags '--disable-gpu'"
-    #     "--add-flags '--disable-gpu-compositing'"
-    #   ];``
-    # }))
-
     swaybg
-  ];
+  ]);
 }

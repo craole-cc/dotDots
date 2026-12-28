@@ -31,7 +31,6 @@
       "helix"
       "helix-editor"
     ];
-    requiresWayland = true;
     extraPackages = [session];
     extraProgramConfig = mkMerge [
       (import ./editor.nix)

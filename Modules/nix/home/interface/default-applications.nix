@@ -1,6 +1,7 @@
 {
   apps,
   config,
+  host,
   __,
   options,
   ...
@@ -47,7 +48,7 @@
   '';
 
   defaults = {
-    enable = true;
+    enable = !(host.interface.headless or false);
     archiveMimeTypes = map (subtype: "application/${subtype}") [
       "gzip"
       "vnd.rar"

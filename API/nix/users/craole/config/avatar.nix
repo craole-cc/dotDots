@@ -1,5 +1,6 @@
 {
   config,
+  host,
   __,
   pkgs,
   ...
@@ -27,7 +28,7 @@
   '';
 in {
   home.file.".face".source = ./avatar.jpg;
-  systemd.user.services.dms-profile = {
+  systemd.user.services.dms-profile = __.modules.construction.mkIf (!(host.interface.headless or false)) {
     Unit = {
       Description = "Set the DMS profile image";
       After = ["dms.service"];

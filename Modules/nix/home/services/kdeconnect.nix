@@ -1,6 +1,6 @@
-{
+{host, ...}: {
   services.kdeconnect = {
-    enable = true;
-    indicator = true;
+    enable = !(host.interface.headless or false);
+    indicator = !(host.interface.headless or false);
   };
 }
