@@ -1,6 +1,7 @@
 {
   config,
   user,
+  host,
   __,
   ...
 }: let
@@ -22,7 +23,16 @@ in
       inherit context;
       condition = isAllowed;
     };
-    outputs.programs.bash =
-      {enable = true;}
-      // import ./settings.nix;
+    outputs = {
+      home.sessionVariables.DOTS = host.home;
+      programs.bash =
+        (import ./settings.nix)
+        // {
+          enable = true;
+          shellAliases = {
+            cddots = ''cd -- "$DOTS"'';
+            cdhome = ''cd -- "$HOME"'';
+          };
+        };
+    };
   }

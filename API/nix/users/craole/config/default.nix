@@ -1,6 +1,7 @@
 {
   imports = [
     ./avatar.nix
+    ./project-navigation.nix
     # ./programs
     # ./services
   ];
