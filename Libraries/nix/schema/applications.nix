@@ -254,19 +254,22 @@
     # Schema users already contain the merged host/profile/principal selection;
     # using their canonical lists avoids reinterpreting the compatibility roles
     # as fresh declarations and promoting defaults back into an explicit list.
+    explicitProfile = (user.profile or null) != null;
     selection =
       if selections != null
       then {packages = selections;}
+      else if explicitProfile
+      then user
       else merge host user;
     packages = __.schema.packages.resolve {
       record = merge {
-        packages = if (user.profile or null) != null then mapAttrs (_name: _entries: []) defaults else defaults;
+        packages = if explicitProfile then mapAttrs (_name: _entries: []) defaults else defaults;
       } selection;
       inherit protocol;
     };
     raw = toApplications {
       inherit packages;
-      legacy = recursiveUpdate (host.applications or {}) (user.applications or {});
+      legacy = recursiveUpdate (if explicitProfile then {} else host.applications or {}) (user.applications or {});
     };
     entries = mapAttrs (group: names: let
       category =

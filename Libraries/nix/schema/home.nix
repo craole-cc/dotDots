@@ -145,6 +145,8 @@
           "enable"
           "autoLogin"
           "role"
+          "profile"
+          "profiles"
         ];
         profileName = hostUser.profile or null;
         profile = userData.profiles.${profileName} or (throw "Unknown profile for user ${name}: ${profileName}");
@@ -153,11 +155,15 @@
             applications = host.applications or {};
           }
           hostUser)
-        (removeAttrs userDataFiltered ["profiles"]);
+        userDataFiltered;
       in
         if profileName == null
         then merged
-        else recursiveUpdate (removeAttrs merged ["packages" "applications"]) profile
+        else (removeAttrs merged ["applications"]) // {
+          packages = profile.packages;
+          applications = profile.applications or {};
+          interface = recursiveUpdate (merged.interface or {}) (profile.interface or {});
+        }
     ) (getPrincipals host);
 
   /**
