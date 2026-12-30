@@ -22,7 +22,6 @@
   };
 
   functionalities = [
-    "control-plane"
     "network"
     "storage"
     "virtualization"
