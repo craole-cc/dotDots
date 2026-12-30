@@ -1,5 +1,6 @@
 {
   config,
+  host,
   __,
   user,
   ...
@@ -23,6 +24,6 @@ in
     outputs.programs.direnv = {
       enable = true;
       silent = true;
-      mise.enable = true;
+      mise.enable = !(host.interface.headless or false);
     };
   }
