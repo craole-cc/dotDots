@@ -5,6 +5,6 @@
     explorer = ["yazi"];
     shell = ["bash"];
     prompt = ["starship"];
-    utilities = ["git"];
+    utilities = ["git" "direnv"];
   };
 }
