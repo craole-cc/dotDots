@@ -9,7 +9,7 @@
   home-manager.users.craole = {
     programs.codex.settings.mcp_servers.source_of_truth = {
       command = "ssh";
-      args = ["-T" "-o" "BatchMode=yes" "TheOracle" "/home/craole-cc/.local/state/sot/vault/d7198fe9a4de62e0/mcp-client"];
+      args = ["-T" "-o" "BatchMode=yes" "TheOracleCC" "/home/craole-cc/.local/state/sot/vault/d7198fe9a4de62e0/mcp-client"];
     };
 
     #? Startup stays on the free NVIDIA endpoint; the Codex plan/implement router
