@@ -8,6 +8,7 @@
 }: let
   inherit (__.attrsets.construction) optionalAttrs;
   inherit (__.filesystem.predicates) pathExists;
+  inherit (__.lists.construction) optionals;
   inherit (__.modules.construction) mkContext mkConfig mkIf;
   inherit (__.options.construction) mkEnable mkOption;
   inherit (__.filesystem.primitives) concat;
@@ -36,7 +37,7 @@
     configFile = optionalAttrs exists {
       ${path.target}.source = path.source;
     };
-    warnings = [
+    warnings = optionals (selected && !exists) [
       "Onefetch preset ${name} was not found at ${path.source}; no preset will be installed."
     ];
   };
@@ -57,6 +58,6 @@ in
     outputs = {
       home.packages = [pkgs.onefetch];
       xdg.configFile = mkIf (isNotEmpty preset.configFile) preset.configFile;
-      warnings = mkIf (preset.selected && !preset.exists) preset.warnings;
+      warnings = mkIf (isNotEmpty preset.warnings) preset.warnings;
     };
   }
