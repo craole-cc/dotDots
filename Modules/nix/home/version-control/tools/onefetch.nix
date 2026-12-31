@@ -34,7 +34,7 @@
       };
       target = "onefetch/config.jsonc";
     };
-    selected = name != null && name != "";
+    selected = isNotEmpty name;
     exists = selected && pathExists path.source;
     configFile = optionalAttrs exists {
       ${path.target}.source = path.source;
