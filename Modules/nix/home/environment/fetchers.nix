@@ -29,7 +29,6 @@ in
         ipfetch
         macchina
         nitch
-        onefetch
         owofetch
         pfetch-rs
         ramfetch
