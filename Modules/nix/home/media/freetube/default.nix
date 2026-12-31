@@ -22,8 +22,6 @@ in
       condition = isAllowed;
     };
     outputs.programs.freetube =
-      {
-        enable = true;
-      }
+      {enable = true;}
       // import ./settings.nix;
   }
