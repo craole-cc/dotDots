@@ -8,13 +8,15 @@
 }: let
   inherit (__.attrsets.construction) optionalAttrs;
   inherit (__.attrsets.transformation) mapAttrs;
-  inherit (__.filesystem.predicates) pathExists;
+  inherit (__.filesystem.predicates) isPathLike pathExists;
   inherit (__.lists.construction) optionals;
   inherit (__.modules.construction) mkContext mkConfig mkIf;
   inherit (__.options.construction) mkEnable mkOption;
   inherit (__.filesystem.primitives) concat;
-  inherit (__.types.combinators) attrsOf nullOr;
-  inherit (__.types.primitives) anything package strMatching;
+  inherit (__.types.combinators) attrsOf nullOr oneOf;
+  inherit (__.types.primitives) anything package path str;
+  inherit (__.strings.predicates) hasPrefix;
+  inherit (__.types.predicates) isPath;
   inherit (__.types.predicates) isNotEmpty;
 
   context = mkContext {
@@ -27,11 +29,29 @@
 
   preset = rec {
     name = cfg.preset;
-    path = {
-      source = concat {
+    path = rec {
+      root = concat {
         root = paths.store.cfg.default;
-        stem = ["onefetch" "${name}.jsonc"];
+        stem = "onefetch";
       };
+      candidate =
+        if isPath name || hasPrefix "/" name
+        then name
+        else
+          concat {
+            inherit root;
+            stem = name;
+          };
+      fallback = concat {
+        inherit root;
+        stem = "${name}.jsonc";
+      };
+      source =
+        if selected && isPathLike name && pathExists candidate
+        then candidate
+        else if selected && (isPath name || hasPrefix "/" name)
+        then candidate
+        else fallback;
       target = "onefetch/config.jsonc";
     };
     selected = isNotEmpty name;
@@ -65,9 +85,9 @@ in
         description = "Resolved Onefetch preset configuration and warnings.";
       };
       preset = mkOption {
-        type = nullOr (strMatching "[a-zA-Z0-9_-]*");
+        type = nullOr (oneOf [path str]);
         default = "cowsay";
-        description = "Name of a JSONC preset in Configuration/onefetch, without the file extension; null or empty disables preset installation.";
+        description = "Path to a JSONC preset or its name in Configuration/onefetch; null or empty disables preset installation.";
       };
     };
     outputs = {
