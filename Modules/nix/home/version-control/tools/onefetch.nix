@@ -7,9 +7,7 @@
 }: let
   inherit (__.modules.construction) mkContext mkConfig;
   inherit (__.options.construction) mkEnable mkOption;
-  inherit (__.strings.construction) toJSON;
-  inherit (__.types.combinators) attrsOf;
-  inherit (__.types.primitives) anything;
+  inherit (__.types.primitives) strMatching;
 
   context = mkContext {
     inherit config;
@@ -26,14 +24,14 @@ in
         inherit context;
         condition = apps.needs "onefetch" || apps.needs "fastfetch";
       };
-      settings = mkOption {
-        type = attrsOf anything;
-        default = {};
-        description = "Onefetch configuration options, using their long command-line names.";
+      preset = mkOption {
+        type = strMatching "[a-zA-Z0-9_-]+";
+        default = "cowsay";
+        description = "Name of a JSONC preset in Configuration/onefetch, without the file extension.";
       };
     };
     outputs = {
       home.packages = [pkgs.onefetch];
-      xdg.configFile."onefetch/config.jsonc".text = toJSON cfg.settings;
+      xdg.configFile."onefetch/config.jsonc".source = ../../../../../Configuration/onefetch + "/${cfg.preset}.jsonc";
     };
   }
