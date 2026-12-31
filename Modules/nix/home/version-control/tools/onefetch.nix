@@ -74,20 +74,20 @@ in
         condition = apps.needs "onefetch" || apps.needs "fastfetch";
       };
       package = mkOption {
-        type = package;
-        default = pkgs.onefetch;
         description = "Onefetch package to install.";
+        default = pkgs.onefetch;
+        type = package;
       };
       resolved = mkOption {
-        type = attrsOf anything;
-        readOnly = true;
-        default = {inherit (preset) configFile warnings;};
         description = "Resolved Onefetch preset configuration and warnings.";
+        default = {inherit (preset) configFile warnings;};
+        readOnly = true;
+        type = attrsOf anything;
       };
       preset = mkOption {
-        type = nullOr (oneOf [path str]);
-        default = "cowsay";
         description = "Path to a JSONC preset or its name in Configuration/onefetch; null or empty disables preset installation.";
+        default = "cowsay";
+        type = nullOr (oneOf [path str]);
       };
     };
     outputs = {
