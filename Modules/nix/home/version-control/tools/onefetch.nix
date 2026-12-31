@@ -6,9 +6,8 @@
   pkgs,
   ...
 }: let
-  inherit (__.attrsets.construction) optionalAttrs;
   inherit (__.filesystem.predicates) pathExists;
-  inherit (__.modules.construction) mkContext mkConfig;
+  inherit (__.modules.construction) mkContext mkConfig mkIf;
   inherit (__.options.construction) mkEnable mkOption;
   inherit (__.filesystem.primitives) concat;
   inherit (__.types.primitives) strMatching;
@@ -41,12 +40,13 @@ in
         description = "Name of a JSONC preset in Configuration/onefetch, without the file extension; empty disables preset installation.";
       };
     };
-    outputs =
-      {home.packages = [pkgs.onefetch];}
-      // optionalAttrs presetExists {
-        xdg.configFile."onefetch/config.jsonc".source = presetPath;
-      }
-      // optionalAttrs (presetSelected && !presetExists) {
-        warnings = ["Onefetch preset ${cfg.preset} was not found at ${presetPath}; no preset will be installed."];
+    outputs = {
+      home.packages = [pkgs.onefetch];
+      xdg.configFile = mkIf presetExists {
+        "onefetch/config.jsonc".source = presetPath;
       };
+      warnings = mkIf (presetSelected && !presetExists) [
+        "Onefetch preset ${cfg.preset} was not found at ${presetPath}; no preset will be installed."
+      ];
+    };
   }
