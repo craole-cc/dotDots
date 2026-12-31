@@ -81,7 +81,7 @@ in
         type = attrsOf anything;
       };
       preset = mkOption {
-        description = "Path to a JSONC preset or its name in Configuration/onefetch; null or empty disables preset installation.";
+        description = "Path to a JSONC preset or its name in Configuration/${mod}; null or empty disables preset installation.";
         default = "cowsay";
         type = nullOr (oneOf [path str]);
       };
