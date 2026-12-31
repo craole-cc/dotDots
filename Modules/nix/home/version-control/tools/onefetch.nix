@@ -25,14 +25,14 @@
     sub = "tools";
     mod = "onefetch";
   };
-  inherit (context) cfg;
+  inherit (context) cfg mod;
 
   preset = rec {
     name = cfg.preset;
     path = rec {
       root = concat {
         root = paths.store.cfg.default;
-        stem = "onefetch";
+        stem = mod;
       };
       candidate =
         if isPath name || hasPrefix "/" name
@@ -52,7 +52,7 @@
         else if selected && (isPath name || hasPrefix "/" name)
         then candidate
         else fallback;
-      target = "onefetch/config.jsonc";
+      target = "${mod}/config.jsonc";
     };
     selected = isNotEmpty name;
     exists = selected && pathExists path.source;
@@ -71,9 +71,9 @@ in
     options = {
       enable = mkEnable {
         inherit context;
-        condition = apps.needs "onefetch" || apps.needs "fastfetch";
+        condition = apps.needs mod || apps.needs "fastfetch";
       };
-      package = mkPackageOption pkgs "onefetch" {};
+      package = mkPackageOption pkgs mod {};
       resolved = mkOption {
         description = "Resolved Onefetch preset configuration and warnings.";
         default = {inherit (preset) configFile warnings;};
