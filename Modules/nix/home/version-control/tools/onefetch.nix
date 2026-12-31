@@ -31,7 +31,7 @@
     };
     selected = name != "";
     exists = selected && pathExists path.source;
-    config = mkIf exists {
+    configFile = mkIf exists {
       ${path.target}.source = path.source;
     };
     warnings = mkIf (selected && !exists) [
@@ -54,7 +54,7 @@ in
     };
     outputs = {
       home.packages = [pkgs.onefetch];
-      xdg.configFile = preset.config;
+      xdg = {inherit (preset) configFile;};
       inherit (preset) warnings;
     };
   }
