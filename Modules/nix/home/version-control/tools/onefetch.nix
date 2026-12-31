@@ -22,12 +22,15 @@
 
   preset = rec {
     name = cfg.preset;
-    path = concat {
-      root = paths.store.cfg.default;
-      stem = ["onefetch" "${name}.jsonc"];
+    path = {
+      source = concat {
+        root = paths.store.cfg.default;
+        stem = ["onefetch" "${name}.jsonc"];
+      };
+      target = "onefetch/config.jsonc";
     };
     selected = name != "";
-    exists = selected && pathExists path;
+    exists = selected && pathExists path.source;
   };
 in
   mkConfig {
@@ -46,10 +49,10 @@ in
     outputs = {
       home.packages = [pkgs.onefetch];
       xdg.configFile = mkIf preset.exists {
-        "onefetch/config.jsonc".source = preset.path;
+        ${preset.path.target}.source = preset.path.source;
       };
       warnings = mkIf (preset.selected && !preset.exists) [
-        "Onefetch preset ${preset.name} was not found at ${preset.path}; no preset will be installed."
+        "Onefetch preset ${preset.name} was not found at ${preset.path.source}; no preset will be installed."
       ];
     };
   }
