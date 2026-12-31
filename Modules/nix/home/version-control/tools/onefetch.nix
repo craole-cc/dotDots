@@ -2,11 +2,13 @@
   apps,
   config,
   __,
+  paths,
   pkgs,
   ...
 }: let
   inherit (__.modules.construction) mkContext mkConfig;
   inherit (__.options.construction) mkEnable mkOption;
+  inherit (__.filesystem.primitives) concat;
   inherit (__.types.primitives) strMatching;
 
   context = mkContext {
@@ -32,6 +34,9 @@ in
     };
     outputs = {
       home.packages = [pkgs.onefetch];
-      xdg.configFile."onefetch/config.jsonc".source = ../../../../../Configuration/onefetch + "/${cfg.preset}.jsonc";
+      xdg.configFile."onefetch/config.jsonc".source = concat {
+        root = paths.store.cfg.default;
+        stem = ["onefetch" "${cfg.preset}.jsonc"];
+      };
     };
   }
