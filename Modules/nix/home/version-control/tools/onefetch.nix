@@ -6,11 +6,13 @@
   pkgs,
   ...
 }: let
+  inherit (__.attrsets.construction) optionalAttrs;
   inherit (__.filesystem.predicates) pathExists;
   inherit (__.modules.construction) mkContext mkConfig mkIf;
   inherit (__.options.construction) mkEnable mkOption;
   inherit (__.filesystem.primitives) concat;
   inherit (__.types.primitives) strMatching;
+  inherit (__.types.predicates) isNotEmpty;
 
   context = mkContext {
     inherit config;
@@ -31,7 +33,7 @@
     };
     selected = name != "";
     exists = selected && pathExists path.source;
-    configFile = {
+    configFile = optionalAttrs exists {
       ${path.target}.source = path.source;
     };
     warnings = [
@@ -54,7 +56,7 @@ in
     };
     outputs = {
       home.packages = [pkgs.onefetch];
-      xdg.configFile = mkIf preset.exists preset.configFile;
+      xdg.configFile = mkIf (isNotEmpty preset.configFile) preset.configFile;
       warnings = mkIf (preset.selected && !preset.exists) preset.warnings;
     };
   }
