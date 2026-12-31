@@ -31,10 +31,10 @@
     };
     selected = name != "";
     exists = selected && pathExists path.source;
-    configFile = mkIf exists {
+    configFile = {
       ${path.target}.source = path.source;
     };
-    warnings = mkIf (selected && !exists) [
+    warnings = [
       "Onefetch preset ${name} was not found at ${path.source}; no preset will be installed."
     ];
   };
@@ -54,7 +54,7 @@ in
     };
     outputs = {
       home.packages = [pkgs.onefetch];
-      xdg = {inherit (preset) configFile;};
-      inherit (preset) warnings;
+      xdg.configFile = mkIf preset.exists preset.configFile;
+      warnings = mkIf (preset.selected && !preset.exists) preset.warnings;
     };
   }
