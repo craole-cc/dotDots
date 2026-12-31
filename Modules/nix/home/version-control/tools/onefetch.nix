@@ -13,6 +13,7 @@
   inherit (__.modules.construction) mkContext mkConfig mkIf;
   inherit (__.options.construction) mkEnable mkOption;
   inherit (__.filesystem.primitives) concat;
+  inherit (__.types.combinators) nullOr;
   inherit (__.types.primitives) strMatching;
   inherit (__.types.predicates) isNotEmpty;
 
@@ -33,7 +34,7 @@
       };
       target = "onefetch/config.jsonc";
     };
-    selected = name != "";
+    selected = name != null && name != "";
     exists = selected && pathExists path.source;
     configFile = optionalAttrs exists {
       ${path.target}.source = path.source;
@@ -55,9 +56,9 @@ in
         condition = apps.needs "onefetch" || apps.needs "fastfetch";
       };
       preset = mkOption {
-        type = strMatching "[a-zA-Z0-9_-]*";
+        type = nullOr (strMatching "[a-zA-Z0-9_-]*");
         default = "cowsay";
-        description = "Name of a JSONC preset in Configuration/onefetch, without the file extension; empty disables preset installation.";
+        description = "Name of a JSONC preset in Configuration/onefetch, without the file extension; null or empty disables preset installation.";
       };
     };
     outputs = {
