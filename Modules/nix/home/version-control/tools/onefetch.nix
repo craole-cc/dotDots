@@ -61,9 +61,7 @@ in
       resolved = mkOption {
         type = attrsOf anything;
         readOnly = true;
-        default = {
-          inherit (preset) configFile warnings;
-        };
+        default = {inherit (preset) configFile warnings;};
         description = "Resolved Onefetch preset configuration and warnings.";
       };
       preset = mkOption {
