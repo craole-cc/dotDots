@@ -7,6 +7,7 @@
   ...
 }: let
   inherit (__.attrsets.construction) optionalAttrs;
+  inherit (__.attrsets.transformation) mapAttrs;
   inherit (__.filesystem.predicates) pathExists;
   inherit (__.lists.construction) optionals;
   inherit (__.modules.construction) mkContext mkConfig mkIf;
@@ -41,6 +42,10 @@
       "Onefetch preset ${name} was not found at ${path.source}; no preset will be installed."
     ];
   };
+
+  resolved = mapAttrs (_name: value: mkIf (isNotEmpty value) value) {
+    inherit (preset) configFile warnings;
+  };
 in
   mkConfig {
     inherit context;
@@ -57,7 +62,7 @@ in
     };
     outputs = {
       home.packages = [pkgs.onefetch];
-      xdg.configFile = mkIf (isNotEmpty preset.configFile) preset.configFile;
-      warnings = mkIf (isNotEmpty preset.warnings) preset.warnings;
+      xdg = {inherit (resolved) configFile;};
+      inherit (resolved) warnings;
     };
   }
