@@ -13,8 +13,8 @@
   inherit (__.modules.construction) mkContext mkConfig mkIf;
   inherit (__.options.construction) mkEnable mkOption;
   inherit (__.filesystem.primitives) concat;
-  inherit (__.types.combinators) nullOr;
-  inherit (__.types.primitives) strMatching;
+  inherit (__.types.combinators) attrsOf nullOr;
+  inherit (__.types.primitives) anything package strMatching;
   inherit (__.types.predicates) isNotEmpty;
 
   context = mkContext {
@@ -44,9 +44,7 @@
     ];
   };
 
-  resolved = mapAttrs (_name: value: mkIf (isNotEmpty value) value) {
-    inherit (preset) configFile warnings;
-  };
+  resolved = mapAttrs (_name: value: mkIf (isNotEmpty value) value) cfg.resolved;
 in
   mkConfig {
     inherit context;
@@ -55,6 +53,19 @@ in
         inherit context;
         condition = apps.needs "onefetch" || apps.needs "fastfetch";
       };
+      package = mkOption {
+        type = package;
+        default = pkgs.onefetch;
+        description = "Onefetch package to install.";
+      };
+      resolved = mkOption {
+        type = attrsOf anything;
+        readOnly = true;
+        default = {
+          inherit (preset) configFile warnings;
+        };
+        description = "Resolved Onefetch preset configuration and warnings.";
+      };
       preset = mkOption {
         type = nullOr (strMatching "[a-zA-Z0-9_-]*");
         default = "cowsay";
@@ -62,7 +73,7 @@ in
       };
     };
     outputs = {
-      home.packages = [pkgs.onefetch];
+      home.packages = [cfg.package];
       xdg = {inherit (resolved) configFile;};
       inherit (resolved) warnings;
     };
