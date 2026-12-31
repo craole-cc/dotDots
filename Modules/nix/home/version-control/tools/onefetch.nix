@@ -11,10 +11,10 @@
   inherit (__.filesystem.predicates) isPathLike pathExists;
   inherit (__.lists.construction) optionals;
   inherit (__.modules.construction) mkContext mkConfig mkIf;
-  inherit (__.options.construction) mkEnable mkOption;
+  inherit (__.options.construction) mkEnable mkOption mkPackageOption;
   inherit (__.filesystem.primitives) concat;
   inherit (__.types.combinators) attrsOf nullOr oneOf;
-  inherit (__.types.primitives) anything package path str;
+  inherit (__.types.primitives) anything path str;
   inherit (__.strings.predicates) hasPrefix;
   inherit (__.types.predicates) isPath;
   inherit (__.types.predicates) isNotEmpty;
@@ -73,11 +73,7 @@ in
         inherit context;
         condition = apps.needs "onefetch" || apps.needs "fastfetch";
       };
-      package = mkOption {
-        description = "Onefetch package to install.";
-        default = pkgs.onefetch;
-        type = package;
-      };
+      package = mkPackageOption pkgs "onefetch" {};
       resolved = mkOption {
         description = "Resolved Onefetch preset configuration and warnings.";
         default = {inherit (preset) configFile warnings;};
