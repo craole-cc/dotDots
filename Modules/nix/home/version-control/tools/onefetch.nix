@@ -20,12 +20,15 @@
   };
   inherit (context) cfg;
 
-  presetPath = concat {
-    root = paths.store.cfg.default;
-    stem = ["onefetch" "${cfg.preset}.jsonc"];
+  preset = rec {
+    name = cfg.preset;
+    path = concat {
+      root = paths.store.cfg.default;
+      stem = ["onefetch" "${name}.jsonc"];
+    };
+    selected = name != "";
+    exists = selected && pathExists path;
   };
-  presetSelected = cfg.preset != "";
-  presetExists = presetSelected && pathExists presetPath;
 in
   mkConfig {
     inherit context;
@@ -42,11 +45,11 @@ in
     };
     outputs = {
       home.packages = [pkgs.onefetch];
-      xdg.configFile = mkIf presetExists {
-        "onefetch/config.jsonc".source = presetPath;
+      xdg.configFile = mkIf preset.exists {
+        "onefetch/config.jsonc".source = preset.path;
       };
-      warnings = mkIf (presetSelected && !presetExists) [
-        "Onefetch preset ${cfg.preset} was not found at ${presetPath}; no preset will be installed."
+      warnings = mkIf (preset.selected && !preset.exists) [
+        "Onefetch preset ${preset.name} was not found at ${preset.path}; no preset will be installed."
       ];
     };
   }
