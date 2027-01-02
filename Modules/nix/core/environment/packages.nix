@@ -226,6 +226,7 @@
       file
       fzf
       lsd
+      lsof
       ouch
       p7zip
       ripgrep
